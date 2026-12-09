@@ -180,13 +180,9 @@ function showToast(message) {
 }
 
 function upgradeHeaderBranding() {
-  const topLinks = document.querySelector(".top-links");
-  if (topLinks) {
-    topLinks.querySelectorAll("a").forEach((link) => {
-      if (link.textContent.trim().toLowerCase() === "account") {
-        link.remove();
-      }
-    });
+  const topBar = document.querySelector(".top-bar");
+  if (topBar) {
+    topBar.remove();
   }
 
   const mainHeader = document.querySelector(".main-header");
@@ -204,7 +200,7 @@ function upgradeHeaderBranding() {
 
   mainHeader.innerHTML = "";
 
-  // Left: Pure Profile Icon Button (No "Account" Text)
+  // Left: Pure Profile Icon Button
   const leftSlot = document.createElement("div");
   leftSlot.className = "header-left-slot";
 
@@ -287,4 +283,4 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge(false);
   initSearchForms();
 });
-    
+                                         
