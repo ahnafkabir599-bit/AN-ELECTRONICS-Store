@@ -180,6 +180,15 @@ function showToast(message) {
 }
 
 function upgradeHeaderBranding() {
+  const topLinks = document.querySelector(".top-links");
+  if (topLinks) {
+    topLinks.querySelectorAll("a").forEach((link) => {
+      if (link.textContent.trim().toLowerCase() === "account") {
+        link.remove();
+      }
+    });
+  }
+
   const mainHeader = document.querySelector(".main-header");
   if (!mainHeader) return;
 
@@ -192,52 +201,51 @@ function upgradeHeaderBranding() {
   }
 
   const profileHref = session && session.email ? "profile.html" : "login.html";
-  const profileLabel = session && session.name ? session.name.split(" ")[0] : "Profile";
 
   mainHeader.innerHTML = "";
 
+  // Left: Pure Profile Icon Button (No "Account" Text)
   const leftSlot = document.createElement("div");
   leftSlot.className = "header-left-slot";
 
   const profileLink = document.createElement("a");
   profileLink.href = profileHref;
-  profileLink.className = "icon-pill";
+  profileLink.className = "icon-btn profile-only";
   profileLink.setAttribute("aria-label", "Profile");
+  profileLink.title = "Profile";
 
   const profileIcon = document.createElement("span");
   profileIcon.className = "nav-emoji";
   profileIcon.textContent = "👤";
 
-  const profileText = document.createElement("span");
-  profileText.className = "hide-xs";
-  profileText.textContent = profileLabel;
-
   profileLink.appendChild(profileIcon);
-  profileLink.appendChild(profileText);
   leftSlot.appendChild(profileLink);
 
+  // Center: Stylish AN ELECTRONICS Logo
   const brandLink = document.createElement("a");
   brandLink.href = "index.html";
   brandLink.className = "brand-center";
 
-  const bolt = document.createElement("span");
-  bolt.className = "brand-bolt";
-  bolt.textContent = "⚡";
+  const spark = document.createElement("span");
+  spark.className = "brand-spark";
+  spark.textContent = "✦";
 
   const wordmark = document.createElement("span");
   wordmark.className = "brand-wordmark";
   wordmark.textContent = "AN ELECTRONICS";
 
-  brandLink.appendChild(bolt);
+  brandLink.appendChild(spark);
   brandLink.appendChild(wordmark);
 
+  // Right: Shopping Cart Icon Button + Badge
   const actions = document.createElement("div");
   actions.className = "header-actions";
 
   const cartLink = document.createElement("a");
   cartLink.href = "cart.html";
-  cartLink.className = "icon-pill solid";
+  cartLink.className = "icon-btn";
   cartLink.setAttribute("aria-label", "Shopping Cart");
+  cartLink.title = "Cart";
 
   const cartIcon = document.createElement("span");
   cartIcon.className = "nav-emoji";
@@ -279,3 +287,4 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge(false);
   initSearchForms();
 });
+    
