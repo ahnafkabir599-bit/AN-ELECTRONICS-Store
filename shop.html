@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Electronics — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .sort-select {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="top-bar">
+        <span>⚡ Genuine Electronics & Daily Deals</span>
+        <div class="top-links">
+          <a href="index.html">Home</a>
+          <a href="login.html">Account</a>
+        </div>
+      </div>
+
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form>
+          <input type="search" id="shopSearchInput" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
+          <button type="submit">Search</button>
+        </form>
+
+        <div class="header-actions">
+          <a href="index.html" class="pill-btn">Home</a>
+          <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" id="catalogHeading">All Electronics</h1>
+          <p class="meta-row" id="catalogSubtext">Showing all available gadgets</p>
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="low-high">Price: Low to High</option>
+          <option value="high-low">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-chips" id="categoryChips">
+          <button type="button" class="chip-btn active" data-category="all">All</button>
+          <button type="button" class="chip-btn" data-category="audio">Audio & Buds</button>
+          <button type="button" class="chip-btn" data-category="chargers">Chargers & Power</button>
+          <button type="button" class="chip-btn" data-category="wearables">Smartwatches</button>
+          <button type="button" class="chip-btn" data-category="gaming">Gaming Gear</button>
+          <button type="button" class="chip-btn" data-category="accessories">Accessories</button>
+        </div>
+      </div>
+
+      <div class="product-grid" id="shopGrid"></div>
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <p>No electronics matched your filter or search.</p>
+        <a href="shop.html" class="btn-primary" style="margin-top: 10px;">Reset Filters</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>AN ELECTRONICS</h4>
+        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop Catalog</a>
+        <a href="cart.html">Shopping Cart</a>
+        <a href="login.html">Sign In</a>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <a href="shop.html?category=audio">Audio & Buds</a>
+        <a href="shop.html?category=chargers">Chargers & Power</a>
+        <a href="shop.html?category=wearables">Smartwatches</a>
+        <a href="shop.html?category=gaming">Gaming Gear</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script>
+    function renderShopCard(item) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+
+      const thumb = document.createElement("a");
+      thumb.href = "product.html?id=" + encodeURIComponent(item.id);
+      thumb.className = "product-thumb";
+      thumb.textContent = item.icon;
+
+      if (item.discount) {
+        const badge = document.createElement("span");
+        badge.className = "discount-tag";
+        badge.textContent = item.discount;
+        thumb.appendChild(badge);
+      }
+
+      const body = document.createElement("div");
+      body.className = "product-body";
+
+      const titleLink = document.createElement("a");
+      titleLink.href = "product.html?id=" + encodeURIComponent(item.id);
+      titleLink.className = "product-title";
+      titleLink.textContent = item.name;
+
+      const priceRow = document.createElement("div");
+      priceRow.className = "price-row";
+
+      const nowSpan = document.createElement("span");
+      nowSpan.className = "price-now";
+      nowSpan.textContent = formatPrice(item.price);
+
+      const oldSpan = document.createElement("span");
+      oldSpan.className = "price-old";
+      oldSpan.textContent = formatPrice(item.oldPrice);
+
+      priceRow.appendChild(nowSpan);
+      priceRow.appendChild(oldSpan);
+
+      const meta = document.createElement("div");
+      meta.className = "meta-row";
+      meta.textContent = item.categoryLabel + " • " + item.rating;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "add-btn";
+      btn.textContent = "Add to Cart";
+      btn.addEventListener("click", () => addToCart(item.id, 1));
+
+      body.appendChild(titleLink);
+      body.appendChild(priceRow);
+      body.appendChild(meta);
+      body.appendChild(btn);
+
+      card.appendChild(thumb);
+      card.appendChild(body);
+      return card;
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      let activeCategory = (params.get("category") || "all").toLowerCase();
+      let activeQuery = (params.get("q") || "").trim().toLowerCase();
+
+      const searchInput = document.getElementById("shopSearchInput");
+      const sortSelect = document.getElementById("sortSelect");
+      const grid = document.getElementById("shopGrid");
+      const emptyState = document.getElementById("emptyState");
+      const heading = document.getElementById("catalogHeading");
+      const subtext = document.getElementById("catalogSubtext");
+      const chips = document.querySelectorAll("#categoryChips .chip-btn");
+
+      if (searchInput && params.get("q")) {
+        searchInput.value = params.get("q");
+      }
+
+      function updateChips() {
+        chips.forEach((chip) => {
+          const isMatch = chip.dataset.category === activeCategory;
+          chip.classList.toggle("active", isMatch);
+        });
+      }
+
+      function applyFilters() {
+        updateChips();
+
+        let list = ELECTRONICS_PRODUCTS.filter((item) => {
+          const categoryOk = activeCategory === "all" || item.category === activeCategory;
+          const queryOk =
+            !activeQuery ||
+            item.name.toLowerCase().includes(activeQuery) ||
+            item.categoryLabel.toLowerCase().includes(activeQuery) ||
+            item.desc.toLowerCase().includes(activeQuery);
+          return categoryOk && queryOk;
+        });
+
+        const sortMode = sortSelect.value;
+        if (sortMode === "low-high") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (sortMode === "high-low") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        }
+
+        heading.textContent =
+          activeCategory === "all"
+            ? "All Electronics"
+            : activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1);
+
+        const parts = [list.length + " item(s)"];
+        if (activeQuery) parts.push('matching "' + activeQuery + '"');
+        subtext.textContent = parts.join(" ");
+
+        grid.innerHTML = "";
+        if (list.length === 0) {
+          emptyState.style.display = "block";
+        } else {
+          emptyState.style.display = "none";
+          list.forEach((item) => grid.appendChild(renderShopCard(item)));
+        }
+      }
+
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          activeCategory = chip.dataset.category;
+          applyFilters();
+        });
+      });
+
+      sortSelect.addEventListener("change", applyFilters);
+
+      if (searchInput) {
+        searchInput.addEventListener("input", () => {
+          activeQuery = searchInput.value.trim().toLowerCase();
+          applyFilters();
+        });
+      }
+
+      applyFilters();
+    });
+  </script>
+</body>
+</html>
