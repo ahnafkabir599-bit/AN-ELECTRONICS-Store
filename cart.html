@@ -46,6 +46,15 @@
       border-radius: 6px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.15s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .small-btn:hover {
+      border-color: var(--primary);
+    }
+
+    .small-btn:active {
+      transform: scale(0.92);
     }
 
     .remove-btn {
@@ -57,6 +66,32 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.15s var(--ease-spring), background 0.2s ease;
+    }
+
+    .remove-btn:active {
+      transform: scale(0.94);
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .promo-row input {
+      flex: 1;
+      min-width: 170px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .promo-row input:focus {
+      border-color: var(--primary);
     }
 
     .summary-box {
@@ -74,10 +109,24 @@
       font-size: 14px;
     }
 
+    .summary-discount {
+      color: var(--success);
+      font-weight: 700;
+    }
+
     .summary-total {
       font-size: 18px;
       font-weight: 800;
       color: var(--primary);
+    }
+
+    .order-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fafafa;
+      font-size: 13px;
     }
   </style>
 </head>
@@ -111,7 +160,13 @@
     <section class="section">
       <h1 class="section-title" style="margin-bottom: 14px;">Your Shopping Cart</h1>
       <div id="cartItems"></div>
+      <div id="promoBox"></div>
       <div id="cartSummary"></div>
+    </section>
+
+    <section class="section" id="ordersSection">
+      <h2 class="section-title">Recent Orders</h2>
+      <div id="ordersList"></div>
     </section>
   </main>
 
@@ -141,6 +196,7 @@
   <script src="js/products.js"></script>
   <script>
     const DELIVERY_FEE = 120;
+    let appliedPromo = "";
 
     function changeQty(productId, delta) {
       const cart = getCart();
@@ -160,15 +216,66 @@
       renderCart();
     }
 
+    function getOrders() {
+      try {
+        return JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderOrders() {
+      const ordersEl = document.getElementById("ordersList");
+      const orders = getOrders();
+      ordersEl.innerHTML = "";
+
+      if (orders.length === 0) {
+        ordersEl.innerHTML = '<p class="meta-row" style="margin-top: 8px;">No orders placed yet.</p>';
+        return;
+      }
+
+      orders.slice(0, 5).forEach((ord) => {
+        const card = document.createElement("div");
+        card.className = "order-card";
+
+        const top = document.createElement("div");
+        top.style.display = "flex";
+        top.style.justifyContent = "space-between";
+        top.style.fontWeight = "700";
+
+        const idSpan = document.createElement("span");
+        idSpan.textContent = "Order #" + ord.id;
+
+        const totalSpan = document.createElement("span");
+        totalSpan.style.color = "var(--primary)";
+        totalSpan.textContent = formatPrice(ord.total);
+
+        top.appendChild(idSpan);
+        top.appendChild(totalSpan);
+
+        const detail = document.createElement("div");
+        detail.className = "meta-row";
+        detail.style.marginTop = "4px";
+        detail.textContent = ord.itemCount + " item(s) • " + ord.date;
+
+        card.appendChild(top);
+        card.appendChild(detail);
+        ordersEl.appendChild(card);
+      });
+    }
+
     function renderCart() {
       const itemsEl = document.getElementById("cartItems");
+      const promoEl = document.getElementById("promoBox");
       const summaryEl = document.getElementById("cartSummary");
       const cart = getCart();
 
       itemsEl.innerHTML = "";
+      promoEl.innerHTML = "";
       summaryEl.innerHTML = "";
 
       if (cart.length === 0) {
+        appliedPromo = "";
         itemsEl.innerHTML = '<p style="color: var(--muted); margin-bottom: 14px;">Your cart is currently empty.</p><a href="shop.html" class="btn-primary">Browse Electronics</a>';
         return;
       }
@@ -237,24 +344,60 @@
         itemsEl.appendChild(row);
       });
 
-      const total = subtotal + DELIVERY_FEE;
+      promoEl.innerHTML =
+        '<div class="promo-row">' +
+        '<input type="text" id="promoInput" placeholder="Promo code (try TECH10 for 10% off)" value="' + appliedPromo + '" />' +
+        '<button type="button" class="btn-primary" id="applyPromoBtn">Apply</button>' +
+        "</div>";
+
+      document.getElementById("applyPromoBtn").addEventListener("click", () => {
+        const code = document.getElementById("promoInput").value.trim().toUpperCase();
+        if (code === "TECH10") {
+          appliedPromo = "TECH10";
+          showToast("10% TECH10 discount applied!");
+        } else {
+          appliedPromo = "";
+          showToast("Invalid code. Try TECH10 for 10% off.");
+        }
+        renderCart();
+      });
+
+      const discount = appliedPromo === "TECH10" ? Math.round(subtotal * 0.1) : 0;
+      const total = Math.max(0, subtotal - discount) + DELIVERY_FEE;
 
       summaryEl.innerHTML =
         '<div class="summary-box">' +
         '<div class="summary-line"><span>Subtotal</span><strong>' + formatPrice(subtotal) + "</strong></div>" +
+        (discount > 0
+          ? '<div class="summary-line summary-discount"><span>Promo (TECH10 -10%)</span><span>−' + formatPrice(discount) + "</span></div>"
+          : "") +
         '<div class="summary-line"><span>Delivery Fee</span><strong>' + formatPrice(DELIVERY_FEE) + "</strong></div>" +
         '<div class="summary-line summary-total"><span>Total</span><span>' + formatPrice(total) + "</span></div>" +
         '<button type="button" class="btn-primary" id="checkoutBtn" style="margin-top: 8px;">Place Order (' + formatPrice(total) + ")</button>" +
         "</div>";
 
       document.getElementById("checkoutBtn").addEventListener("click", () => {
+        const itemCount = cart.reduce((sum, item) => sum + item.qty, 0);
+        const orders = getOrders();
+        orders.unshift({
+          id: Math.floor(100000 + Math.random() * 900000),
+          total,
+          itemCount,
+          date: new Date().toLocaleDateString()
+        });
+        localStorage.setItem("anElectronicsOrders", JSON.stringify(orders));
+        appliedPromo = "";
         saveCart([]);
         renderCart();
+        renderOrders();
         showToast("Order placed! Thank you for shopping at AN ELECTRONICS.");
       });
     }
 
-    document.addEventListener("DOMContentLoaded", renderCart);
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCart();
+      renderOrders();
+    });
   </script>
 </body>
 </html>
