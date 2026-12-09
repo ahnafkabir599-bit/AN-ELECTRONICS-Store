@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Refer and Earn — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <style>
+    .refer-shell {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: floatUpSmooth 0.45s var(--ease-silk) both;
+    }
+
+    .kyc-box {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+    }
+
+    .unlocked-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .unlocked-box.active {
+      display: block;
+      animation: floatUpSmooth 0.35s var(--ease-silk) both;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="refer-shell">
+      <div class="section-header">
+        <h1 class="section-title">🎁 Refer and Earn</h1>
+        <a href="profile.html" class="view-all">← Back to Profile</a>
+      </div>
+
+      <p class="meta-row" style="font-size:13px;">Complete NID & KYC verification first to unlock your referral invite code and rewards.</p>
+
+      <div class="kyc-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong>🪪 NID & KYC Verification</strong>
+          <span class="flash-badge" id="kycStatusBadge">Pending</span>
+        </div>
+
+        <form id="kycForm">
+          <div class="field">
+            <label for="nidNumber">NID Number</label>
+            <input type="text" id="nidNumber" placeholder="Enter your NID number" required />
+          </div>
+
+          <div class="field">
+            <label for="kycFullName">Legal Full Name (as on NID)</label>
+            <input type="text" id="kycFullName" placeholder="Your full legal name" required />
+          </div>
+
+          <div class="field">
+            <label for="kycDob">Date of Birth</label>
+            <input type="date" id="kycDob" required />
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Submit NID & KYC Verification</button>
+        </form>
+      </div>
+
+      <div class="unlocked-box" id="referUnlockedBox">
+        <div style="font-size:12px; color:var(--accent); font-weight:800; text-transform:uppercase;">KYC Verified • Referral Unlocked</div>
+        <div style="font-size:20px; font-weight:900; margin:6px 0;" id="myInviteCode">AN-TECH-8840</div>
+        <p class="meta-row" style="margin-bottom:12px;">Share your invite code with friends to earn bonus shopping credits.</p>
+        <button type="button" class="btn-primary" id="copyInviteBtn">Copy Referral Code</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=4"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+      } catch {
+        session = null;
+      }
+
+      const userKey = session && session.email ? session.email : "guest";
+      let kycStore = {};
+      try {
+        kycStore = JSON.parse(localStorage.getItem("anStoreKyc") || "{}");
+      } catch {
+        kycStore = {};
+      }
+
+      const savedKyc = kycStore[userKey];
+      const badge = document.getElementById("kycStatusBadge");
+      const unlockedBox = document.getElementById("referUnlockedBox");
+      const codeEl = document.getElementById("myInviteCode");
+      const generatedCode = "AN-" + String(Math.abs(userKey.split("").reduce((a, c) => a + c.charCodeAt(0), 0))).slice(-4) + "-EARN";
+
+      codeEl.textContent = generatedCode;
+
+      function applyVerifiedState() {
+        badge.textContent = "Verified";
+        unlockedBox.classList.add("active");
+      }
+
+      if (savedKyc && savedKyc.nid) {
+        document.getElementById("nidNumber").value = savedKyc.nid;
+        document.getElementById("kycFullName").value = savedKyc.fullName || "";
+        document.getElementById("kycDob").value = savedKyc.dob || "";
+        applyVerifiedState();
+      }
+
+      document.getElementById("kycForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        kycStore[userKey] = {
+          nid: document.getElementById("nidNumber").value.trim(),
+          fullName: document.getElementById("kycFullName").value.trim(),
+          dob: document.getElementById("kycDob").value
+        };
+        localStorage.setItem("anStoreKyc", JSON.stringify(kycStore));
+        applyVerifiedState();
+        showToast("NID & KYC verified! Referral unlocked.");
+      });
+
+      document.getElementById("copyInviteBtn").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(generatedCode).catch(() => {});
+        }
+        showToast("Copied referral code: " + generatedCode);
+      });
+    });
+  </script>
+</body>
+</html>
