@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Profile — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=4" />
+  <style>
+    .edit-card {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: floatUpSmooth 0.45s var(--ease-silk) both;
+    }
+
+    .edit-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 10px;
+    }
+
+    .avatar-edit-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .edit-avatar-circle,
+    .edit-avatar-img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+    }
+
+    .edit-avatar-circle {
+      background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .edit-avatar-img {
+      object-fit: cover;
+      display: none;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="edit-card">
+      <div class="edit-top-bar">
+        <h1 class="section-title">Edit Profile</h1>
+        <a href="profile.html" class="view-all">← Back to Profile</a>
+      </div>
+
+      <form id="editProfileForm">
+        <div class="avatar-edit-row">
+          <div class="edit-avatar-circle" id="editInitial">A</div>
+          <img id="editPreviewImg" class="edit-avatar-img" alt="Preview" />
+          <div>
+            <label for="editPhotoInput" class="btn-outline" style="cursor:pointer;">📷 Edit Photo (Optional)</label>
+            <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" />
+            <p class="meta-row" style="margin-top:6px;">Optional — profile image is not required</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="editName">Full Name</label>
+          <input type="text" id="editName" required />
+        </div>
+
+        <div class="field">
+          <label for="editEmail">Email Address</label>
+          <input type="email" id="editEmail" required />
+        </div>
+
+        <div class="field">
+          <label for="editPhone">Phone Number</label>
+          <input type="tel" id="editPhone" placeholder="e.g. 017XXXXXXXX" required />
+        </div>
+
+        <div class="field">
+          <label for="editAddress">Address</label>
+          <textarea id="editAddress" rows="3" placeholder="House, road, area, city" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%;">Save & Update Card</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=4"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let session = null;
+      try {
+        session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+      } catch {
+        session = null;
+      }
+
+      if (!session || !session.email) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      let allDetails = {};
+      let allAvatars = {};
+      try {
+        allDetails = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        allAvatars = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
+      } catch {}
+
+      const currentDetails = allDetails[session.email] || { phone: "", address: "" };
+      let pendingAvatar = allAvatars[session.email] || "";
+
+      const nameInput = document.getElementById("editName");
+      const emailInput = document.getElementById("editEmail");
+      const phoneInput = document.getElementById("editPhone");
+      const addressInput = document.getElementById("editAddress");
+      const editInitial = document.getElementById("editInitial");
+      const editPreviewImg = document.getElementById("editPreviewImg");
+      const editPhotoInput = document.getElementById("editPhotoInput");
+
+      nameInput.value = session.name || "";
+      emailInput.value = session.email || "";
+      phoneInput.value = currentDetails.phone || "";
+      addressInput.value = currentDetails.address || "";
+      editInitial.textContent = (session.name || "U").trim().charAt(0).toUpperCase();
+
+      function renderPreview() {
+        if (pendingAvatar) {
+          editPreviewImg.src = pendingAvatar;
+          editPreviewImg.style.display = "block";
+          editInitial.style.display = "none";
+        } else {
+          editPreviewImg.removeAttribute("src");
+          editPreviewImg.style.display = "none";
+          editInitial.style.display = "flex";
+        }
+      }
+
+      renderPreview();
+
+      editPhotoInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingAvatar = String(reader.result || "");
+          renderPreview();
+          showToast("Photo selected");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("editProfileForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const oldEmail = session.email;
+        const newName = nameInput.value.trim();
+        const newEmail = emailInput.value.trim().toLowerCase();
+        const newPhone = phoneInput.value.trim();
+        const newAddress = addressInput.value.trim();
+
+        session = { name: newName, email: newEmail };
+        localStorage.setItem("anStoreSession", JSON.stringify(session));
+
+        allDetails[newEmail] = { phone: newPhone, address: newAddress };
+        if (oldEmail !== newEmail) delete allDetails[oldEmail];
+        localStorage.setItem("anStoreProfileDetails", JSON.stringify(allDetails));
+
+        if (pendingAvatar) {
+          allAvatars[newEmail] = pendingAvatar;
+          if (oldEmail !== newEmail) delete allAvatars[oldEmail];
+          localStorage.setItem("anStoreAvatar", JSON.stringify(allAvatars));
+        }
+
+        showToast("Profile updated!");
+        setTimeout(() => {
+          window.location.href = "profile.html";
+        }, 450);
+      });
+    });
+  </script>
+</body>
+</html>
