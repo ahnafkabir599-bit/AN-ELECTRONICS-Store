@@ -2,26 +2,122 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sign In — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=5" />
   <style>
+    @keyframes authCardFloat {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes socialIconGlide {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.12); }
+    }
+
+    .login-page-shell {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(14px, 3.5vw, 28px) 0 clamp(68px, 10vh, 96px);
+    }
+
     .auth-card {
-      max-width: 420px;
-      margin: 24px auto;
-      background: var(--surface);
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: min(430px, 100%);
+      margin: 0 auto;
+      background: linear-gradient(160deg, rgba(16, 23, 39, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: clamp(18px, 4vw, 24px);
+      box-shadow: var(--shadow), 0 0 32px rgba(59, 130, 246, 0.2);
+      animation: authCardFloat 0.5s var(--ease-silk) both;
+    }
+
+    .auth-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 45%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.1), transparent);
+      pointer-events: none;
+      animation: auraSweep 6s ease-in-out infinite;
+    }
+
+    .auth-title {
+      font-size: clamp(19px, 4.5vw, 22px);
+      font-weight: 900;
+      text-align: center;
+      margin-bottom: 5px;
+      background: linear-gradient(90deg, #ffffff 10%, #93c5fd 60%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px 18px;
-      box-shadow: var(--shadow), var(--shadow-glow);
-      animation: floatUpSmooth 0.45s var(--ease-silk) both;
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.25s var(--ease-silk), transform 0.2s var(--ease-silk);
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .divider-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 16px 0 12px;
+    }
+
+    .divider-line::before,
+    .divider-line::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(96, 165, 250, 0.18);
     }
 
     .social-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 9px;
     }
 
     .social-auth-btn {
@@ -31,76 +127,44 @@
       justify-content: center;
       gap: 10px;
       padding: 10px 14px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+      transition: transform 0.24s var(--ease-spring), border-color 0.22s ease, background 0.22s ease, box-shadow 0.25s var(--ease-silk);
     }
 
     .social-auth-btn:hover {
       transform: translateY(-2px);
       border-color: var(--accent);
       background: #1a2540;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.24);
     }
 
     .social-auth-btn:active {
-      transform: scale(0.96);
+      transform: scale(0.95);
     }
 
-    .divider-line {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 14px 0;
+    .social-icon-anim {
+      font-size: 16px;
+      display: inline-block;
+      animation: socialIconGlide 3s ease-in-out infinite;
+      transition: transform 0.26s var(--ease-spring);
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .field input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-
-    .field input:focus {
-      border-color: var(--accent);
+    .social-auth-btn:hover .social-icon-anim {
+      transform: scale(1.22) rotate(-6deg);
     }
   </style>
 </head>
 <body>
-  <main class="container">
+  <main class="container login-page-shell">
     <section class="auth-card">
-      <h1 style="font-size:20px; text-align:center; margin-bottom:6px;">Sign In</h1>
+      <h1 class="auth-title">Sign In</h1>
       <p class="meta-row" style="text-align:center; margin-bottom:16px;">Profile image is optional • New users auto-register</p>
-
-      <div class="social-stack">
-        <button type="button" class="social-auth-btn" id="googleSignInBtn">
-          <span>🔵</span><span>Continue with Google</span>
-        </button>
-        <button type="button" class="social-auth-btn" id="facebookSignInBtn">
-          <span>📘</span><span>Continue with Facebook</span>
-        </button>
-      </div>
-
-      <div class="divider-line">or sign in with email</div>
 
       <form id="emailLoginForm">
         <div class="field">
@@ -111,12 +175,25 @@
           <label for="loginEmail">Email Address</label>
           <input type="email" id="loginEmail" placeholder="you@example.com" required />
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Continue</button>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">Continue</button>
       </form>
+
+      <div class="divider-line">or continue with</div>
+
+      <div class="social-stack">
+        <button type="button" class="social-auth-btn" id="googleSignInBtn">
+          <span class="social-icon-anim">🔵</span>
+          <span>Continue with Google</span>
+        </button>
+        <button type="button" class="social-auth-btn" id="facebookSignInBtn">
+          <span class="social-icon-anim">📘</span>
+          <span>Continue with Facebook</span>
+        </button>
+      </div>
     </section>
   </main>
 
-  <script src="js/products.js?v=4"></script>
+  <script src="js/products.js?v=5"></script>
   <script>
     function handleProviderLogin(providerName, defaultName, defaultEmail) {
       let users = [];
@@ -144,13 +221,23 @@
         showToast("Account ready! Please fulfill your profile details (photo optional).");
         setTimeout(() => {
           window.location.href = "edit-profile.html";
-        }, 650);
+        }, 900);
       } else {
-        window.location.href = "profile.html";
+        showToast("Welcome back, " + existing.name + "!");
+        setTimeout(() => {
+          window.location.href = "profile.html";
+        }, 650);
       }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("loginName").value.trim();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        handleProviderLogin("email", name, email);
+      });
+
       document.getElementById("googleSignInBtn").addEventListener("click", () => {
         const email = prompt("Enter your Google email to continue:", "google.user@gmail.com");
         if (!email) return;
@@ -165,13 +252,6 @@
         const cleanEmail = email.trim().toLowerCase();
         const fallbackName = cleanEmail.split("@")[0] || "Facebook User";
         handleProviderLogin("facebook", fallbackName, cleanEmail);
-      });
-
-      document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const name = document.getElementById("loginName").value.trim();
-        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-        handleProviderLogin("email", name, email);
       });
     });
   </script>
