@@ -179,6 +179,88 @@ function showToast(message) {
   }, 1900);
 }
 
+function upgradeHeaderBranding() {
+  const mainHeader = document.querySelector(".main-header");
+  if (!mainHeader) return;
+
+  const searchForm = mainHeader.querySelector("form.search-box");
+  let session = null;
+  try {
+    session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+  } catch {
+    session = null;
+  }
+
+  const profileHref = session && session.email ? "profile.html" : "login.html";
+  const profileLabel = session && session.name ? session.name.split(" ")[0] : "Profile";
+
+  mainHeader.innerHTML = "";
+
+  const leftSlot = document.createElement("div");
+  leftSlot.className = "header-left-slot";
+
+  const profileLink = document.createElement("a");
+  profileLink.href = profileHref;
+  profileLink.className = "icon-pill";
+  profileLink.setAttribute("aria-label", "Profile");
+
+  const profileIcon = document.createElement("span");
+  profileIcon.className = "nav-emoji";
+  profileIcon.textContent = "👤";
+
+  const profileText = document.createElement("span");
+  profileText.className = "hide-xs";
+  profileText.textContent = profileLabel;
+
+  profileLink.appendChild(profileIcon);
+  profileLink.appendChild(profileText);
+  leftSlot.appendChild(profileLink);
+
+  const brandLink = document.createElement("a");
+  brandLink.href = "index.html";
+  brandLink.className = "brand-center";
+
+  const bolt = document.createElement("span");
+  bolt.className = "brand-bolt";
+  bolt.textContent = "⚡";
+
+  const wordmark = document.createElement("span");
+  wordmark.className = "brand-wordmark";
+  wordmark.textContent = "AN ELECTRONICS";
+
+  brandLink.appendChild(bolt);
+  brandLink.appendChild(wordmark);
+
+  const actions = document.createElement("div");
+  actions.className = "header-actions";
+
+  const cartLink = document.createElement("a");
+  cartLink.href = "cart.html";
+  cartLink.className = "icon-pill solid";
+  cartLink.setAttribute("aria-label", "Shopping Cart");
+
+  const cartIcon = document.createElement("span");
+  cartIcon.className = "nav-emoji";
+  cartIcon.textContent = "🛒";
+
+  const countSpan = document.createElement("span");
+  countSpan.id = "cartCount";
+  countSpan.className = "cart-badge-num";
+  countSpan.textContent = "0";
+
+  cartLink.appendChild(cartIcon);
+  cartLink.appendChild(countSpan);
+  actions.appendChild(cartLink);
+
+  mainHeader.appendChild(leftSlot);
+  mainHeader.appendChild(brandLink);
+  mainHeader.appendChild(actions);
+
+  if (searchForm) {
+    mainHeader.appendChild(searchForm);
+  }
+}
+
 function initSearchForms() {
   const forms = document.querySelectorAll("[data-search-form]");
   forms.forEach((form) => {
@@ -193,6 +275,7 @@ function initSearchForms() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  upgradeHeaderBranding();
   updateCartBadge(false);
   initSearchForms();
 });
