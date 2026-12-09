@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Verify Gmail — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=7" />
+  <style>
+    @keyframes verifyFade {
+      from { opacity: 0; filter: blur(5px); }
+      to { opacity: 1; filter: blur(0); }
+    }
+
+    .verify-stage {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0 72px;
+      animation: verifyFade 0.55s var(--ease-silk) both;
+    }
+
+    .verify-card {
+      width: 100%;
+      max-width: 400px;
+      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(9, 14, 24, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+    }
+
+    .otp-preview-box {
+      margin: 12px 0 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(20, 27, 45, 0.92);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .otp-code-pill {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 5px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+      transition: border-color 0.22s ease, box-shadow 0.25s ease;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+    }
+
+    .action-row-split {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .action-row-split button {
+      flex: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="container verify-stage">
+    <section class="verify-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h1 style="font-size:20px; font-weight:900;">Verify Your Gmail</h1>
+        <a href="login.html" class="view-all">Sign In</a>
+      </div>
+      <p class="meta-row" id="targetEmailText">Enter the 6-digit verification code sent to your Gmail.</p>
+
+      <div class="otp-preview-box">
+        <div>Static demo code (until connected to an email backend):</div>
+        <span class="otp-code-pill" id="demoOtpCode">------</span>
+      </div>
+
+      <form id="verifyForm">
+        <label for="otpInput" style="display:block; font-size:12.5px; font-weight:700; margin-bottom:6px; color:#cbd5e1;">6-Digit Code</label>
+        <input type="text" id="otpInput" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000" required />
+        <button type="submit" class="btn-primary" style="width:100%;">Verify & Activate Account</button>
+      </form>
+
+      <div class="action-row-split">
+        <button type="button" class="btn-outline" id="resendCodeBtn" style="font-size:12.5px; padding:8px 10px;">Resend Code</button>
+        <a href="register.html" class="btn-outline" style="font-size:12.5px; padding:8px 10px; text-align:center;">Edit Info</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=7"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let pending = null;
+      try {
+        pending = JSON.parse(sessionStorage.getItem("anPendingVerification") || "null");
+      } catch {
+        pending = null;
+      }
+
+      if (!pending || !pending.email) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      const targetEmailText = document.getElementById("targetEmailText");
+      const demoOtpCode = document.getElementById("demoOtpCode");
+      const otpInput = document.getElementById("otpInput");
+
+      targetEmailText.textContent = "Verification code sent to " + pending.email;
+      demoOtpCode.textContent = pending.code;
+
+      document.getElementById("resendCodeBtn").addEventListener("click", () => {
+        pending.code = String(Math.floor(100000 + Math.random() * 900000));
+        pending.expiresAt = Date.now() + 5 * 60 * 1000;
+        sessionStorage.setItem("anPendingVerification", JSON.stringify(pending));
+        demoOtpCode.textContent = pending.code;
+        showToast("New 6-digit code generated for " + pending.email);
+      });
+
+      document.getElementById("verifyForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (Date.now() > Number(pending.expiresAt || 0)) {
+          showToast("Code expired. Tap Resend Code.");
+          return;
+        }
+
+        const entered = otpInput.value.trim();
+        if (entered !== String(pending.code)) {
+          showToast("Incorrect code. Please check the 6-digit code.");
+          return;
+        }
+
+        let users = [];
+        try {
+          users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
+        } catch {
+          users = [];
+        }
+
+        const idx = users.findIndex((u) => u.email === pending.email);
+        if (idx >= 0) {
+          users[idx].gmailVerified = true;
+          localStorage.setItem("anStoreUsers", JSON.stringify(users));
+        }
+
+        localStorage.setItem(
+          "anStoreSession",
+          JSON.stringify({ name: pending.name, email: pending.email, verified: true })
+        );
+        sessionStorage.removeItem("anPendingVerification");
+        sessionStorage.removeItem("anPendingAuth");
+
+        showToast("Gmail verified! Opening your profile...");
+        setTimeout(() => {
+          window.location.href = "profile.html";
+        }, 550);
+      });
+    });
+  </script>
+</body>
+</html>
