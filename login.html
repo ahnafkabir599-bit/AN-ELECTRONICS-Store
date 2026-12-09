@@ -115,7 +115,7 @@
   <main class="container">
     <section class="auth-wrap">
       <h1>Sign In to AN ELECTRONICS</h1>
-      <p class="auth-sub">Access your shopping session and electronics deals</p>
+      <p class="auth-sub">Access your profile, delivery address, and orders</p>
 
       <div id="loginFeedback" class="auth-feedback"></div>
 
@@ -150,7 +150,7 @@
         <a href="index.html">Home</a>
         <a href="shop.html">Shop Catalog</a>
         <a href="cart.html">Shopping Cart</a>
-        <a href="register.html">Register</a>
+        <a href="profile.html">My Profile</a>
       </div>
       <div>
         <h4>Categories</h4>
@@ -165,6 +165,12 @@
   <script src="js/products.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      const existing = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+      if (existing && existing.email) {
+        window.location.href = "profile.html";
+        return;
+      }
+
       const form = document.getElementById("loginForm");
       const feedback = document.getElementById("loginFeedback");
 
@@ -192,11 +198,11 @@
           JSON.stringify({ name: matched.name, email: matched.email })
         );
         feedback.className = "auth-feedback success";
-        feedback.textContent = "Signed in as " + matched.name + ". Redirecting to store...";
+        feedback.textContent = "Signed in as " + matched.name + ". Opening your profile...";
 
         setTimeout(() => {
-          window.location.href = "index.html";
-        }, 700);
+          window.location.href = "profile.html";
+        }, 600);
       });
     });
   </script>
