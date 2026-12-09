@@ -4,32 +4,62 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sign In — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=4" />
   <style>
-    .auth-wrap {
+    .auth-card {
       max-width: 420px;
       margin: 24px auto;
       background: var(--surface);
-      padding: 24px;
+      border: 1px solid var(--border);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
+      padding: 22px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: floatUpSmooth 0.45s var(--ease-silk) both;
     }
 
-    .auth-wrap h1 {
-      font-size: 20px;
-      margin-bottom: 6px;
-      text-align: center;
+    .social-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    .auth-sub {
+    .social-auth-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .social-auth-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: #1a2540;
+    }
+
+    .social-auth-btn:active {
+      transform: scale(0.96);
+    }
+
+    .divider-line {
       text-align: center;
+      font-size: 12px;
       color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 18px;
+      margin: 14px 0;
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field label {
@@ -42,167 +72,106 @@
     .field input {
       width: 100%;
       padding: 10px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      background: var(--surface-elevated);
+      color: var(--text);
       font-size: 14px;
       outline: none;
     }
 
     .field input:focus {
-      border-color: var(--primary);
-    }
-
-    .auth-feedback {
-      font-size: 13px;
-      margin-bottom: 12px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .auth-feedback.error {
-      display: block;
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .auth-feedback.success {
-      display: block;
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .auth-footer-link {
-      text-align: center;
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .auth-footer-link a {
-      color: var(--primary);
-      font-weight: 700;
+      border-color: var(--accent);
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="top-bar">
-        <span>⚡ Genuine Electronics & Daily Deals</span>
-        <div class="top-links">
-          <a href="index.html">Home</a>
-          <a href="shop.html">Shop</a>
-        </div>
-      </div>
-
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-
-        <form class="search-box" data-search-form>
-          <input type="search" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
-          <button type="submit">Search</button>
-        </form>
-
-        <div class="header-actions">
-          <a href="shop.html" class="pill-btn">Catalog</a>
-          <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
-    <section class="auth-wrap">
-      <h1>Sign In to AN ELECTRONICS</h1>
-      <p class="auth-sub">Access your profile, delivery address, and orders</p>
+    <section class="auth-card">
+      <h1 style="font-size:20px; text-align:center; margin-bottom:6px;">Sign In</h1>
+      <p class="meta-row" style="text-align:center; margin-bottom:16px;">Profile image is optional • New users auto-register</p>
 
-      <div id="loginFeedback" class="auth-feedback"></div>
+      <div class="social-stack">
+        <button type="button" class="social-auth-btn" id="googleSignInBtn">
+          <span>🔵</span><span>Continue with Google</span>
+        </button>
+        <button type="button" class="social-auth-btn" id="facebookSignInBtn">
+          <span>📘</span><span>Continue with Facebook</span>
+        </button>
+      </div>
 
-      <form id="loginForm">
+      <div class="divider-line">or sign in with email</div>
+
+      <form id="emailLoginForm">
+        <div class="field">
+          <label for="loginName">Full Name</label>
+          <input type="text" id="loginName" placeholder="Your full name" required />
+        </div>
         <div class="field">
           <label for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" name="email" placeholder="you@example.com" required />
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
         </div>
-
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required />
-        </div>
-
-        <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Continue</button>
       </form>
-
-      <p class="auth-footer-link">
-        New to AN ELECTRONICS? <a href="register.html">Create an account</a>
-      </p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h4>AN ELECTRONICS</h4>
-        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="shop.html">Shop Catalog</a>
-        <a href="cart.html">Shopping Cart</a>
-        <a href="profile.html">My Profile</a>
-      </div>
-      <div>
-        <h4>Categories</h4>
-        <a href="shop.html?category=audio">Audio & Buds</a>
-        <a href="shop.html?category=chargers">Chargers & Power</a>
-        <a href="shop.html?category=wearables">Smartwatches</a>
-        <a href="shop.html?category=gaming">Gaming Gear</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=4"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const existing = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-      if (existing && existing.email) {
-        window.location.href = "profile.html";
-        return;
+    function handleProviderLogin(providerName, defaultName, defaultEmail) {
+      let users = [];
+      let details = {};
+      try {
+        users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
+        details = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+      } catch {}
+
+      let existing = users.find((u) => u.email === defaultEmail);
+      const isNewUser = !existing;
+
+      if (!existing) {
+        existing = { name: defaultName, email: defaultEmail, provider: providerName };
+        users.push(existing);
+        localStorage.setItem("anStoreUsers", JSON.stringify(users));
       }
 
-      const form = document.getElementById("loginForm");
-      const feedback = document.getElementById("loginFeedback");
+      localStorage.setItem("anStoreSession", JSON.stringify({ name: existing.name, email: existing.email }));
 
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-        const password = document.getElementById("loginPassword").value;
+      const userDetail = details[existing.email] || {};
+      const missingDetails = !userDetail.phone || !userDetail.address;
 
-        let users = [];
-        try {
-          users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
-        } catch {
-          users = [];
-        }
-
-        const matched = users.find((u) => u.email === email && u.password === password);
-        if (!matched) {
-          feedback.className = "auth-feedback error";
-          feedback.textContent = "No matching account found on this browser. Please register first or check your details.";
-          return;
-        }
-
-        localStorage.setItem(
-          "anStoreSession",
-          JSON.stringify({ name: matched.name, email: matched.email })
-        );
-        feedback.className = "auth-feedback success";
-        feedback.textContent = "Signed in as " + matched.name + ". Opening your profile...";
-
+      if (isNewUser || missingDetails) {
+        showToast("Account ready! Please fulfill your profile details (photo optional).");
         setTimeout(() => {
-          window.location.href = "profile.html";
-        }, 600);
+          window.location.href = "edit-profile.html";
+        }, 650);
+      } else {
+        window.location.href = "profile.html";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("googleSignInBtn").addEventListener("click", () => {
+        const email = prompt("Enter your Google email to continue:", "google.user@gmail.com");
+        if (!email) return;
+        const cleanEmail = email.trim().toLowerCase();
+        const fallbackName = cleanEmail.split("@")[0] || "Google User";
+        handleProviderLogin("google", fallbackName, cleanEmail);
+      });
+
+      document.getElementById("facebookSignInBtn").addEventListener("click", () => {
+        const email = prompt("Enter your Facebook email to continue:", "fb.user@example.com");
+        if (!email) return;
+        const cleanEmail = email.trim().toLowerCase();
+        const fallbackName = cleanEmail.split("@")[0] || "Facebook User";
+        handleProviderLogin("facebook", fallbackName, cleanEmail);
+      });
+
+      document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("loginName").value.trim();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        handleProviderLogin("email", name, email);
       });
     });
   </script>
