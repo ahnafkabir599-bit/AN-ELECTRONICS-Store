@@ -8,8 +8,11 @@
   --accent: #1a237e;
   --success: #00a86b;
   --border: #e5e7eb;
-  --radius: 12px;
+  --radius: 14px;
   --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  --shadow-hover: 0 12px 28px rgba(15, 23, 42, 0.12);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 * {
@@ -17,13 +20,19 @@
   padding: 0;
   box-sizing: border-box;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
-  padding-bottom: 32px;
+  padding-bottom: 36px;
+  animation: pageFadeIn 0.35s var(--ease-out) both;
 }
 
 a {
@@ -38,6 +47,81 @@ a {
   padding: 0 14px;
 }
 
+/* Keyframes */
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmerSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(0.88);
+  }
+}
+
+@keyframes toastEnter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@keyframes toastExit {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, 12px) scale(0.96);
+  }
+}
+
 /* Header & Search */
 .site-header {
   position: sticky;
@@ -45,7 +129,8 @@ a {
   z-index: 100;
   background: linear-gradient(90deg, #ff6a00, #f85606);
   color: #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 18px rgba(248, 86, 6, 0.22);
+  backdrop-filter: blur(8px);
 }
 
 .top-bar {
@@ -63,6 +148,15 @@ a {
   gap: 14px;
 }
 
+.top-links a {
+  position: relative;
+  transition: opacity 0.2s ease;
+}
+
+.top-links a:hover {
+  opacity: 0.8;
+}
+
 .main-header {
   display: flex;
   align-items: center;
@@ -76,6 +170,11 @@ a {
   font-weight: 800;
   letter-spacing: 0.4px;
   white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.brand:active {
+  transform: scale(0.96);
 }
 
 .search-box {
@@ -86,6 +185,13 @@ a {
   border-radius: 999px;
   overflow: hidden;
   padding: 3px;
+  border: 2px solid transparent;
+  transition: box-shadow 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.search-box:focus-within {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.28);
+  transform: translateY(-1px);
 }
 
 .search-box input {
@@ -106,6 +212,11 @@ a {
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.15s var(--ease-spring);
+}
+
+.search-box button:active {
+  transform: scale(0.94);
 }
 
 .header-actions {
@@ -126,6 +237,16 @@ a {
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
+  transition: transform 0.2s var(--ease-spring), background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pill-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.pill-btn:active {
+  transform: scale(0.95);
 }
 
 .pill-btn.solid {
@@ -134,17 +255,41 @@ a {
   border-color: #fff;
 }
 
+.pill-btn.solid:hover {
+  background: #fff7f3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.cart-pop {
+  animation: badgePop 0.38s var(--ease-spring);
+}
+
 /* Hero & Trust Strip */
 .hero {
+  position: relative;
+  overflow: hidden;
   margin-top: 14px;
   background: linear-gradient(135deg, #111827, #1e293b 60%, #f85606 160%);
   color: #fff;
   border-radius: var(--radius);
-  padding: 22px;
+  padding: 24px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   box-shadow: var(--shadow);
+  animation: slideUpFade 0.5s var(--ease-out) both;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  pointer-events: none;
+  animation: shimmerSweep 5.5s ease-in-out infinite;
 }
 
 .hero-tag {
@@ -157,6 +302,7 @@ a {
   text-transform: uppercase;
   padding: 4px 10px;
   border-radius: 999px;
+  letter-spacing: 0.5px;
 }
 
 .hero h1 {
@@ -187,10 +333,17 @@ a {
   font-size: 14px;
   cursor: pointer;
   display: inline-block;
+  transition: background 0.2s ease, transform 0.2s var(--ease-spring), box-shadow 0.2s ease;
 }
 
 .btn-primary:hover {
   background: var(--primary-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(248, 86, 6, 0.3);
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
 }
 
 .btn-outline {
@@ -202,6 +355,16 @@ a {
   font-weight: 700;
   font-size: 14px;
   display: inline-block;
+  transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+}
+
+.btn-outline:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-2px);
+}
+
+.btn-outline:active {
+  transform: scale(0.96);
 }
 
 .trust-strip {
@@ -215,6 +378,7 @@ a {
   box-shadow: var(--shadow);
   font-size: 13px;
   font-weight: 600;
+  animation: slideUpFade 0.55s var(--ease-out) 0.06s both;
 }
 
 /* Sections */
@@ -224,6 +388,7 @@ a {
   border-radius: var(--radius);
   padding: 16px;
   box-shadow: var(--shadow);
+  animation: slideUpFade 0.55s var(--ease-out) 0.12s both;
 }
 
 .section-header {
@@ -251,12 +416,19 @@ a {
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  animation: pulseDot 2s ease-in-out infinite;
 }
 
 .view-all {
   color: var(--primary);
   font-size: 13px;
   font-weight: 700;
+  transition: transform 0.2s var(--ease-out);
+  display: inline-block;
+}
+
+.view-all:hover {
+  transform: translateX(3px);
 }
 
 /* Categories */
@@ -274,21 +446,32 @@ a {
 
 .cat-card {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 12px 8px;
   text-align: center;
-  transition: transform 0.15s, border-color 0.15s;
   background: #fafafa;
+  transition: transform 0.24s var(--ease-spring), border-color 0.2s ease, box-shadow 0.24s var(--ease-out), background 0.2s ease;
 }
 
 .cat-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
   border-color: var(--primary);
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(248, 86, 6, 0.12);
+}
+
+.cat-card:active {
+  transform: scale(0.95);
 }
 
 .cat-icon {
   font-size: 24px;
   margin-bottom: 4px;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.cat-card:hover .cat-icon {
+  transform: scale(1.15);
 }
 
 .cat-name {
@@ -311,12 +494,29 @@ a {
 
 .product-card {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
   overflow: hidden;
   background: #fff;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: transform 0.28s var(--ease-spring), box-shadow 0.28s var(--ease-out), border-color 0.2s ease;
+  animation: slideUpFade 0.45s var(--ease-out) both;
+}
+
+.product-card:nth-child(1) { animation-delay: 0.03s; }
+.product-card:nth-child(2) { animation-delay: 0.07s; }
+.product-card:nth-child(3) { animation-delay: 0.11s; }
+.product-card:nth-child(4) { animation-delay: 0.15s; }
+.product-card:nth-child(5) { animation-delay: 0.19s; }
+.product-card:nth-child(6) { animation-delay: 0.23s; }
+.product-card:nth-child(7) { animation-delay: 0.27s; }
+.product-card:nth-child(8) { animation-delay: 0.31s; }
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-hover);
+  border-color: #ffd4c0;
 }
 
 .product-thumb {
@@ -327,6 +527,12 @@ a {
   justify-content: center;
   font-size: 44px;
   position: relative;
+  overflow: hidden;
+  transition: transform 0.3s var(--ease-out);
+}
+
+.product-card:hover .product-thumb {
+  transform: scale(1.04);
 }
 
 .discount-tag {
@@ -357,6 +563,11 @@ a {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  transition: color 0.2s ease;
+}
+
+.product-card:hover .product-title {
+  color: var(--primary);
 }
 
 .price-row {
@@ -394,10 +605,16 @@ a {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.16s var(--ease-spring), box-shadow 0.2s ease;
 }
 
 .add-btn:hover {
   background: var(--primary-dark);
+  box-shadow: 0 4px 12px rgba(248, 86, 6, 0.28);
+}
+
+.add-btn:active {
+  transform: scale(0.94);
 }
 
 /* Footer */
@@ -425,15 +642,18 @@ a {
   display: block;
   margin-bottom: 6px;
   color: #9ca3af;
+  transition: color 0.2s ease, transform 0.2s var(--ease-out);
 }
 
 .footer-grid a:hover {
   color: #fff;
+  transform: translateX(3px);
 }
 
+/* Toast Notification */
 .toast {
   position: fixed;
-  bottom: 18px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   background: #111827;
@@ -443,5 +663,19 @@ a {
   font-size: 13px;
   font-weight: 700;
   z-index: 999;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-                   }
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  animation: toastEnter 0.32s var(--ease-spring) both;
+}
+
+.toast.toast-hide {
+  animation: toastExit 0.25s var(--ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+    }
