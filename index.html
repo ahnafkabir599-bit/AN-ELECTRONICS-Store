@@ -4,19 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <div class="top-bar">
-        <span>⚡ Genuine Electronics & Daily Deals</span>
-        <div class="top-links">
-          <a href="shop.html">All Gadgets</a>
-          <a href="login.html">Account</a>
-        </div>
-      </div>
-
       <div class="main-header">
         <a href="index.html" class="brand">AN ELECTRONICS</a>
 
@@ -26,7 +18,7 @@
         </form>
 
         <div class="header-actions">
-          <a href="login.html" class="pill-btn">Sign In</a>
+          <a href="login.html" class="pill-btn">Profile</a>
           <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
         </div>
       </div>
@@ -39,16 +31,15 @@
       <h1>Upgrade Your Everyday Gear with AN ELECTRONICS</h1>
       <p>Shop fast chargers, wireless audio, smartwatches, and gaming accessories with instant cart checkout and clear specs.</p>
       <div class="hero-cta">
-        <a href="shop.html" class="btn-primary">Shop All Electronics</a>
         <a href="shop.html?category=audio" class="btn-outline">Explore Audio & Buds</a>
       </div>
     </section>
 
     <section class="trust-strip" aria-label="Store highlights">
-      <div>✅ 100% Original Gadgets</div>
-      <div>🚀 Fast Express Dispatch</div>
-      <div>🛡️ Official Brand Warranty</div>
-      <div>💳 Easy Cart & Checkout</div>
+      <div class="trust-item"><span class="trust-icon">✅</span><span>100% Original Gadgets</span></div>
+      <div class="trust-item"><span class="trust-icon">🚀</span><span>Fast Express Dispatch</span></div>
+      <div class="trust-item"><span class="trust-icon">🛡️</span><span>Official Brand Warranty</span></div>
+      <div class="trust-item"><span class="trust-icon">💳</span><span>Easy Cart & Checkout</span></div>
     </section>
 
     <section class="section">
@@ -127,16 +118,21 @@
     </div>
   </footer>
 
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=3"></script>
   <script>
-    function buildProductCard(item) {
+    function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
+      card.style.animationDelay = Math.min(idx * 0.04, 0.36) + "s";
 
       const thumb = document.createElement("a");
       thumb.href = "product.html?id=" + encodeURIComponent(item.id);
       thumb.className = "product-thumb";
-      thumb.textContent = item.icon;
+
+      const emojiSpan = document.createElement("span");
+      emojiSpan.className = "product-thumb-emoji";
+      emojiSpan.textContent = item.icon;
+      thumb.appendChild(emojiSpan);
 
       if (item.discount) {
         const badge = document.createElement("span");
@@ -212,12 +208,12 @@
       const flashGrid = document.getElementById("flashGrid");
       const trendingGrid = document.getElementById("trendingGrid");
 
-      ELECTRONICS_PRODUCTS.filter((p) => p.flashSale).forEach((item) => {
-        flashGrid.appendChild(buildProductCard(item));
+      ELECTRONICS_PRODUCTS.filter((p) => p.flashSale).forEach((item, idx) => {
+        flashGrid.appendChild(buildProductCard(item, idx));
       });
 
-      ELECTRONICS_PRODUCTS.forEach((item) => {
-        trendingGrid.appendChild(buildProductCard(item));
+      ELECTRONICS_PRODUCTS.forEach((item, idx) => {
+        trendingGrid.appendChild(buildProductCard(item, idx));
       });
 
       startFlashCountdown();
