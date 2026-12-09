@@ -4,42 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sign In — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=6" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
   <style>
-    @keyframes loginRiseFromBottom {
+    @keyframes pureFadeIn {
       0% {
         opacity: 0;
-        transform: translateY(100vh) scale(0.94);
-        filter: blur(8px);
-      }
-      65% {
-        opacity: 1;
-        filter: blur(0);
+        filter: blur(6px);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
         filter: blur(0);
       }
     }
 
-    @keyframes loginInputStagger {
-      from {
+    @keyframes softItemFade {
+      0% {
         opacity: 0;
-        transform: translateY(18px);
       }
-      to {
+      100% {
         opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes loginSocialGlide {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-      }
-      50% {
-        transform: translateY(-2px) scale(1.14);
       }
     }
 
@@ -73,65 +56,32 @@
       background: linear-gradient(165deg, rgba(16, 23, 40, 0.95), rgba(9, 14, 24, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 22px;
-      padding: 18px 16px;
+      padding: 20px 16px;
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 34px rgba(59, 130, 246, 0.24);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      animation: loginRiseFromBottom 0.72s var(--ease-spring) both;
-    }
-
-    .auth-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 22px;
-      padding: 1px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.55), transparent 45%, rgba(99, 102, 241, 0.45));
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
-    }
-
-    .auth-card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 48%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.14), transparent);
-      pointer-events: none;
-      animation: auraSweep 5.2s ease-in-out infinite;
+      animation: pureFadeIn 0.65s var(--ease-silk) both;
     }
 
     .auth-title {
-      font-size: 19px;
+      font-size: 20px;
       font-weight: 900;
       letter-spacing: 0.4px;
       text-align: center;
-      margin-bottom: 3px;
+      margin-bottom: 14px;
       background: linear-gradient(90deg, #ffffff 15%, #93c5fd 60%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: loginInputStagger 0.5s var(--ease-silk) 0.14s both;
-    }
-
-    .auth-sub {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      margin-bottom: 13px;
-      animation: loginInputStagger 0.5s var(--ease-silk) 0.2s both;
+      animation: softItemFade 0.6s var(--ease-silk) 0.1s both;
     }
 
     .field {
-      margin-bottom: 10px;
-      animation: loginInputStagger 0.5s var(--ease-silk) 0.25s both;
+      margin-bottom: 11px;
+      animation: softItemFade 0.6s var(--ease-silk) 0.18s both;
     }
 
     .field:nth-of-type(2) {
-      animation-delay: 0.3s;
+      animation-delay: 0.24s;
     }
 
     .field label {
@@ -144,29 +94,29 @@
 
     .field input {
       width: 100%;
-      padding: 8.5px 11px;
+      padding: 9px 11px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(20, 27, 45, 0.9);
       color: var(--text);
       font-size: 13.5px;
       outline: none;
-      transition: border-color 0.22s ease, box-shadow 0.25s var(--ease-silk), transform 0.2s var(--ease-spring);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
     }
 
     .field input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
-      transform: translateY(-1px);
+      background: rgba(24, 33, 55, 0.95);
     }
 
     .slim-continue-btn {
       width: 100%;
-      padding: 9.5px 14px;
+      padding: 10px 14px;
       margin-top: 2px;
       border-radius: 10px;
       font-size: 13.5px;
-      animation: loginInputStagger 0.5s var(--ease-silk) 0.35s both;
+      animation: softItemFade 0.6s var(--ease-silk) 0.3s both;
     }
 
     .divider-line {
@@ -175,8 +125,8 @@
       gap: 8px;
       font-size: 11px;
       color: var(--muted);
-      margin: 12px 0 10px;
-      animation: loginInputStagger 0.5s var(--ease-silk) 0.4s both;
+      margin: 13px 0 11px;
+      animation: softItemFade 0.6s var(--ease-silk) 0.35s both;
     }
 
     .divider-line::before,
@@ -191,7 +141,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      animation: loginInputStagger 0.5s var(--ease-silk) 0.45s both;
+      animation: softItemFade 0.6s var(--ease-silk) 0.4s both;
     }
 
     .social-auth-btn {
@@ -200,7 +150,7 @@
       align-items: center;
       justify-content: center;
       gap: 9px;
-      padding: 8.5px 12px;
+      padding: 9px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(20, 27, 45, 0.92);
@@ -208,34 +158,35 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.24s var(--ease-spring), border-color 0.22s ease, background 0.22s ease, box-shadow 0.25s var(--ease-silk);
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease;
     }
 
     .social-auth-btn:hover {
-      transform: translateY(-2px);
       border-color: var(--accent);
       background: #1b2744;
-      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.26);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.24);
     }
 
     .social-auth-btn:active {
-      transform: scale(0.95);
+      opacity: 0.85;
     }
 
-    .social-icon-anim {
+    .social-icon-fade {
       font-size: 15px;
-      display: inline-block;
-      animation: loginSocialGlide 3s ease-in-out infinite;
-      transition: transform 0.26s var(--ease-spring);
+      transition: filter 0.25s ease;
     }
 
-    .social-auth-btn:hover .social-icon-anim {
-      transform: scale(1.22) rotate(-6deg);
+    .social-auth-btn:hover .social-icon-fade {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
     }
 
-    /* Toast sits cleanly above the bottom blue spark line inside locked viewport */
-    body.login-lock .toast {
-      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    .auth-note-hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+      animation: softItemFade 0.6s var(--ease-silk) 0.45s both;
     }
   </style>
 </head>
@@ -247,7 +198,6 @@
   <main class="login-full-stage">
     <section class="auth-card">
       <h1 class="auth-title">Sign In</h1>
-      <p class="auth-sub">Profile image is optional • New users auto-register</p>
 
       <form id="emailLoginForm">
         <div class="field">
@@ -255,8 +205,8 @@
           <input type="text" id="loginName" placeholder="Your full name" required />
         </div>
         <div class="field">
-          <label for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+          <label for="loginEmail">Gmail / Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@gmail.com" required />
         </div>
         <button type="submit" class="btn-primary slim-continue-btn">Continue</button>
       </form>
@@ -265,76 +215,93 @@
 
       <div class="social-stack">
         <button type="button" class="social-auth-btn" id="googleSignInBtn">
-          <span class="social-icon-anim">🔵</span>
+          <span class="social-icon-fade">🔵</span>
           <span>Continue with Google</span>
         </button>
         <button type="button" class="social-auth-btn" id="facebookSignInBtn">
-          <span class="social-icon-anim">📘</span>
+          <span class="social-icon-fade">📘</span>
           <span>Continue with Facebook</span>
         </button>
       </div>
+
+      <p class="auth-note-hint">
+        Direct device Google/Facebook OAuth & real inbox OTP require a backend or OAuth provider config.
+      </p>
     </section>
   </main>
 
-  <script src="js/products.js?v=6"></script>
+  <script src="js/products.js?v=7"></script>
   <script>
-    function handleProviderLogin(providerName, defaultName, defaultEmail) {
+    function processSignIn(provider, nameInput, emailInput) {
+      const cleanEmail = (emailInput || "").trim().toLowerCase();
+      if (!cleanEmail) return;
+
+      const cleanName = (nameInput || cleanEmail.split("@")[0] || "Member").trim();
+
       let users = [];
-      let details = {};
       try {
         users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
-        details = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
-      } catch {}
+      } catch {
+        users = [];
+      }
 
-      let existing = users.find((u) => u.email === defaultEmail);
-      const isNewUser = !existing;
+      const existing = users.find((u) => u.email === cleanEmail);
+
+      // Pending draft for new accounts -> Registration -> Gmail Verification
+      sessionStorage.setItem(
+        "anPendingAuth",
+        JSON.stringify({
+          provider,
+          name: existing ? existing.name : cleanName,
+          email: cleanEmail,
+          isNew: !existing
+        })
+      );
 
       if (!existing) {
-        existing = { name: defaultName, email: defaultEmail, provider: providerName };
-        users.push(existing);
-        localStorage.setItem("anStoreUsers", JSON.stringify(users));
+        showToast("New account detected. Complete registration...");
+        setTimeout(() => {
+          window.location.href = "register.html";
+        }, 550);
+        return;
       }
 
-      localStorage.setItem("anStoreSession", JSON.stringify({ name: existing.name, email: existing.email }));
-
-      const userDetail = details[existing.email] || {};
-      const missingDetails = !userDetail.phone || !userDetail.address;
-
-      if (isNewUser || missingDetails) {
-        showToast("Account ready! Please fulfill your profile details (photo optional).");
+      if (!existing.gmailVerified) {
+        showToast("Please verify your Gmail address first.");
         setTimeout(() => {
-          window.location.href = "edit-profile.html";
-        }, 900);
-      } else {
-        showToast("Welcome back, " + existing.name + "!");
-        setTimeout(() => {
-          window.location.href = "profile.html";
-        }, 650);
+          window.location.href = "verify-gmail.html";
+        }, 550);
+        return;
       }
+
+      localStorage.setItem(
+        "anStoreSession",
+        JSON.stringify({ name: existing.name, email: existing.email, verified: true })
+      );
+      showToast("Signed in as " + existing.name);
+      setTimeout(() => {
+        window.location.href = "profile.html";
+      }, 450);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = document.getElementById("loginName").value.trim();
-        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
-        handleProviderLogin("email", name, email);
+        const name = document.getElementById("loginName").value;
+        const email = document.getElementById("loginEmail").value;
+        processSignIn("email", name, email);
       });
 
       document.getElementById("googleSignInBtn").addEventListener("click", () => {
-        const email = prompt("Enter your Google email to continue:", "google.user@gmail.com");
+        const email = prompt("Enter Google account email:", "");
         if (!email) return;
-        const cleanEmail = email.trim().toLowerCase();
-        const fallbackName = cleanEmail.split("@")[0] || "Google User";
-        handleProviderLogin("google", fallbackName, cleanEmail);
+        processSignIn("google", "", email);
       });
 
       document.getElementById("facebookSignInBtn").addEventListener("click", () => {
-        const email = prompt("Enter your Facebook email to continue:", "fb.user@example.com");
+        const email = prompt("Enter Facebook account email:", "");
         if (!email) return;
-        const cleanEmail = email.trim().toLowerCase();
-        const fallbackName = cleanEmail.split("@")[0] || "Facebook User";
-        handleProviderLogin("facebook", fallbackName, cleanEmail);
+        processSignIn("facebook", "", email);
       });
     });
   </script>
