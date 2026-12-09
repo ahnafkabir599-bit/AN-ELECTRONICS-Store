@@ -4,81 +4,167 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Create Account — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=7" />
+  <link rel="stylesheet" href="css/style.css?v=8" />
   <style>
-    @keyframes regFade {
-      from { opacity: 0; filter: blur(5px); }
-      to { opacity: 1; filter: blur(0); }
+    @keyframes pureFadeIn {
+      0% {
+        opacity: 0;
+        filter: blur(6px);
+      }
+      100% {
+        opacity: 1;
+        filter: blur(0);
+      }
+    }
+
+    @keyframes softItemFade {
+      0% {
+        opacity: 0;
+      }
+      100% {
+        opacity: 1;
+      }
+    }
+
+    html.reg-lock,
+    body.reg-lock {
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden !important;
+      overscroll-behavior: none;
+      padding-bottom: 0 !important;
     }
 
     .reg-stage {
-      min-height: 100dvh;
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 24px) calc(18px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px 0 72px;
-      animation: regFade 0.55s var(--ease-silk) both;
+      overflow: hidden;
     }
 
     .reg-card {
+      position: relative;
+      overflow: hidden;
       width: 100%;
-      max-width: 410px;
-      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(9, 14, 24, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.32);
-      border-radius: 20px;
-      padding: 22px 18px;
-      box-shadow: var(--shadow), var(--shadow-glow);
+      max-width: min(370px, 100%);
+      background: linear-gradient(165deg, rgba(16, 23, 40, 0.95), rgba(9, 14, 24, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 22px;
+      padding: 15px 15px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 34px rgba(59, 130, 246, 0.24);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      animation: pureFadeIn 0.65s var(--ease-silk) both;
+    }
+
+    .reg-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 2px;
+      animation: softItemFade 0.6s var(--ease-silk) 0.1s both;
     }
 
     .reg-title {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
-      margin-bottom: 4px;
+      letter-spacing: 0.3px;
       background: linear-gradient(90deg, #ffffff 15%, #93c5fd 60%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    .field {
-      margin-bottom: 12px;
+    .reg-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      animation: softItemFade 0.6s var(--ease-silk) 0.16s both;
     }
+
+    .field {
+      margin-bottom: 8px;
+      animation: softItemFade 0.6s var(--ease-silk) 0.22s both;
+    }
+
+    .field:nth-of-type(2) { animation-delay: 0.26s; }
+    .field:nth-of-type(3) { animation-delay: 0.3s; }
+    .field:nth-of-type(4) { animation-delay: 0.34s; }
+    .field:nth-of-type(5) { animation-delay: 0.38s; }
 
     .field label {
       display: block;
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 5px;
+      margin-bottom: 3px;
     }
 
     .field input,
     .field textarea {
       width: 100%;
-      padding: 9.5px 12px;
+      padding: 7.5px 10px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
+      background: rgba(20, 27, 45, 0.9);
       color: var(--text);
-      font-size: 13.5px;
+      font-size: 13px;
       outline: none;
-      transition: border-color 0.22s ease, box-shadow 0.25s ease;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .field textarea {
+      rows: 2;
+      min-height: 44px;
+      max-height: 52px;
+      resize: none;
+    }
+
+    .field input[type="file"] {
+      padding: 5.5px 8px;
+      font-size: 11.5px;
+      color: var(--muted);
     }
 
     .field input:focus,
     .field textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
+      background: rgba(24, 33, 55, 0.95);
+    }
+
+    .slim-reg-btn {
+      width: 100%;
+      padding: 9px 12px;
+      margin-top: 4px;
+      border-radius: 10px;
+      font-size: 13px;
+      animation: softItemFade 0.6s var(--ease-silk) 0.42s both;
+    }
+
+    body.reg-lock .toast {
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
-<body>
-  <main class="container reg-stage">
+<body class="reg-lock">
+  <script>
+    document.documentElement.classList.add("reg-lock");
+  </script>
+
+  <main class="reg-stage">
     <section class="reg-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div class="reg-top-bar">
         <h1 class="reg-title">Complete Registration</h1>
-        <a href="login.html" class="view-all">← Sign In</a>
+        <a href="login.html" class="view-all" style="font-size:12px;">← Sign In</a>
       </div>
-      <p class="meta-row" style="margin-bottom:16px;">Step 1 of 2 • Fill details, then verify your Gmail</p>
+      <p class="reg-sub">Step 1 of 2 • Fill details, then verify your Gmail</p>
 
       <form id="registerForm">
         <div class="field">
@@ -106,12 +192,12 @@
           <input type="file" id="regPhoto" accept="image/*" />
         </div>
 
-        <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">Continue to Gmail Verification</button>
+        <button type="submit" class="btn-primary slim-reg-btn">Continue to Gmail Verification</button>
       </form>
     </section>
   </main>
 
-  <script src="js/products.js?v=7"></script>
+  <script src="js/products.js?v=8"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       let pending = null;
