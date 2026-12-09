@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shopping Cart — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .cart-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cart-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    .cart-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .small-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .remove-btn {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-box {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .summary-total {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="top-bar">
+        <span>⚡ Genuine Electronics & Daily Deals</span>
+        <div class="top-links">
+          <a href="index.html">Home</a>
+          <a href="shop.html">Shop</a>
+        </div>
+      </div>
+
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form>
+          <input type="search" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
+          <button type="submit">Search</button>
+        </form>
+
+        <div class="header-actions">
+          <a href="shop.html" class="pill-btn">Continue Shopping</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <h1 class="section-title" style="margin-bottom: 14px;">Your Shopping Cart</h1>
+      <div id="cartItems"></div>
+      <div id="cartSummary"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>AN ELECTRONICS</h4>
+        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop Catalog</a>
+        <a href="cart.html">Shopping Cart</a>
+        <a href="login.html">Sign In</a>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <a href="shop.html?category=audio">Audio & Buds</a>
+        <a href="shop.html?category=chargers">Chargers & Power</a>
+        <a href="shop.html?category=wearables">Smartwatches</a>
+        <a href="shop.html?category=gaming">Gaming Gear</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script>
+    const DELIVERY_FEE = 120;
+
+    function changeQty(productId, delta) {
+      const cart = getCart();
+      const idx = cart.findIndex((i) => i.id === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) {
+        cart.splice(idx, 1);
+      }
+      saveCart(cart);
+      renderCart();
+    }
+
+    function removeItem(productId) {
+      const cart = getCart().filter((i) => i.id !== productId);
+      saveCart(cart);
+      renderCart();
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById("cartItems");
+      const summaryEl = document.getElementById("cartSummary");
+      const cart = getCart();
+
+      itemsEl.innerHTML = "";
+      summaryEl.innerHTML = "";
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = '<p style="color: var(--muted); margin-bottom: 14px;">Your cart is currently empty.</p><a href="shop.html" class="btn-primary">Browse Electronics</a>';
+        return;
+      }
+
+      let subtotal = 0;
+
+      cart.forEach((item) => {
+        subtotal += item.price * item.qty;
+
+        const row = document.createElement("div");
+        row.className = "cart-item";
+
+        const left = document.createElement("div");
+        left.className = "cart-item-left";
+
+        const icon = document.createElement("div");
+        icon.className = "cart-icon";
+        icon.textContent = item.icon;
+
+        const textWrap = document.createElement("div");
+        const title = document.createElement("div");
+        title.style.fontWeight = "700";
+        title.textContent = item.name;
+
+        const unit = document.createElement("div");
+        unit.className = "meta-row";
+        unit.textContent = formatPrice(item.price) + " each";
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(unit);
+        left.appendChild(icon);
+        left.appendChild(textWrap);
+
+        const controls = document.createElement("div");
+        controls.className = "cart-controls";
+
+        const dec = document.createElement("button");
+        dec.type = "button";
+        dec.className = "small-btn";
+        dec.textContent = "−";
+        dec.addEventListener("click", () => changeQty(item.id, -1));
+
+        const qtyText = document.createElement("span");
+        qtyText.style.fontWeight = "700";
+        qtyText.textContent = String(item.qty);
+
+        const inc = document.createElement("button");
+        inc.type = "button";
+        inc.className = "small-btn";
+        inc.textContent = "+";
+        inc.addEventListener("click", () => changeQty(item.id, 1));
+
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "remove-btn";
+        del.textContent = "Remove";
+        del.addEventListener("click", () => removeItem(item.id));
+
+        controls.appendChild(dec);
+        controls.appendChild(qtyText);
+        controls.appendChild(inc);
+        controls.appendChild(del);
+
+        row.appendChild(left);
+        row.appendChild(controls);
+        itemsEl.appendChild(row);
+      });
+
+      const total = subtotal + DELIVERY_FEE;
+
+      summaryEl.innerHTML =
+        '<div class="summary-box">' +
+        '<div class="summary-line"><span>Subtotal</span><strong>' + formatPrice(subtotal) + "</strong></div>" +
+        '<div class="summary-line"><span>Delivery Fee</span><strong>' + formatPrice(DELIVERY_FEE) + "</strong></div>" +
+        '<div class="summary-line summary-total"><span>Total</span><span>' + formatPrice(total) + "</span></div>" +
+        '<button type="button" class="btn-primary" id="checkoutBtn" style="margin-top: 8px;">Place Order (' + formatPrice(total) + ")</button>" +
+        "</div>";
+
+      document.getElementById("checkoutBtn").addEventListener("click", () => {
+        saveCart([]);
+        renderCart();
+        showToast("Order placed! Thank you for shopping at AN ELECTRONICS.");
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderCart);
+  </script>
+</body>
+</html>
