@@ -2,216 +2,193 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Create Account — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=7" />
   <style>
-    .auth-wrap {
-      max-width: 420px;
-      margin: 24px auto;
-      background: var(--surface);
-      padding: 24px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
+    @keyframes regFade {
+      from { opacity: 0; filter: blur(5px); }
+      to { opacity: 1; filter: blur(0); }
     }
 
-    .auth-wrap h1 {
+    .reg-stage {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 0 72px;
+      animation: regFade 0.55s var(--ease-silk) both;
+    }
+
+    .reg-card {
+      width: 100%;
+      max-width: 410px;
+      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(9, 14, 24, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px;
+      padding: 22px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+    }
+
+    .reg-title {
       font-size: 20px;
-      margin-bottom: 6px;
-      text-align: center;
-    }
-
-    .auth-sub {
-      text-align: center;
-      color: var(--muted);
-      font-size: 13px;
-      margin-bottom: 18px;
+      font-weight: 900;
+      margin-bottom: 4px;
+      background: linear-gradient(90deg, #ffffff 15%, #93c5fd 60%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
     }
 
-    .field input {
+    .field input,
+    .field textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9.5px 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13.5px;
       outline: none;
+      transition: border-color 0.22s ease, box-shadow 0.25s ease;
     }
 
-    .field input:focus {
-      border-color: var(--primary);
-    }
-
-    .auth-feedback {
-      font-size: 13px;
-      margin-bottom: 12px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      display: none;
-    }
-
-    .auth-feedback.error {
-      display: block;
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .auth-feedback.success {
-      display: block;
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .auth-footer-link {
-      text-align: center;
-      margin-top: 14px;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .auth-footer-link a {
-      color: var(--primary);
-      font-weight: 700;
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="top-bar">
-        <span>⚡ Genuine Electronics & Daily Deals</span>
-        <div class="top-links">
-          <a href="index.html">Home</a>
-          <a href="shop.html">Shop</a>
-        </div>
+  <main class="container reg-stage">
+    <section class="reg-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h1 class="reg-title">Complete Registration</h1>
+        <a href="login.html" class="view-all">← Sign In</a>
       </div>
-
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-
-        <form class="search-box" data-search-form>
-          <input type="search" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
-          <button type="submit">Search</button>
-        </form>
-
-        <div class="header-actions">
-          <a href="login.html" class="pill-btn">Sign In</a>
-          <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <section class="auth-wrap">
-      <h1>Create Account</h1>
-      <p class="auth-sub">Join AN ELECTRONICS for fast shopping & gadget updates</p>
-
-      <div id="regFeedback" class="auth-feedback"></div>
+      <p class="meta-row" style="margin-bottom:16px;">Step 1 of 2 • Fill details, then verify your Gmail</p>
 
       <form id="registerForm">
         <div class="field">
           <label for="regName">Full Name</label>
-          <input type="text" id="regName" name="fullname" placeholder="Your full name" required />
+          <input type="text" id="regName" placeholder="Your full name" required />
         </div>
 
         <div class="field">
-          <label for="regEmail">Email Address</label>
-          <input type="email" id="regEmail" name="email" placeholder="you@example.com" required />
+          <label for="regEmail">Gmail Address</label>
+          <input type="email" id="regEmail" placeholder="you@gmail.com" required />
         </div>
 
         <div class="field">
-          <label for="regPassword">Password (min 6 characters)</label>
-          <input type="password" id="regPassword" name="password" minlength="6" placeholder="Create a password" required />
+          <label for="regPhone">Phone Number</label>
+          <input type="tel" id="regPhone" placeholder="e.g. 017XXXXXXXX" required />
         </div>
 
         <div class="field">
-          <label for="regConfirm">Confirm Password</label>
-          <input type="password" id="regConfirm" name="confirm" minlength="6" placeholder="Repeat your password" required />
+          <label for="regAddress">Delivery Address</label>
+          <textarea id="regAddress" rows="2" placeholder="House, road, area, city" required></textarea>
         </div>
 
-        <button type="submit" class="btn-primary" style="width: 100%;">Register</button>
+        <div class="field">
+          <label for="regPhoto">Profile Photo (Optional)</label>
+          <input type="file" id="regPhoto" accept="image/*" />
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:4px;">Continue to Gmail Verification</button>
       </form>
-
-      <p class="auth-footer-link">
-        Already have an account? <a href="login.html">Sign In</a>
-      </p>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h4>AN ELECTRONICS</h4>
-        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="shop.html">Shop Catalog</a>
-        <a href="cart.html">Shopping Cart</a>
-        <a href="login.html">Sign In</a>
-      </div>
-      <div>
-        <h4>Categories</h4>
-        <a href="shop.html?category=audio">Audio & Buds</a>
-        <a href="shop.html?category=chargers">Chargers & Power</a>
-        <a href="shop.html?category=wearables">Smartwatches</a>
-        <a href="shop.html?category=gaming">Gaming Gear</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=7"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const form = document.getElementById("registerForm");
-      const feedback = document.getElementById("regFeedback");
+      let pending = null;
+      try {
+        pending = JSON.parse(sessionStorage.getItem("anPendingAuth") || "null");
+      } catch {
+        pending = null;
+      }
 
-      form.addEventListener("submit", (e) => {
+      const nameEl = document.getElementById("regName");
+      const emailEl = document.getElementById("regEmail");
+      const photoEl = document.getElementById("regPhoto");
+      let uploadedPhotoData = "";
+
+      if (pending) {
+        nameEl.value = pending.name || "";
+        emailEl.value = pending.email || "";
+      }
+
+      photoEl.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          uploadedPhotoData = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById("registerForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = document.getElementById("regName").value.trim();
-        const email = document.getElementById("regEmail").value.trim().toLowerCase();
-        const password = document.getElementById("regPassword").value;
-        const confirm = document.getElementById("regConfirm").value;
-
-        if (password !== confirm) {
-          feedback.className = "auth-feedback error";
-          feedback.textContent = "Passwords do not match.";
-          return;
-        }
+        const name = nameEl.value.trim();
+        const email = emailEl.value.trim().toLowerCase();
+        const phone = document.getElementById("regPhone").value.trim();
+        const address = document.getElementById("regAddress").value.trim();
 
         let users = [];
+        let details = {};
+        let avatars = {};
         try {
           users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
-        } catch {
-          users = [];
-        }
+          details = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+          avatars = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
+        } catch {}
 
         const idx = users.findIndex((u) => u.email === email);
-        if (idx !== -1) {
-          users[idx] = { name, email, password };
+        const record = {
+          name,
+          email,
+          provider: pending ? pending.provider : "email",
+          gmailVerified: false
+        };
+        if (idx >= 0) {
+          users[idx] = record;
         } else {
-          users.push({ name, email, password });
+          users.push(record);
+        }
+        localStorage.setItem("anStoreUsers", JSON.stringify(users));
+
+        details[email] = { phone, address };
+        localStorage.setItem("anStoreProfileDetails", JSON.stringify(details));
+
+        if (uploadedPhotoData) {
+          avatars[email] = uploadedPhotoData;
+          localStorage.setItem("anStoreAvatar", JSON.stringify(avatars));
         }
 
-        localStorage.setItem("anStoreUsers", JSON.stringify(users));
-        feedback.className = "auth-feedback success";
-        feedback.textContent = "Account created! Redirecting to Sign In...";
+        const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+        sessionStorage.setItem(
+          "anPendingVerification",
+          JSON.stringify({ name, email, code: otpCode, expiresAt: Date.now() + 5 * 60 * 1000 })
+        );
 
+        showToast("Registration saved. Verifying Gmail...");
         setTimeout(() => {
-          window.location.href = "login.html";
-        }, 700);
+          window.location.href = "verify-gmail.html";
+        }, 550);
       });
     });
   </script>
