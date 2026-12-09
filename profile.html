@@ -4,8 +4,110 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=3" />
   <style>
+    @keyframes panelReveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes avatarPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 8px 24px rgba(37, 99, 235, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(56, 189, 248, 0), 0 10px 28px rgba(56, 189, 248, 0.55);
+      }
+    }
+
+    .home-entry-banner {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.24), transparent 60%),
+        linear-gradient(135deg, rgba(20, 27, 45, 0.96), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: var(--shadow), 0 0 24px rgba(59, 130, 246, 0.18);
+      animation: panelReveal 0.45s var(--ease-silk) both;
+    }
+
+    .home-entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .home-entry-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .quick-hub-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .quick-hub-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .hub-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 0.25s var(--ease-spring), border-color 0.22s ease, box-shadow 0.25s var(--ease-silk), background 0.22s ease;
+    }
+
+    .hub-tile:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: #1a2540;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+    }
+
+    .hub-tile:active {
+      transform: scale(0.95);
+    }
+
+    .hub-tile-icon {
+      font-size: 17px;
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .hub-tile:hover .hub-tile-icon {
+      transform: scale(1.2) rotate(-6deg);
+    }
+
     .profile-hero {
       display: flex;
       align-items: center;
@@ -18,20 +120,227 @@
       display: flex;
       align-items: center;
       gap: 14px;
+      min-width: 0;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle,
+    .avatar-photo {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 2px solid rgba(56, 189, 248, 0.65);
+      animation: avatarPulse 3.6s ease-in-out infinite;
     }
 
     .avatar-circle {
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
       color: #fff;
-      font-size: 22px;
-      font-weight: 800;
+      font-size: 24px;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
+    }
+
+    .avatar-photo {
+      object-fit: cover;
+      display: none;
+      background: var(--surface-elevated);
+    }
+
+    .photo-upload-btn {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      background: var(--surface-elevated);
+      color: #fff;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+      transition: transform 0.24s var(--ease-spring), background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .photo-upload-btn:hover {
+      transform: scale(1.16);
+      background: #1d2b4a;
+      border-color: var(--accent);
+    }
+
+    .photo-upload-btn:active {
+      transform: scale(0.9);
+    }
+
+    .profile-actions-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .action-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.24s var(--ease-spring), border-color 0.22s ease, background 0.22s ease, box-shadow 0.25s var(--ease-silk);
+    }
+
+    .action-chip-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: #1a2540;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.22);
+    }
+
+    .action-chip-btn:active {
+      transform: scale(0.95);
+    }
+
+    .action-chip-btn.active {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .action-chip-icon {
+      font-size: 15px;
+      transition: transform 0.28s var(--ease-spring);
+    }
+
+    .action-chip-btn:hover .action-chip-icon {
+      transform: rotate(18deg) scale(1.12);
+    }
+
+    .drawer-panel {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(10, 15, 26, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 10px 26px rgba(0, 0, 0, 0.45);
+      animation: panelReveal 0.35s var(--ease-silk) both;
+    }
+
+    .drawer-panel.open {
+      display: block;
+    }
+
+    .settings-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .settings-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.24s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .settings-tile:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      background: #1a2540;
+    }
+
+    .settings-tile:active {
+      transform: scale(0.96);
+    }
+
+    .settings-tile.danger {
+      border-color: rgba(248, 113, 113, 0.35);
+      color: #fca5a5;
+    }
+
+    .settings-tile.danger:hover {
+      border-color: #f87171;
+      background: rgba(185, 28, 28, 0.22);
+    }
+
+    .refer-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .refer-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .tag-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .addr-tag-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .addr-tag-btn.active {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .addr-tag-btn:active {
+      transform: scale(0.94);
     }
 
     .stats-row {
@@ -43,16 +352,23 @@
 
     .stat-box {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px;
       text-align: center;
-      background: #fafafa;
+      background: var(--surface-elevated);
+      transition: transform 0.26s var(--ease-spring), border-color 0.22s ease, box-shadow 0.25s var(--ease-silk);
+    }
+
+    .stat-box:hover {
+      transform: translateY(-3px);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.16);
     }
 
     .stat-num {
       font-size: 20px;
       font-weight: 800;
-      color: var(--primary);
+      color: var(--accent);
     }
 
     .stat-label {
@@ -90,49 +406,39 @@
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       font-size: 14px;
       outline: none;
-      background: #fff;
+      background: var(--surface-elevated);
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.25s var(--ease-silk);
     }
 
     .field input:focus,
     .field textarea:focus {
-      border-color: var(--primary);
-    }
-
-    .logout-btn {
-      border: 1px solid #fecaca;
-      background: #fee2e2;
-      color: #b91c1c;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
 
     .order-item {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px;
       margin-top: 10px;
-      background: #fafafa;
+      background: var(--surface-elevated);
       font-size: 13px;
+      transition: transform 0.24s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .order-item:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.4);
     }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <div class="top-bar">
-        <span>⚡ Genuine Electronics & Daily Deals</span>
-        <div class="top-links">
-          <a href="index.html">Home</a>
-          <a href="shop.html">Shop</a>
-        </div>
-      </div>
-
       <div class="main-header">
         <a href="index.html" class="brand">AN ELECTRONICS</a>
 
@@ -142,7 +448,7 @@
         </form>
 
         <div class="header-actions">
-          <a href="shop.html" class="pill-btn">Catalog</a>
+          <a href="login.html" class="pill-btn">Profile</a>
           <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
         </div>
       </div>
@@ -174,7 +480,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=3"></script>
   <script>
     function getSession() {
       try {
@@ -195,9 +501,9 @@
     function getSavedDetails(email) {
       try {
         const all = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
-        return all[email] || { phone: "", address: "" };
+        return all[email] || { phone: "", address: "", addressTag: "Home" };
       } catch {
-        return { phone: "", address: "" };
+        return { phone: "", address: "", addressTag: "Home" };
       }
     }
 
@@ -209,9 +515,34 @@
       } catch {}
     }
 
+    function getSavedAvatar(email) {
+      try {
+        const all = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
+        return all[email] || "";
+      } catch {
+        return "";
+      }
+    }
+
+    function saveAvatar(email, dataUrl) {
+      try {
+        const all = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
+        if (dataUrl) {
+          all[email] = dataUrl;
+        } else {
+          delete all[email];
+        }
+        localStorage.setItem("anStoreAvatar", JSON.stringify(all));
+      } catch {}
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const main = document.getElementById("profileMain");
       const session = getSession();
+      const params = new URLSearchParams(window.location.search);
+      const isFromHome =
+        params.get("from") === "home" ||
+        (document.referrer && document.referrer.includes("index.html"));
 
       if (!session || !session.email) {
         main.innerHTML =
@@ -220,7 +551,7 @@
           '<p class="meta-row" style="margin-bottom: 16px;">Sign in or create an account to view your AN ELECTRONICS profile and orders.</p>' +
           '<div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">' +
           '<a href="login.html" class="btn-primary">Sign In</a>' +
-          '<a href="register.html" class="btn-outline" style="color: var(--text); border-color: var(--border);">Create Account</a>' +
+          '<a href="register.html" class="btn-outline">Create Account</a>' +
           "</div></section>";
         return;
       }
@@ -229,19 +560,75 @@
       const cartCount = getCart().reduce((sum, i) => sum + i.qty, 0);
       const totalSpent = orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
       const saved = getSavedDetails(session.email);
+      const savedAvatar = getSavedAvatar(session.email);
       const initials = (session.name || "U").trim().charAt(0).toUpperCase();
+      const referCode = "AN" + String(Math.abs(session.email.split("").reduce((a, c) => a + c.charCodeAt(0), 0))).slice(-4) + "TECH";
+
+      const homeBannerHtml = isFromHome
+        ? '<section class="home-entry-banner">' +
+          '<div class="home-entry-top">' +
+          '<span class="home-entry-badge">✦ Home Hub View</span>' +
+          '<span class="meta-row">Quick shortcuts from Home</span>' +
+          "</div>" +
+          '<div class="quick-hub-grid">' +
+          '<a href="shop.html" class="hub-tile"><span class="hub-tile-icon">⚡</span><span>Flash Deals</span></a>' +
+          '<a href="cart.html" class="hub-tile"><span class="hub-tile-icon">🛒</span><span>Cart (' + cartCount + ')</span></a>' +
+          '<button type="button" class="hub-tile" id="hubAddressJump"><span class="hub-tile-icon">📍</span><span>Address Book</span></button>' +
+          '<button type="button" class="hub-tile" id="hubSettingsJump"><span class="hub-tile-icon">⚙️</span><span>Settings & Refer</span></button>' +
+          "</div></section>"
+        : "";
 
       main.innerHTML =
+        homeBannerHtml +
         '<section class="section">' +
         '<div class="profile-hero">' +
         '<div class="profile-user">' +
+        '<div class="avatar-wrapper">' +
         '<div class="avatar-circle" id="avatarInitial"></div>' +
+        '<img id="avatarPhoto" class="avatar-photo" alt="Profile photo" />' +
+        '<label for="avatarFileInput" class="photo-upload-btn" title="Change profile photo" aria-label="Change profile photo">📷</label>' +
+        '<input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />' +
+        "</div>" +
         '<div>' +
         '<h1 class="section-title" id="userNameTitle"></h1>' +
         '<p class="meta-row" id="userEmailText"></p>' +
-        '</div></div>' +
-        '<button type="button" class="logout-btn" id="logoutBtn">Sign Out</button>' +
+        '<div style="display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;">' +
+        '<button type="button" class="addr-tag-btn" id="resetAvatarBtn" style="font-size:11px; padding:3px 9px;">Reset Photo</button>' +
         "</div>" +
+        "</div></div>" +
+        '<div class="profile-actions-bar">' +
+        '<button type="button" class="action-chip-btn" id="addressBtn"><span class="action-chip-icon">📍</span><span>Address</span></button>' +
+        '<button type="button" class="action-chip-btn" id="settingsBtn"><span class="action-chip-icon">⚙️</span><span>Settings</span></button>' +
+        "</div></div>" +
+        '<div class="drawer-panel" id="addressDrawer">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<h2 class="section-title" style="font-size:15px;">📍 Quick Address Manager</h2>' +
+        '<span class="meta-row" id="activeAddrTagLabel"></span>' +
+        "</div>" +
+        '<div class="tag-pills" id="addrTagPills">' +
+        '<button type="button" class="addr-tag-btn active" data-tag="Home">🏠 Home</button>' +
+        '<button type="button" class="addr-tag-btn" data-tag="Office">💼 Office</button>' +
+        '<button type="button" class="addr-tag-btn" data-tag="Other">📌 Other</button>' +
+        "</div>" +
+        '<div class="field"><label for="drawerPhone">Phone Number</label><input type="tel" id="drawerPhone" placeholder="e.g. 017XXXXXXXX" /></div>' +
+        '<div class="field"><label for="drawerAddress">Delivery Address</label><textarea id="drawerAddress" rows="2" placeholder="House, road, area, district"></textarea></div>' +
+        '<button type="button" class="btn-primary" id="saveAddressDrawerBtn">Update Address</button>' +
+        "</div>" +
+        '<div class="drawer-panel" id="settingsDrawer">' +
+        '<h2 class="section-title" style="font-size:15px;">⚙️ Account Settings</h2>' +
+        '<div class="refer-box">' +
+        '<div>' +
+        '<div style="font-size:12px; font-weight:700;">Refer a Friend & Earn Bonus</div>' +
+        '<div class="refer-code" id="referCodeText">' + referCode + "</div>" +
+        "</div>" +
+        '<button type="button" class="btn-primary" id="referCopyBtn" style="padding:8px 14px; font-size:12px;">🎁 Refer & Copy</button>' +
+        "</div>" +
+        '<div class="settings-menu-grid">' +
+        '<button type="button" class="settings-tile" id="notifToggleBtn"><span>🔔 Deal Alerts</span><span id="notifStateLabel">On</span></button>' +
+        '<button type="button" class="settings-tile" id="privacyBtn"><span>🛡️ Privacy & Security</span><span>→</span></button>' +
+        '<button type="button" class="settings-tile" id="supportBtn"><span>💬 Customer Support</span><span>→</span></button>' +
+        '<button type="button" class="settings-tile danger" id="logoutBtn"><span>🚪 Sign Out</span><span>→</span></button>' +
+        "</div></div>" +
         '<div class="stats-row">' +
         '<div class="stat-box"><div class="stat-num">' + orders.length + '</div><div class="stat-label">Orders</div></div>' +
         '<div class="stat-box"><div class="stat-num">' + cartCount + '</div><div class="stat-label">In Cart</div></div>' +
@@ -261,17 +648,129 @@
         '<div id="profileOrders"></div>' +
         "</section></div>";
 
-      document.getElementById("avatarInitial").textContent = initials;
+      const avatarInitial = document.getElementById("avatarInitial");
+      const avatarPhoto = document.getElementById("avatarPhoto");
+      const avatarFileInput = document.getElementById("avatarFileInput");
+      const resetAvatarBtn = document.getElementById("resetAvatarBtn");
+
+      function applyAvatarView(url) {
+        if (url) {
+          avatarPhoto.src = url;
+          avatarPhoto.style.display = "block";
+          avatarInitial.style.display = "none";
+        } else {
+          avatarPhoto.removeAttribute("src");
+          avatarPhoto.style.display = "none";
+          avatarInitial.style.display = "flex";
+        }
+      }
+
+      avatarInitial.textContent = initials;
+      applyAvatarView(savedAvatar);
+
+      avatarFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result || "");
+          saveAvatar(session.email, result);
+          applyAvatarView(result);
+          showToast("Profile photo updated!");
+        };
+        reader.readAsDataURL(file);
+      });
+
+      resetAvatarBtn.addEventListener("click", () => {
+        saveAvatar(session.email, "");
+        applyAvatarView("");
+        showToast("Default initial avatar restored");
+      });
+
       document.getElementById("userNameTitle").textContent = session.name;
       document.getElementById("userEmailText").textContent = session.email + " • Verified Member";
 
       const nameInput = document.getElementById("profName");
       const phoneInput = document.getElementById("profPhone");
       const addressInput = document.getElementById("profAddress");
+      const drawerPhone = document.getElementById("drawerPhone");
+      const drawerAddress = document.getElementById("drawerAddress");
+      const activeAddrTagLabel = document.getElementById("activeAddrTagLabel");
+
+      let currentTag = saved.addressTag || "Home";
+
+      function syncAddressFields() {
+        phoneInput.value = saved.phone || "";
+        addressInput.value = saved.address || "";
+        drawerPhone.value = saved.phone || "";
+        drawerAddress.value = saved.address || "";
+        activeAddrTagLabel.textContent = "Tag: " + currentTag;
+        document.querySelectorAll("#addrTagPills .addr-tag-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tag === currentTag);
+        });
+      }
 
       nameInput.value = session.name || "";
-      phoneInput.value = saved.phone || "";
-      addressInput.value = saved.address || "";
+      syncAddressFields();
+
+      const addressBtn = document.getElementById("addressBtn");
+      const settingsBtn = document.getElementById("settingsBtn");
+      const addressDrawer = document.getElementById("addressDrawer");
+      const settingsDrawer = document.getElementById("settingsDrawer");
+
+      function toggleAddressDrawer(forceOpen) {
+        const nextState = typeof forceOpen === "boolean" ? forceOpen : !addressDrawer.classList.contains("open");
+        addressDrawer.classList.toggle("open", nextState);
+        addressBtn.classList.toggle("active", nextState);
+        if (nextState) {
+          settingsDrawer.classList.remove("open");
+          settingsBtn.classList.remove("active");
+        }
+      }
+
+      function toggleSettingsDrawer(forceOpen) {
+        const nextState = typeof forceOpen === "boolean" ? forceOpen : !settingsDrawer.classList.contains("open");
+        settingsDrawer.classList.toggle("open", nextState);
+        settingsBtn.classList.toggle("active", nextState);
+        if (nextState) {
+          addressDrawer.classList.remove("open");
+          addressBtn.classList.remove("active");
+        }
+      }
+
+      addressBtn.addEventListener("click", () => toggleAddressDrawer());
+      settingsBtn.addEventListener("click", () => toggleSettingsDrawer());
+
+      const hubAddressJump = document.getElementById("hubAddressJump");
+      const hubSettingsJump = document.getElementById("hubSettingsJump");
+      if (hubAddressJump) {
+        hubAddressJump.addEventListener("click", () => {
+          toggleAddressDrawer(true);
+          addressDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+      if (hubSettingsJump) {
+        hubSettingsJump.addEventListener("click", () => {
+          toggleSettingsDrawer(true);
+          settingsDrawer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+
+      document.querySelectorAll("#addrTagPills .addr-tag-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentTag = btn.dataset.tag;
+          syncAddressFields();
+        });
+      });
+
+      document.getElementById("saveAddressDrawerBtn").addEventListener("click", () => {
+        saved.phone = drawerPhone.value.trim();
+        saved.address = drawerAddress.value.trim();
+        saved.addressTag = currentTag;
+        saveDetails(session.email, saved);
+        syncAddressFields();
+        showToast(currentTag + " address updated!");
+      });
 
       document.getElementById("profileForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -279,14 +778,37 @@
         session.name = updatedName;
         localStorage.setItem("anStoreSession", JSON.stringify(session));
 
-        saveDetails(session.email, {
-          phone: phoneInput.value.trim(),
-          address: addressInput.value.trim()
-        });
+        saved.phone = phoneInput.value.trim();
+        saved.address = addressInput.value.trim();
+        saved.addressTag = currentTag;
+        saveDetails(session.email, saved);
+        syncAddressFields();
 
         document.getElementById("userNameTitle").textContent = updatedName;
-        document.getElementById("avatarInitial").textContent = updatedName.charAt(0).toUpperCase();
+        avatarInitial.textContent = updatedName.charAt(0).toUpperCase();
         showToast("Profile details saved!");
+      });
+
+      document.getElementById("referCopyBtn").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(referCode).catch(() => {});
+        }
+        showToast("Referral code " + referCode + " copied!");
+      });
+
+      let alertsEnabled = true;
+      document.getElementById("notifToggleBtn").addEventListener("click", () => {
+        alertsEnabled = !alertsEnabled;
+        document.getElementById("notifStateLabel").textContent = alertsEnabled ? "On" : "Off";
+        showToast(alertsEnabled ? "Flash deal alerts enabled" : "Flash deal alerts muted");
+      });
+
+      document.getElementById("privacyBtn").addEventListener("click", () => {
+        showToast("Session & profile data stored locally on this device");
+      });
+
+      document.getElementById("supportBtn").addEventListener("click", () => {
+        showToast("AN ELECTRONICS Support: support@anelectronics.store");
       });
 
       document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -314,7 +836,7 @@
           idEl.textContent = "Order #" + ord.id;
 
           const priceEl = document.createElement("span");
-          priceEl.style.color = "var(--primary)";
+          priceEl.style.color = "var(--accent)";
           priceEl.textContent = formatPrice(ord.total);
 
           top.appendChild(idEl);
@@ -333,5 +855,4 @@
     });
   </script>
 </body>
-            </html>
-  
+</html>
