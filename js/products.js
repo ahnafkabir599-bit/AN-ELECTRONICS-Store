@@ -179,6 +179,43 @@ function showToast(message) {
   }, 1900);
 }
 
+function getActiveSession() {
+  try {
+    return JSON.parse(localStorage.getItem("anStoreSession") || "null");
+  } catch {
+    return null;
+  }
+}
+
+function replacePage(url) {
+  window.location.replace(url);
+}
+
+function signOutToLogin() {
+  localStorage.removeItem("anStoreSession");
+  sessionStorage.removeItem("anPendingAuth");
+  sessionStorage.removeItem("anPendingVerification");
+  window.location.replace("login.html");
+}
+
+function enforceSessionGuard(protectedPage = false) {
+  const session = getActiveSession();
+  const hasSession = Boolean(session && session.email);
+
+  if (protectedPage && !hasSession) {
+    window.location.replace("login.html");
+    return false;
+  }
+  return hasSession;
+}
+
+window.addEventListener("pageshow", () => {
+  const file = (window.location.pathname.split("/").pop() || "").toLowerCase();
+  if (file === "profile.html" || file === "edit-profile.html") {
+    enforceSessionGuard(true);
+  }
+});
+
 function upgradeHeaderBranding() {
   const topBar = document.querySelector(".top-bar");
   if (topBar) {
@@ -189,18 +226,11 @@ function upgradeHeaderBranding() {
   if (!mainHeader) return;
 
   const searchForm = mainHeader.querySelector("form.search-box");
-  let session = null;
-  try {
-    session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-  } catch {
-    session = null;
-  }
-
+  const session = getActiveSession();
   const profileHref = session && session.email ? "profile.html" : "login.html";
 
   mainHeader.innerHTML = "";
 
-  // Left: Pure Profile Icon Button
   const leftSlot = document.createElement("div");
   leftSlot.className = "header-left-slot";
 
@@ -217,7 +247,6 @@ function upgradeHeaderBranding() {
   profileLink.appendChild(profileIcon);
   leftSlot.appendChild(profileLink);
 
-  // Center: Stylish AN ELECTRONICS Logo
   const brandLink = document.createElement("a");
   brandLink.href = "index.html";
   brandLink.className = "brand-center";
@@ -233,7 +262,6 @@ function upgradeHeaderBranding() {
   brandLink.appendChild(spark);
   brandLink.appendChild(wordmark);
 
-  // Right: Shopping Cart Icon Button + Badge
   const actions = document.createElement("div");
   actions.className = "header-actions";
 
@@ -283,4 +311,3 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge(false);
   initSearchForms();
 });
-                                         
