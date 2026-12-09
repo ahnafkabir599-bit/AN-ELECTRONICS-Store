@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=10" />
   <style>
     @keyframes menuPop {
       from {
@@ -37,7 +37,6 @@
       }
     }
 
-    /* Profile-Only Top Bar (Overrides shared header cleanly) */
     .profile-only-bar {
       position: sticky;
       top: 0;
@@ -320,16 +319,8 @@
 
   <main class="container" id="profileContainer"></main>
 
-  <script src="js/products.js?v=4"></script>
+  <script src="js/products.js?v=10"></script>
   <script>
-    function getSession() {
-      try {
-        return JSON.parse(localStorage.getItem("anStoreSession") || "null");
-      } catch {
-        return null;
-      }
-    }
-
     function getDetails(email) {
       try {
         const all = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
@@ -357,6 +348,10 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      if (!enforceSessionGuard(true)) {
+        return;
+      }
+
       const threeDotBtn = document.getElementById("threeDotBtn");
       const dropdown = document.getElementById("profileDropdown");
       const container = document.getElementById("profileContainer");
@@ -392,21 +387,10 @@
       });
 
       document.getElementById("menuSignOut").addEventListener("click", () => {
-        localStorage.removeItem("anStoreSession");
-        window.location.href = "login.html";
+        signOutToLogin();
       });
 
-      const session = getSession();
-      if (!session || !session.email) {
-        container.innerHTML =
-          '<section class="profile-main-card" style="text-align:center; padding:32px 18px;">' +
-          '<h1 style="font-size:20px; margin-bottom:8px;">Sign In Required</h1>' +
-          '<p class="meta-row" style="margin-bottom:16px;">Please sign in to view your profile card.</p>' +
-          '<a href="login.html" class="btn-primary">Go to Login</a>' +
-          "</section>";
-        return;
-      }
-
+      const session = getActiveSession();
       const details = getDetails(session.email);
       const avatarUrl = getAvatar(session.email);
       const initial = (session.name || "U").trim().charAt(0).toUpperCase();
