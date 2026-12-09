@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="top-bar">
+        <span>⚡ Genuine Electronics & Daily Deals</span>
+        <div class="top-links">
+          <a href="shop.html">All Gadgets</a>
+          <a href="login.html">Account</a>
+        </div>
+      </div>
+
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form>
+          <input type="search" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
+          <button type="submit">Search</button>
+        </form>
+
+        <div class="header-actions">
+          <a href="login.html" class="pill-btn">Sign In</a>
+          <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="hero-tag">Flash Tech Drop</span>
+      <h1>Upgrade Your Everyday Gear with AN ELECTRONICS</h1>
+      <p>Shop fast chargers, wireless audio, smartwatches, and gaming accessories with instant cart checkout and clear specs.</p>
+      <div class="hero-cta">
+        <a href="shop.html" class="btn-primary">Shop All Electronics</a>
+        <a href="shop.html?category=audio" class="btn-outline">Explore Audio & Buds</a>
+      </div>
+    </section>
+
+    <section class="trust-strip" aria-label="Store highlights">
+      <div>✅ 100% Original Gadgets</div>
+      <div>🚀 Fast Express Dispatch</div>
+      <div>🛡️ Official Brand Warranty</div>
+      <div>💳 Easy Cart & Checkout</div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Shop by Category</h2>
+        <a href="shop.html" class="view-all">View All →</a>
+      </div>
+      <div class="category-grid">
+        <a href="shop.html?category=audio" class="cat-card">
+          <div class="cat-icon">🎧</div>
+          <div class="cat-name">Audio & Buds</div>
+        </a>
+        <a href="shop.html?category=chargers" class="cat-card">
+          <div class="cat-icon">🔌</div>
+          <div class="cat-name">Chargers & Power</div>
+        </a>
+        <a href="shop.html?category=wearables" class="cat-card">
+          <div class="cat-icon">⌚</div>
+          <div class="cat-name">Smartwatches</div>
+        </a>
+        <a href="shop.html?category=gaming" class="cat-card">
+          <div class="cat-icon">⌨️</div>
+          <div class="cat-name">Gaming Gear</div>
+        </a>
+        <a href="shop.html?category=accessories" class="cat-card">
+          <div class="cat-icon">📷</div>
+          <div class="cat-name">Accessories</div>
+        </a>
+        <a href="shop.html" class="cat-card">
+          <div class="cat-icon">🔥</div>
+          <div class="cat-name">All Deals</div>
+        </a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <div class="section-title">
+          <h2>Flash Sale</h2>
+          <span class="flash-badge" id="flashTimer">Ends in 04:59:59</span>
+        </div>
+        <a href="shop.html" class="view-all">See More →</a>
+      </div>
+      <div class="product-grid" id="flashGrid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Trending Electronics</h2>
+        <a href="shop.html" class="view-all">Browse Catalog →</a>
+      </div>
+      <div class="product-grid" id="trendingGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>AN ELECTRONICS</h4>
+        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop Catalog</a>
+        <a href="cart.html">Shopping Cart</a>
+        <a href="login.html">Sign In</a>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <a href="shop.html?category=audio">Audio & Buds</a>
+        <a href="shop.html?category=chargers">Chargers & Power</a>
+        <a href="shop.html?category=wearables">Smartwatches</a>
+        <a href="shop.html?category=gaming">Gaming Gear</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script>
+    function buildProductCard(item) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+
+      const thumb = document.createElement("a");
+      thumb.href = "product.html?id=" + encodeURIComponent(item.id);
+      thumb.className = "product-thumb";
+      thumb.textContent = item.icon;
+
+      if (item.discount) {
+        const badge = document.createElement("span");
+        badge.className = "discount-tag";
+        badge.textContent = item.discount;
+        thumb.appendChild(badge);
+      }
+
+      const body = document.createElement("div");
+      body.className = "product-body";
+
+      const titleLink = document.createElement("a");
+      titleLink.href = "product.html?id=" + encodeURIComponent(item.id);
+      titleLink.className = "product-title";
+      titleLink.textContent = item.name;
+
+      const priceRow = document.createElement("div");
+      priceRow.className = "price-row";
+
+      const nowSpan = document.createElement("span");
+      nowSpan.className = "price-now";
+      nowSpan.textContent = formatPrice(item.price);
+
+      const oldSpan = document.createElement("span");
+      oldSpan.className = "price-old";
+      oldSpan.textContent = formatPrice(item.oldPrice);
+
+      priceRow.appendChild(nowSpan);
+      priceRow.appendChild(oldSpan);
+
+      const meta = document.createElement("div");
+      meta.className = "meta-row";
+      meta.textContent = item.rating + " • " + item.sold;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "add-btn";
+      btn.textContent = "Add to Cart";
+      btn.addEventListener("click", () => addToCart(item.id, 1));
+
+      body.appendChild(titleLink);
+      body.appendChild(priceRow);
+      body.appendChild(meta);
+      body.appendChild(btn);
+
+      card.appendChild(thumb);
+      card.appendChild(body);
+      return card;
+    }
+
+    function startFlashCountdown() {
+      const timerEl = document.getElementById("flashTimer");
+      if (!timerEl) return;
+      let secondsLeft = 4 * 3600 + 59 * 60 + 59;
+
+      function renderTime() {
+        const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
+        const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
+        const secs = String(secondsLeft % 60).padStart(2, "0");
+        timerEl.textContent = "Ends in " + hrs + ":" + mins + ":" + secs;
+      }
+
+      renderTime();
+      setInterval(() => {
+        if (secondsLeft > 0) {
+          secondsLeft -= 1;
+          renderTime();
+        }
+      }, 1000);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const flashGrid = document.getElementById("flashGrid");
+      const trendingGrid = document.getElementById("trendingGrid");
+
+      ELECTRONICS_PRODUCTS.filter((p) => p.flashSale).forEach((item) => {
+        flashGrid.appendChild(buildProductCard(item));
+      });
+
+      ELECTRONICS_PRODUCTS.forEach((item) => {
+        trendingGrid.appendChild(buildProductCard(item));
+      });
+
+      startFlashCountdown();
+    });
+  </script>
+</body>
+</html>
