@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    .profile-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .profile-user {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .avatar-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 22px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: #fafafa;
+    }
+
+    .stat-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .profile-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: #fff;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .logout-btn {
+      border: 1px solid #fecaca;
+      background: #fee2e2;
+      color: #b91c1c;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .order-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fafafa;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="top-bar">
+        <span>⚡ Genuine Electronics & Daily Deals</span>
+        <div class="top-links">
+          <a href="index.html">Home</a>
+          <a href="shop.html">Shop</a>
+        </div>
+      </div>
+
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form>
+          <input type="search" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
+          <button type="submit">Search</button>
+        </form>
+
+        <div class="header-actions">
+          <a href="shop.html" class="pill-btn">Catalog</a>
+          <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="profileMain"></main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>AN ELECTRONICS</h4>
+        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="shop.html">Shop Catalog</a>
+        <a href="cart.html">Shopping Cart</a>
+        <a href="profile.html">My Profile</a>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <a href="shop.html?category=audio">Audio & Buds</a>
+        <a href="shop.html?category=chargers">Chargers & Power</a>
+        <a href="shop.html?category=wearables">Smartwatches</a>
+        <a href="shop.html?category=gaming">Gaming Gear</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script>
+    function getSession() {
+      try {
+        return JSON.parse(localStorage.getItem("anStoreSession") || "null");
+      } catch {
+        return null;
+      }
+    }
+
+    function getOrders() {
+      try {
+        return JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function getSavedDetails(email) {
+      try {
+        const all = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        return all[email] || { phone: "", address: "" };
+      } catch {
+        return { phone: "", address: "" };
+      }
+    }
+
+    function saveDetails(email, details) {
+      try {
+        const all = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        all[email] = details;
+        localStorage.setItem("anStoreProfileDetails", JSON.stringify(all));
+      } catch {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const main = document.getElementById("profileMain");
+      const session = getSession();
+
+      if (!session || !session.email) {
+        main.innerHTML =
+          '<section class="section" style="text-align: center; padding: 32px 16px;">' +
+          '<h1 class="section-title" style="justify-content: center; margin-bottom: 8px;">You are not signed in</h1>' +
+          '<p class="meta-row" style="margin-bottom: 16px;">Sign in or create an account to view your AN ELECTRONICS profile and orders.</p>' +
+          '<div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">' +
+          '<a href="login.html" class="btn-primary">Sign In</a>' +
+          '<a href="register.html" class="btn-outline" style="color: var(--text); border-color: var(--border);">Create Account</a>' +
+          "</div></section>";
+        return;
+      }
+
+      const orders = getOrders();
+      const cartCount = getCart().reduce((sum, i) => sum + i.qty, 0);
+      const totalSpent = orders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+      const saved = getSavedDetails(session.email);
+      const initials = (session.name || "U").trim().charAt(0).toUpperCase();
+
+      main.innerHTML =
+        '<section class="section">' +
+        '<div class="profile-hero">' +
+        '<div class="profile-user">' +
+        '<div class="avatar-circle" id="avatarInitial"></div>' +
+        '<div>' +
+        '<h1 class="section-title" id="userNameTitle"></h1>' +
+        '<p class="meta-row" id="userEmailText"></p>' +
+        '</div></div>' +
+        '<button type="button" class="logout-btn" id="logoutBtn">Sign Out</button>' +
+        "</div>" +
+        '<div class="stats-row">' +
+        '<div class="stat-box"><div class="stat-num">' + orders.length + '</div><div class="stat-label">Orders</div></div>' +
+        '<div class="stat-box"><div class="stat-num">' + cartCount + '</div><div class="stat-label">In Cart</div></div>' +
+        '<div class="stat-box"><div class="stat-num">' + formatPrice(totalSpent) + '</div><div class="stat-label">Total Spent</div></div>' +
+        "</div></section>" +
+        '<div class="profile-grid">' +
+        '<section class="section">' +
+        '<h2 class="section-title" style="margin-bottom: 12px;">Delivery Details</h2>' +
+        '<form id="profileForm">' +
+        '<div class="field"><label for="profName">Full Name</label><input type="text" id="profName" required /></div>' +
+        '<div class="field"><label for="profPhone">Phone Number</label><input type="tel" id="profPhone" placeholder="e.g. 017XXXXXXXX" /></div>' +
+        '<div class="field"><label for="profAddress">Delivery Address</label><textarea id="profAddress" rows="3" placeholder="House, road, area, district"></textarea></div>' +
+        '<button type="submit" class="btn-primary">Save Profile</button>' +
+        "</form></section>" +
+        '<section class="section">' +
+        '<div class="section-header"><h2 class="section-title">My Orders</h2><a href="cart.html" class="view-all">Go to Cart →</a></div>' +
+        '<div id="profileOrders"></div>' +
+        "</section></div>";
+
+      document.getElementById("avatarInitial").textContent = initials;
+      document.getElementById("userNameTitle").textContent = session.name;
+      document.getElementById("userEmailText").textContent = session.email + " • Verified Member";
+
+      const nameInput = document.getElementById("profName");
+      const phoneInput = document.getElementById("profPhone");
+      const addressInput = document.getElementById("profAddress");
+
+      nameInput.value = session.name || "";
+      phoneInput.value = saved.phone || "";
+      addressInput.value = saved.address || "";
+
+      document.getElementById("profileForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const updatedName = nameInput.value.trim() || session.name;
+        session.name = updatedName;
+        localStorage.setItem("anStoreSession", JSON.stringify(session));
+
+        saveDetails(session.email, {
+          phone: phoneInput.value.trim(),
+          address: addressInput.value.trim()
+        });
+
+        document.getElementById("userNameTitle").textContent = updatedName;
+        document.getElementById("avatarInitial").textContent = updatedName.charAt(0).toUpperCase();
+        showToast("Profile details saved!");
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.removeItem("anStoreSession");
+        showToast("Signed out");
+        setTimeout(() => {
+          window.location.href = "login.html";
+        }, 500);
+      });
+
+      const ordersContainer = document.getElementById("profileOrders");
+      if (orders.length === 0) {
+        ordersContainer.innerHTML = '<p class="meta-row">No orders placed yet. <a href="shop.html" class="view-all">Start shopping</a></p>';
+      } else {
+        orders.forEach((ord) => {
+          const item = document.createElement("div");
+          item.className = "order-item";
+
+          const top = document.createElement("div");
+          top.style.display = "flex";
+          top.style.justifyContent = "space-between";
+          top.style.fontWeight = "700";
+
+          const idEl = document.createElement("span");
+          idEl.textContent = "Order #" + ord.id;
+
+          const priceEl = document.createElement("span");
+          priceEl.style.color = "var(--primary)";
+          priceEl.textContent = formatPrice(ord.total);
+
+          top.appendChild(idEl);
+          top.appendChild(priceEl);
+
+          const sub = document.createElement("div");
+          sub.className = "meta-row";
+          sub.style.marginTop = "4px";
+          sub.textContent = ord.itemCount + " item(s) • Placed on " + ord.date + " • Processing";
+
+          item.appendChild(top);
+          item.appendChild(sub);
+          ordersContainer.appendChild(item);
+        });
+      }
+    });
+  </script>
+</body>
+            </html>
+  
