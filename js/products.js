@@ -127,7 +127,7 @@ function getCart() {
 
 function saveCart(cart) {
   localStorage.setItem("anElectronicsCart", JSON.stringify(cart));
-  updateCartBadge();
+  updateCartBadge(true);
 }
 
 function addToCart(productId, qty = 1) {
@@ -151,11 +151,17 @@ function addToCart(productId, qty = 1) {
   showToast(product.name + " added to cart");
 }
 
-function updateCartBadge() {
+function updateCartBadge(animate = false) {
   const badge = document.getElementById("cartCount");
   if (!badge) return;
   const total = getCart().reduce((sum, item) => sum + item.qty, 0);
   badge.textContent = String(total);
+
+  if (animate && badge.parentElement) {
+    badge.parentElement.classList.remove("cart-pop");
+    void badge.parentElement.offsetWidth;
+    badge.parentElement.classList.add("cart-pop");
+  }
 }
 
 function showToast(message) {
@@ -168,8 +174,9 @@ function showToast(message) {
   document.body.appendChild(toast);
 
   setTimeout(() => {
-    toast.remove();
-  }, 2000);
+    toast.classList.add("toast-hide");
+    setTimeout(() => toast.remove(), 260);
+  }, 1900);
 }
 
 function initSearchForms() {
@@ -186,7 +193,6 @@ function initSearchForms() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  updateCartBadge();
+  updateCartBadge(false);
   initSearchForms();
 });
-    
