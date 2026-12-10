@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=33" />
+  <link rel="stylesheet" href="css/style.css?v=34" />
   <style>
     .search-history-block {
       display: none;
@@ -161,50 +161,6 @@
     <div class="home-content-wrap" id="homeContentWrap">
       <section class="section">
         <div class="section-header">
-          <h2 class="section-title">Shop by Category</h2>
-          <a href="catalog-results.html" class="view-all">View All →</a>
-        </div>
-        <div class="category-grid">
-          <a href="catalog-results.html?category=audio" class="cat-card">
-            <div class="cat-icon">🎧</div>
-            <div class="cat-name">Audio & Buds</div>
-          </a>
-          <a href="catalog-results.html?category=chargers" class="cat-card">
-            <div class="cat-icon">🔌</div>
-            <div class="cat-name">Chargers & Power</div>
-          </a>
-          <a href="catalog-results.html?category=wearables" class="cat-card">
-            <div class="cat-icon">⌚</div>
-            <div class="cat-name">Smartwatches</div>
-          </a>
-          <a href="catalog-results.html?category=gaming" class="cat-card">
-            <div class="cat-icon">⌨️</div>
-            <div class="cat-name">Gaming Gear</div>
-          </a>
-          <a href="catalog-results.html?category=accessories" class="cat-card">
-            <div class="cat-icon">📷</div>
-            <div class="cat-name">Accessories</div>
-          </a>
-          <a href="catalog-results.html" class="cat-card">
-            <div class="cat-icon">🔥</div>
-            <div class="cat-name">All Deals</div>
-          </a>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-header">
-          <div class="section-title">
-            <h2>Flash Sale</h2>
-            <span class="flash-badge" id="flashTimer">Ends in 04:59:59</span>
-          </div>
-          <a href="catalog-results.html" class="view-all">See More →</a>
-        </div>
-        <div class="product-grid" id="flashGrid"></div>
-      </section>
-
-      <section class="section">
-        <div class="section-header">
           <h2 class="section-title">Trending Electronics</h2>
           <a href="catalog-results.html" class="view-all">Browse Catalog →</a>
         </div>
@@ -226,24 +182,22 @@
         <a href="cart.html">Shopping Cart</a>
         <a href="login.html">Sign In</a>
       </div>
-      <div>
-        <h4>Categories</h4>
-        <a href="catalog-results.html?category=audio">Audio & Buds</a>
-        <a href="catalog-results.html?category=chargers">Chargers & Power</a>
-        <a href="catalog-results.html?category=wearables">Smartwatches</a>
-        <a href="catalog-results.html?category=gaming">Gaming Gear</a>
-      </div>
     </div>
   </footer>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=33"></script>
-  <script src="js/firebase-init.js?v=33"></script>
+  <script src="js/products.js?v=34"></script>
+  <script src="js/firebase-init.js?v=34"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
+
+    function getProductCoverPhoto(item) {
+      if (Array.isArray(item.images) && item.images[0]) return item.images[0];
+      return item.imageUrl || "";
+    }
 
     function openProductDetails(item) {
       try {
@@ -315,29 +269,19 @@
       thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
       thumb.className = "product-thumb";
 
-      if (item.imageUrl) {
+      const coverSrc = getProductCoverPhoto(item);
+      if (coverSrc) {
         const img = document.createElement("img");
-        img.src = item.imageUrl;
+        img.src = coverSrc;
         img.alt = item.name || "Product";
         img.className = "product-card-photo";
-        img.addEventListener("error", () => {
-          img.remove();
-          const emojiFallback = document.createElement("span");
-          emojiFallback.textContent = item.icon || "🔌";
-          thumb.prepend(emojiFallback);
-        });
         thumb.appendChild(img);
       } else {
-        const emojiSpan = document.createElement("span");
-        emojiSpan.textContent = item.icon || "🔌";
-        thumb.appendChild(emojiSpan);
-      }
-
-      if (item.discount) {
-        const badge = document.createElement("span");
-        badge.className = "discount-tag";
-        badge.textContent = item.discount;
-        thumb.appendChild(badge);
+        const noImgSpan = document.createElement("span");
+        noImgSpan.style.fontSize = "12px";
+        noImgSpan.style.color = "var(--muted)";
+        noImgSpan.textContent = "No Photo";
+        thumb.appendChild(noImgSpan);
       }
 
       thumb.addEventListener("click", (ev) => {
@@ -373,10 +317,6 @@
         priceRow.appendChild(oldSpan);
       }
 
-      const meta = document.createElement("div");
-      meta.className = "meta-row";
-      meta.textContent = (item.rating || "4.8 ★") + " • " + (item.sold || "New");
-
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "add-btn";
@@ -394,8 +334,7 @@
             docId: item.docId || "",
             name: item.name,
             price: Number(item.price || 0),
-            icon: item.icon || "🔌",
-            imageUrl: item.imageUrl || "",
+            imageUrl: coverSrc,
             qty: 1
           });
         }
@@ -405,7 +344,6 @@
 
       body.appendChild(titleLink);
       body.appendChild(priceRow);
-      body.appendChild(meta);
       body.appendChild(btn);
 
       card.appendChild(thumb);
@@ -414,49 +352,17 @@
     }
 
     function renderHomeGrids(productsList) {
-      const flashGrid = document.getElementById("flashGrid");
       const trendingGrid = document.getElementById("trendingGrid");
-      flashGrid.innerHTML = "";
       trendingGrid.innerHTML = "";
 
-      const flashItems = productsList.filter((p) => p.flashSale);
-
-      if (flashItems.length === 0) {
-        flashGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No flash sale products published yet.</div>';
-      } else {
-        flashItems.forEach((item, idx) => {
-          flashGrid.appendChild(buildProductCard(item, idx));
-        });
-      }
-
-      if (productsList.length === 0) {
+      if (!Array.isArray(productsList) || productsList.length === 0) {
         trendingGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No products published yet. Add products from the Admin page.</div>';
-      } else {
-        productsList.forEach((item, idx) => {
-          trendingGrid.appendChild(buildProductCard(item, idx));
-        });
-      }
-    }
-
-    function startFlashCountdown() {
-      const timerEl = document.getElementById("flashTimer");
-      if (!timerEl) return;
-      let secondsLeft = 4 * 3600 + 59 * 60 + 59;
-
-      function renderTime() {
-        const hrs = String(Math.floor(secondsLeft / 3600)).padStart(2, "0");
-        const mins = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, "0");
-        const secs = String(secondsLeft % 60).padStart(2, "0");
-        timerEl.textContent = "Ends in " + hrs + ":" + mins + ":" + secs;
+        return;
       }
 
-      renderTime();
-      setInterval(() => {
-        if (secondsLeft > 0) {
-          secondsLeft -= 1;
-          renderTime();
-        }
-      }, 1000);
+      productsList.forEach((item, idx) => {
+        trendingGrid.appendChild(buildProductCard(item, idx));
+      });
     }
 
     function initHomeSearchFocus() {
@@ -532,7 +438,6 @@
           ? activeStoreProducts.filter(
               (p) =>
                 p.name.toLowerCase().includes(q) ||
-                p.categoryLabel.toLowerCase().includes(q) ||
                 (p.desc || "").toLowerCase().includes(q)
             )
           : activeStoreProducts.slice(0, 5);
@@ -550,16 +455,17 @@
           row.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
           row.className = "suggest-item";
 
-          const visualHtml = item.imageUrl
-            ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="suggest-photo-thumb" />'
-            : '<span style="font-size:20px;">' + escapeHtml(item.icon || "🔌") + "</span>";
+          const coverSrc = getProductCoverPhoto(item);
+          const visualHtml = coverSrc
+            ? '<img src="' + escapeHtml(coverSrc) + '" alt="' + escapeHtml(item.name) + '" class="suggest-photo-thumb" />'
+            : '<span class="meta-row" style="font-size:11px;">No Img</span>';
 
           row.innerHTML =
             '<div class="suggest-left">' +
               visualHtml +
               "<div>" +
                 '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
-                '<div class="suggest-cat">' + escapeHtml(item.categoryLabel) + " • " + escapeHtml(item.rating || "4.8 ★") + "</div>" +
+                '<div class="suggest-cat">' + formatPrice(item.price) + "</div>" +
               "</div>" +
             "</div>" +
             '<div class="suggest-price">' + formatPrice(item.price) + "</div>";
@@ -623,7 +529,6 @@
     document.addEventListener("DOMContentLoaded", async () => {
       resetHomeSearchBar();
       renderHomeGrids([]);
-      startFlashCountdown();
       initHomeSearchFocus();
       resetHomeSearchBar();
 
