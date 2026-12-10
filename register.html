@@ -4,63 +4,34 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Create Account — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=8" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
   <style>
     @keyframes pureFadeIn {
-      0% {
-        opacity: 0;
-        filter: blur(6px);
-      }
-      100% {
-        opacity: 1;
-        filter: blur(0);
-      }
-    }
-
-    @keyframes softItemFade {
-      0% {
-        opacity: 0;
-      }
-      100% {
-        opacity: 1;
-      }
-    }
-
-    html.reg-lock,
-    body.reg-lock {
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden !important;
-      overscroll-behavior: none;
-      padding-bottom: 0 !important;
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
     .reg-stage {
       position: relative;
       z-index: 2;
-      width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 24px) calc(18px + env(safe-area-inset-bottom, 0px));
+      min-height: 100dvh;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 24px) calc(28px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
 
     .reg-card {
       position: relative;
       overflow: hidden;
       width: 100%;
-      max-width: min(370px, 100%);
-      background: linear-gradient(165deg, rgba(16, 23, 40, 0.95), rgba(9, 14, 24, 0.98));
+      max-width: min(400px, 100%);
+      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(9, 14, 24, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 22px;
-      padding: 15px 15px;
+      padding: 20px 18px;
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 34px rgba(59, 130, 246, 0.24);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      animation: pureFadeIn 0.65s var(--ease-silk) both;
+      animation: pureFadeIn 0.35s var(--ease-silk) both;
     }
 
     .reg-top-bar {
@@ -68,12 +39,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 2px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.1s both;
+      margin-bottom: 4px;
     }
 
     .reg-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
       letter-spacing: 0.3px;
       background: linear-gradient(90deg, #ffffff 15%, #93c5fd 60%, #38bdf8 100%);
@@ -82,99 +52,92 @@
     }
 
     .reg-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: var(--muted);
-      margin-bottom: 10px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.16s both;
+      margin-bottom: 14px;
     }
 
     .field {
-      margin-bottom: 8px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.22s both;
+      margin-bottom: 11px;
     }
-
-    .field:nth-of-type(2) { animation-delay: 0.26s; }
-    .field:nth-of-type(3) { animation-delay: 0.3s; }
-    .field:nth-of-type(4) { animation-delay: 0.34s; }
-    .field:nth-of-type(5) { animation-delay: 0.38s; }
 
     .field label {
       display: block;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
-    .field input,
-    .field textarea {
+    .field input {
       width: 100%;
-      padding: 7.5px 10px;
+      padding: 9.5px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(20, 27, 45, 0.9);
+      background: rgba(20, 27, 45, 0.92);
       color: var(--text);
-      font-size: 13px;
+      font-size: 13.5px;
       outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .field textarea {
-      rows: 2;
-      min-height: 44px;
-      max-height: 52px;
-      resize: none;
-    }
-
-    .field input[type="file"] {
-      padding: 5.5px 8px;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .field input:focus,
-    .field textarea:focus {
+    .field input:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
-      background: rgba(24, 33, 55, 0.95);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .reg-error-msg {
+      display: none;
+      margin-bottom: 10px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .reg-error-msg.show {
+      display: block;
     }
 
     .slim-reg-btn {
       width: 100%;
-      padding: 9px 12px;
+      padding: 10.5px 14px;
       margin-top: 4px;
       border-radius: 10px;
-      font-size: 13px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.42s both;
+      font-size: 13.5px;
     }
 
-    body.reg-lock .toast {
-      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    .reg-footer {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
     }
   </style>
 </head>
-<body class="reg-lock">
-  <script>
-    document.documentElement.classList.add("reg-lock");
-  </script>
-
+<body>
   <main class="reg-stage">
     <section class="reg-card">
       <div class="reg-top-bar">
-        <h1 class="reg-title">Complete Registration</h1>
-        <a href="login.html" class="view-all" style="font-size:12px;">← Sign In</a>
+        <h1 class="reg-title">Create Account</h1>
+        <a href="index.html" class="view-all" style="font-size:12px;">← Home</a>
       </div>
-      <p class="reg-sub">Step 1 of 2 • Fill details, then verify your Gmail</p>
+      <p class="reg-sub">Fill in your details to register your account.</p>
 
-      <form id="registerForm">
+      <div class="reg-error-msg" id="regErrorMsg" role="alert"></div>
+
+      <form id="registerForm" novalidate>
         <div class="field">
           <label for="regName">Full Name</label>
-          <input type="text" id="regName" placeholder="Your full name" required />
+          <input type="text" id="regName" placeholder="Enter your full name" required />
         </div>
 
         <div class="field">
-          <label for="regEmail">Gmail Address</label>
-          <input type="email" id="regEmail" placeholder="you@gmail.com" required />
+          <label for="regEmail">Email Address</label>
+          <input type="email" id="regEmail" placeholder="you@example.com" required />
         </div>
 
         <div class="field">
@@ -183,98 +146,112 @@
         </div>
 
         <div class="field">
-          <label for="regAddress">Delivery Address</label>
-          <textarea id="regAddress" rows="2" placeholder="House, road, area, city" required></textarea>
+          <label for="regPassword">Password</label>
+          <input type="password" id="regPassword" placeholder="Create a password (min. 6 characters)" required />
         </div>
 
         <div class="field">
-          <label for="regPhoto">Profile Photo (Optional)</label>
-          <input type="file" id="regPhoto" accept="image/*" />
+          <label for="regRetypePassword">Re-type Password</label>
+          <input type="password" id="regRetypePassword" placeholder="Re-enter your password" required />
         </div>
 
-        <button type="submit" class="btn-primary slim-reg-btn">Continue to Gmail Verification</button>
+        <button type="submit" class="btn-primary slim-reg-btn">Register</button>
       </form>
+
+      <div class="reg-footer">
+        Already have an account? <a href="login.html" class="view-all">Sign In</a>
+      </div>
     </section>
   </main>
 
-  <script src="js/products.js?v=8"></script>
+  <script src="js/products.js?v=25"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      let pending = null;
-      try {
-        pending = JSON.parse(sessionStorage.getItem("anPendingAuth") || "null");
-      } catch {
-        pending = null;
+      const form = document.getElementById("registerForm");
+      const errorBox = document.getElementById("regErrorMsg");
+
+      function showRegError(msg) {
+        errorBox.textContent = msg;
+        errorBox.classList.add("show");
       }
 
-      const nameEl = document.getElementById("regName");
-      const emailEl = document.getElementById("regEmail");
-      const photoEl = document.getElementById("regPhoto");
-      let uploadedPhotoData = "";
-
-      if (pending) {
-        nameEl.value = pending.name || "";
-        emailEl.value = pending.email || "";
-      }
-
-      photoEl.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          uploadedPhotoData = String(reader.result || "");
-        };
-        reader.readAsDataURL(file);
-      });
-
-      document.getElementById("registerForm").addEventListener("submit", (e) => {
+      form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = nameEl.value.trim();
-        const email = emailEl.value.trim().toLowerCase();
+        errorBox.classList.remove("show");
+
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
         const phone = document.getElementById("regPhone").value.trim();
-        const address = document.getElementById("regAddress").value.trim();
+        const password = document.getElementById("regPassword").value;
+        const retypePassword = document.getElementById("regRetypePassword").value;
 
-        let users = [];
-        let details = {};
-        let avatars = {};
+        if (!name || !email || !phone || !password || !retypePassword) {
+          showRegError("Please complete all required fields.");
+          return;
+        }
+
+        if (password.length < 6) {
+          showRegError("Password must be at least 6 characters long.");
+          return;
+        }
+
+        if (password !== retypePassword) {
+          showRegError("Passwords do not match. Please re-type your password carefully.");
+          return;
+        }
+
+        const users = getRegisteredUsers();
+        const existingIndex = users.findIndex((u) => (u.email || "").toLowerCase() === email);
+        const existingUser = existingIndex >= 0 ? users[existingIndex] : null;
+
+        let detailsAll = {};
         try {
-          users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
-          details = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
-          avatars = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
-        } catch {}
+          detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        } catch {
+          detailsAll = {};
+        }
 
-        const idx = users.findIndex((u) => u.email === email);
-        const record = {
+        const prevDetails = detailsAll[email] || {};
+        const address =
+          prevDetails.address ||
+          (existingUser && existingUser.address) ||
+          localStorage.getItem("anProfileAddress") ||
+          "";
+
+        const userRecord = {
           name,
           email,
-          provider: pending ? pending.provider : "email",
-          gmailVerified: false
+          phone,
+          password,
+          address
         };
-        if (idx >= 0) {
-          users[idx] = record;
+
+        if (existingIndex >= 0) {
+          users[existingIndex] = userRecord;
         } else {
-          users.push(record);
+          users.push(userRecord);
         }
-        localStorage.setItem("anStoreUsers", JSON.stringify(users));
+        saveRegisteredUsers(users);
 
-        details[email] = { phone, address };
-        localStorage.setItem("anStoreProfileDetails", JSON.stringify(details));
-
-        if (uploadedPhotoData) {
-          avatars[email] = uploadedPhotoData;
-          localStorage.setItem("anStoreAvatar", JSON.stringify(avatars));
+        detailsAll[email] = {
+          ...prevDetails,
+          name,
+          phone,
+          address
+        };
+        localStorage.setItem("anStoreProfileDetails", JSON.stringify(detailsAll));
+        localStorage.setItem("anStoreProfile", JSON.stringify({ name, email, phone, address }));
+        if (address) {
+          localStorage.setItem("anProfileAddress", address);
         }
 
-        const otpCode = String(Math.floor(100000 + Math.random() * 900000));
-        sessionStorage.setItem(
-          "anPendingVerification",
-          JSON.stringify({ name, email, code: otpCode, expiresAt: Date.now() + 5 * 60 * 1000 })
-        );
+        sessionStorage.setItem("anRegisteredEmail", email);
+        sessionStorage.setItem("anRegistrationSuccess", "true");
 
-        showToast("Registration saved. Verifying Gmail...");
+        showToast("Registration successful. Redirecting to Sign In...");
         setTimeout(() => {
-          window.location.href = "verify-gmail.html";
-        }, 550);
+          replacePage("login.html");
+        }, 450);
       });
     });
   </script>
