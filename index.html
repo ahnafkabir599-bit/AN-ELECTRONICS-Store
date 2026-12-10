@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=15" />
+  <link rel="stylesheet" href="css/style.css?v=16" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -104,7 +104,7 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=15"></script>
+  <script src="js/products.js?v=16"></script>
   <script>
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
@@ -112,7 +112,7 @@
       card.style.animationDelay = Math.min(idx * 0.05, 0.45) + "s";
 
       const thumb = document.createElement("a");
-      thumb.href = "item-view.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
+      thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
       thumb.className = "product-thumb";
 
       const emojiSpan = document.createElement("span");
@@ -130,7 +130,7 @@
       body.className = "product-body";
 
       const titleLink = document.createElement("a");
-      titleLink.href = "item-view.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
+      titleLink.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
       titleLink.className = "product-title";
       titleLink.textContent = item.name;
 
@@ -223,7 +223,7 @@
 
         matches.forEach((item) => {
           const row = document.createElement("a");
-          row.href = "item-view.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
+          row.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
           row.className = "suggest-item";
           row.innerHTML =
             '<div class="suggest-left">' +
