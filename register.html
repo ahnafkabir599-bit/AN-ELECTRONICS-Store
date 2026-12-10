@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Create Account — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=26" />
   <style>
     @keyframes pureFadeIn {
       0% { opacity: 0; }
@@ -125,7 +125,7 @@
         <h1 class="reg-title">Create Account</h1>
         <a href="index.html" class="view-all" style="font-size:12px;">← Home</a>
       </div>
-      <p class="reg-sub">Fill in your details to register your account.</p>
+      <p class="reg-sub">Fill in your details to register. You can set your delivery address from your profile page.</p>
 
       <div class="reg-error-msg" id="regErrorMsg" role="alert"></div>
 
@@ -164,7 +164,7 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=25"></script>
+  <script src="js/products.js?v=26"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const form = document.getElementById("registerForm");
@@ -212,11 +212,7 @@
         }
 
         const prevDetails = detailsAll[email] || {};
-        const address =
-          prevDetails.address ||
-          (existingUser && existingUser.address) ||
-          localStorage.getItem("anProfileAddress") ||
-          "";
+        const address = prevDetails.address || (existingUser && existingUser.address) || "";
 
         const userRecord = {
           name,
@@ -234,16 +230,13 @@
         saveRegisteredUsers(users);
 
         detailsAll[email] = {
-          ...prevDetails,
           name,
           phone,
           address
         };
         localStorage.setItem("anStoreProfileDetails", JSON.stringify(detailsAll));
         localStorage.setItem("anStoreProfile", JSON.stringify({ name, email, phone, address }));
-        if (address) {
-          localStorage.setItem("anProfileAddress", address);
-        }
+        localStorage.removeItem("anProfileAddress");
 
         sessionStorage.setItem("anRegisteredEmail", email);
         sessionStorage.setItem("anRegistrationSuccess", "true");
