@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Search Results — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=17" />
+  <style>
+    .filter-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .filter-pill.active {
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .sort-select {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+    }
+  </style>
+</head>
+<body class="search-results-mode">
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form id="resultsSearchForm">
+          <input type="search" name="q" id="resultsSearchInput" autocomplete="off" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
+          <button type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <div>
+          <h1 class="section-title" id="resultsHeading">All Electronics</h1>
+          <div class="meta-row" id="resultsSubtext" style="margin-top:2px;"></div>
+        </div>
+        <a href="index.html" class="view-all">← Home</a>
+      </div>
+
+      <div class="filter-toolbar">
+        <div class="filter-pills" id="categoryPills">
+          <button type="button" class="filter-pill active" data-cat="all">All</button>
+          <button type="button" class="filter-pill" data-cat="audio">Audio & Buds</button>
+          <button type="button" class="filter-pill" data-cat="chargers">Chargers & Power</button>
+          <button type="button" class="filter-pill" data-cat="wearables">Smartwatches</button>
+          <button type="button" class="filter-pill" data-cat="gaming">Gaming Gear</button>
+          <button type="button" class="filter-pill" data-cat="accessories">Accessories</button>
+        </div>
+
+        <select id="sortSelect" class="sort-select" aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="product-grid" id="resultsGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <h4>AN ELECTRONICS</h4>
+        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="index.html">Home</a>
+        <a href="catalog-results.html">Shop Catalog</a>
+        <a href="cart.html">Shopping Cart</a>
+        <a href="login.html">Sign In</a>
+      </div>
+      <div>
+        <h4>Categories</h4>
+        <a href="catalog-results.html?category=audio">Audio & Buds</a>
+        <a href="catalog-results.html?category=chargers">Chargers & Power</a>
+        <a href="catalog-results.html?category=wearables">Smartwatches</a>
+        <a href="catalog-results.html?category=gaming">Gaming Gear</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/products.js?v=17"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const initialQ = params.get("q") || sessionStorage.getItem("anLastSearchQuery") || "";
+      const initialCat = params.get("category") || "all";
+
+      const searchInput = document.getElementById("resultsSearchInput");
+      const sortSelect = document.getElementById("sortSelect");
+      const grid = document.getElementById("resultsGrid");
+      const subtext = document.getElementById("resultsSubtext");
+      const pills = Array.from(document.querySelectorAll(".filter-pill"));
+
+      let activeCategory = initialCat;
+      if (searchInput && initialQ) {
+        searchInput.value = initialQ;
+      }
+
+      pills.forEach((pill) => {
+        pill.classList.toggle("active", pill.dataset.cat === activeCategory);
+        pill.addEventListener("click", () => {
+          activeCategory = pill.dataset.cat;
+          pills.forEach((p) => p.classList.toggle("active", p === pill));
+          renderFilteredProducts();
+        });
+      });
+
+      sortSelect.addEventListener("change", renderFilteredProducts);
+      searchInput.addEventListener("input", () => {
+        sessionStorage.setItem("anLastSearchQuery", searchInput.value.trim());
+        renderFilteredProducts();
+      });
+
+      function renderFilteredProducts() {
+        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+        let list = ELECTRONICS_PRODUCTS.filter((item) => {
+          const catMatch = activeCategory === "all" || item.category === activeCategory;
+          const textMatch =
+            !q ||
+            item.name.toLowerCase().includes(q) ||
+            item.categoryLabel.toLowerCase().includes(q) ||
+            item.desc.toLowerCase().includes(q);
+          return catMatch && textMatch;
+        });
+
+        if (sortSelect.value === "price-low") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (sortSelect.value === "price-high") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        }
+
+        subtext.textContent = q
+          ? list.length + ' item(s) matching "' + (searchInput.value || "").trim() + '"'
+          : list.length + " item(s) available";
+
+        grid.innerHTML = "";
+        if (list.length === 0) {
+          grid.innerHTML = '<div class="meta-row" style="padding:12px 4px;">No products match your search or filter.</div>';
+          return;
+        }
+
+        list.forEach((item, idx) => {
+          const card = document.createElement("article");
+          card.className = "product-card";
+          card.style.animationDelay = Math.min(idx * 0.03, 0.24) + "s";
+
+          const detailUrl =
+            "gear-details.html?id=" +
+            encodeURIComponent(item.id) +
+            "&query=" +
+            encodeURIComponent(q || item.name);
+
+          card.innerHTML =
+            '<a href="' + detailUrl + '" class="product-thumb">' +
+              "<span>" + item.icon + "</span>" +
+              (item.discount ? '<span class="discount-tag">' + item.discount + "</span>" : "") +
+            "</a>" +
+            '<div class="product-body">' +
+              '<a href="' + detailUrl + '" class="product-title">' + item.name + "</a>" +
+              '<div class="price-row">' +
+                '<span class="price-now">' + formatPrice(item.price) + "</span>" +
+                '<span class="price-old">' + formatPrice(item.oldPrice) + "</span>" +
+              "</div>" +
+              '<div class="meta-row">' + item.categoryLabel + " • " + item.rating + "</div>" +
+              '<button type="button" class="add-btn">Add to Cart</button>' +
+            "</div>";
+
+          card.querySelector(".add-btn").addEventListener("click", () => addToCart(item.id, 1));
+          grid.appendChild(card);
+        });
+      }
+
+      renderFilteredProducts();
+    });
+  </script>
+</body>
+</html>
+  
