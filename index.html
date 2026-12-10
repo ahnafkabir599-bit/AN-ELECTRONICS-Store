@@ -4,19 +4,178 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=37" />
   <style>
-    .top-orders-btn {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 800;
+    /* Taller tech-styled header inspired by 1000063351.png */
+    .tech-hero-header {
+      position: relative;
+      overflow: hidden;
+      padding: 18px 0 18px;
+      background:
+        radial-gradient(ellipse at 50% 15%, rgba(14, 165, 233, 0.24), rgba(2, 6, 15, 0.96) 68%),
+        linear-gradient(180deg, #071124 0%, #030712 100%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.18);
+    }
+
+    .tech-hero-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(135deg, rgba(56, 189, 248, 0.34) 0%, rgba(226, 232, 240, 0.16) 14%, transparent 28%),
+        linear-gradient(315deg, rgba(56, 189, 248, 0.34) 0%, rgba(226, 232, 240, 0.16) 14%, transparent 28%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(56, 189, 248, 0.06) 0px,
+          rgba(56, 189, 248, 0.06) 1px,
+          transparent 1px,
+          transparent 44px
+        );
+    }
+
+    .tech-hero-header::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 0;
+      height: 2px;
+      pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(56, 189, 248, 0.35) 20%,
+        rgba(125, 211, 252, 0.95) 50%,
+        rgba(56, 189, 248, 0.35) 80%,
+        transparent 100%
+      );
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+    }
+
+    .tech-header-inner {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Top row keeps original hamburger menu button intact with centered brand text */
+    .tech-top-bar {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .menu-toggle-btn {
+      width: 42px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .tech-brand-wordmark {
+      margin: 0;
+      font-style: italic;
+      font-weight: 900;
+      font-size: clamp(22px, 5.8vw, 36px);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      line-height: 1.1;
+      text-align: center;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #e2e8f0 42%,
+        #7dd3fc 68%,
+        #0284c7 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
       text-decoration: none;
-      white-space: nowrap;
-      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .tech-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Slide-out Menu Drawer */
+    .side-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 9998;
+      display: none;
+    }
+
+    .side-menu-backdrop.open {
+      display: block;
+    }
+
+    .side-menu-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(275px, 80vw);
+      background: linear-gradient(180deg, #0b1222 0%, #060a14 100%);
+      border-right: 1px solid rgba(56, 189, 248, 0.32);
+      z-index: 9999;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transform: translateX(-100%);
+      transition: transform 0.22s ease;
+    }
+
+    .side-menu-drawer.open {
+      transform: translateX(0);
+    }
+
+    .side-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    }
+
+    .side-menu-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .side-menu-link:hover {
+      border-color: var(--accent);
+      color: #bae6fd;
     }
 
     .search-history-block {
@@ -156,28 +315,46 @@
   </style>
 </head>
 <body>
-  <header class="site-header" id="siteHeader">
+  <!-- Slide-out Menu Drawer with Orders Button -->
+  <div class="side-menu-backdrop" id="sideMenuBackdrop"></div>
+  <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="Main Menu">
+    <div class="side-menu-header">
+      <strong style="font-size:14px; letter-spacing:1px; color:#7dd3fc;">MENU</strong>
+      <button type="button" class="menu-toggle-btn" id="closeSideMenuBtn" style="width:34px; height:34px; font-size:16px;" aria-label="Close Menu">✕</button>
+    </div>
+    <a href="index.html" class="side-menu-link"><span>Home</span><span>→</span></a>
+    <a href="orders.html" class="side-menu-link"><span>Orders</span><span>→</span></a>
+    <a href="cart.html" class="side-menu-link"><span>Cart</span><span>→</span></a>
+    <a href="login.html" class="side-menu-link"><span>Account / Sign In</span><span>→</span></a>
+    <a href="admin.html" class="side-menu-link"><span>Admin Panel</span><span>→</span></a>
+  </aside>
+
+  <header class="tech-hero-header" id="siteHeader">
     <div class="container">
-      <div class="main-header" style="gap:8px;">
-        <div class="brand">AN ELECTRONICS</div>
+      <div class="tech-header-inner">
+        <div class="tech-top-bar">
+          <button type="button" class="menu-toggle-btn" id="openSideMenuBtn" aria-label="Open Menu">☰</button>
+          <span class="tech-brand-wordmark">AN ELECTRONICS</span>
+          <span aria-hidden="true"></span>
+        </div>
 
-        <form class="search-box" data-search-form id="homeSearchForm">
-          <input
-            type="search"
-            name="q"
-            id="homeSearchInput"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            value=""
-            placeholder="Search products..."
-            aria-label="Search electronics"
-          />
-          <button type="submit">Search</button>
-        </form>
-
-        <a href="orders.html" class="top-orders-btn">Orders</a>
+        <div class="tech-controls-row">
+          <form class="search-box" data-search-form id="homeSearchForm" style="flex:1; min-width:0;">
+            <input
+              type="search"
+              name="q"
+              id="homeSearchInput"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              value=""
+              placeholder="Search products..."
+              aria-label="Search electronics"
+            />
+            <button type="submit">Search</button>
+          </form>
+        </div>
       </div>
     </div>
   </header>
@@ -215,12 +392,33 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=35"></script>
-  <script src="js/firebase-init.js?v=35"></script>
+  <script src="js/products.js?v=37"></script>
+  <script src="js/firebase-init.js?v=37"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
+
+    function initSideMenuDrawer() {
+      const openBtn = document.getElementById("openSideMenuBtn");
+      const closeBtn = document.getElementById("closeSideMenuBtn");
+      const drawer = document.getElementById("sideMenuDrawer");
+      const backdrop = document.getElementById("sideMenuBackdrop");
+
+      function openDrawer() {
+        if (drawer) drawer.classList.add("open");
+        if (backdrop) backdrop.classList.add("open");
+      }
+
+      function closeDrawer() {
+        if (drawer) drawer.classList.remove("open");
+        if (backdrop) backdrop.classList.remove("open");
+      }
+
+      if (openBtn) openBtn.addEventListener("click", openDrawer);
+      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+      if (backdrop) backdrop.addEventListener("click", closeDrawer);
+    }
 
     function getProductCoverPhoto(item) {
       if (Array.isArray(item.images) && item.images[0]) return item.images[0];
@@ -445,7 +643,7 @@
           removeBtn.textContent = "Remove";
           removeBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            removeSearchHistoryItem(term);
+        removeSearchHistoryItem(term);
             renderSearchHistory(searchInput ? searchInput.value : "");
           });
 
@@ -553,6 +751,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      initSideMenuDrawer();
       resetHomeSearchBar();
       renderHomeGrids([]);
       initHomeSearchFocus();
