@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=30" />
+  <link rel="stylesheet" href="css/style.css?v=32" />
   <style>
     .search-history-block {
       display: none;
@@ -222,12 +222,12 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=30"></script>
-  <script src="js/firebase-init.js?v=30"></script>
+  <script src="js/products.js?v=32"></script>
+  <script src="js/firebase-init.js?v=32"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
-    let activeStoreProducts = ELECTRONICS_PRODUCTS.slice();
+    let activeStoreProducts = [];
 
     function openProductDetails(item) {
       try {
@@ -351,7 +351,26 @@
       btn.type = "button";
       btn.className = "add-btn";
       btn.textContent = "Add to Cart";
-      btn.addEventListener("click", () => addToCart(item.id, 1));
+      btn.addEventListener("click", () => {
+        const cart = getCart();
+        const existing = cart.find(
+          (c) => (item.docId && c.docId === item.docId) || (Number(c.id) === Number(item.id) && c.name === item.name)
+        );
+        if (existing) {
+          existing.qty = Number(existing.qty || 1) + 1;
+        } else {
+          cart.push({
+            id: item.id,
+            docId: item.docId || "",
+            name: item.name,
+            price: Number(item.price || 0),
+            icon: item.icon || "🔌",
+            qty: 1
+          });
+        }
+        saveCart(cart);
+        showToast(item.name + " added to cart");
+      });
 
       body.appendChild(titleLink);
       body.appendChild(priceRow);
@@ -369,13 +388,23 @@
       flashGrid.innerHTML = "";
       trendingGrid.innerHTML = "";
 
-      productsList.filter((p) => p.flashSale).forEach((item, idx) => {
-        flashGrid.appendChild(buildProductCard(item, idx));
-      });
+      const flashItems = productsList.filter((p) => p.flashSale);
 
-      productsList.forEach((item, idx) => {
-        trendingGrid.appendChild(buildProductCard(item, idx));
-      });
+      if (flashItems.length === 0) {
+        flashGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No flash sale products published yet.</div>';
+      } else {
+        flashItems.forEach((item, idx) => {
+          flashGrid.appendChild(buildProductCard(item, idx));
+        });
+      }
+
+      if (productsList.length === 0) {
+        trendingGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No products published yet. Add products from the Admin page.</div>';
+      } else {
+        productsList.forEach((item, idx) => {
+          trendingGrid.appendChild(buildProductCard(item, idx));
+        });
+      }
     }
 
     function startFlashCountdown() {
@@ -557,16 +586,14 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       resetHomeSearchBar();
-      renderHomeGrids(activeStoreProducts);
+      renderHomeGrids([]);
       startFlashCountdown();
       initHomeSearchFocus();
       resetHomeSearchBar();
 
       const cloudProducts = await fetchCloudProducts();
-      if (Array.isArray(cloudProducts) && cloudProducts.length > 0) {
-        activeStoreProducts = [...cloudProducts, ...ELECTRONICS_PRODUCTS];
-        renderHomeGrids(activeStoreProducts);
-      }
+      activeStoreProducts = Array.isArray(cloudProducts) ? cloudProducts : [];
+      renderHomeGrids(activeStoreProducts);
     });
 
     window.addEventListener("pageshow", () => {
