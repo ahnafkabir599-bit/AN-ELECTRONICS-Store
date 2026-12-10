@@ -23,6 +23,15 @@ try {
   console.warn("Firebase initialization error:", err);
 }
 
+function stableNumericIdFromDocId(docId) {
+  let hash = 10000;
+  const str = String(docId || "");
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 31 + str.charCodeAt(i)) % 900000000;
+  }
+  return hash + 10000;
+}
+
 async function addCloudProduct(productData) {
   if (!firebaseReady || !db) {
     throw new Error("Firestore is not initialized.");
@@ -49,10 +58,10 @@ async function fetchCloudProducts() {
   try {
     const snap = await db.collection("products").orderBy("createdAtMs", "desc").get();
     if (snap.empty) return [];
-    return snap.docs.map((doc, idx) => {
+    return snap.docs.map((doc) => {
       const data = doc.data() || {};
       return {
-        id: Number(data.numericId || 1000 + idx),
+        id: Number(data.numericId || stableNumericIdFromDocId(doc.id)),
         docId: doc.id,
         name: data.name || "Product",
         category: data.category || "accessories",
@@ -105,4 +114,4 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
     createdAtMs: Date.now()
   });
   return true;
-  }
+}
