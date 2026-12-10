@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Verify Email — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=23" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
   <style>
     .auth-form { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
     .auth-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
@@ -13,19 +13,11 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
+  <main class="container" style="padding-top:24px;">
     <section class="section">
       <div class="section-header">
-        <h1 class="section-title">Email Verification</h1>
-        <span class="flash-badge">Step 2</span>
+        <h1 class="section-title">Verify Your Email</h1>
+        <a href="login.html" class="view-all">← Sign In</a>
       </div>
 
       <p class="meta-row" id="verifyTargetText" style="font-size:13px; color:#cbd5e1; margin-bottom:10px;"></p>
@@ -33,24 +25,31 @@
       <form class="auth-form" id="verifyCodeForm">
         <div class="auth-field">
           <label for="verifyCodeInput">Verification Code</label>
-          <input type="text" id="verifyCodeInput" class="auth-input" placeholder="Enter 4–6 digit code (e.g. 123456)" required />
+          <input type="text" id="verifyCodeInput" class="auth-input" placeholder="Enter verification code" required />
         </div>
 
-        <button type="submit" class="btn-primary">Verify Email</button>
+        <button type="submit" class="btn-primary">Verify & Continue</button>
       </form>
     </section>
   </main>
 
-  <script src="js/products.js?v=23"></script>
+  <script src="js/products.js?v=25"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       let acc = null;
-      try { acc = JSON.parse(sessionStorage.getItem("anResetAccount") || "null"); } catch {}
+      try {
+        acc = JSON.parse(sessionStorage.getItem("anResetAccount") || "null");
+      } catch {
+        acc = null;
+      }
+
+      if (!acc || !acc.email) {
+        replacePage("forgot-password-lookup.html");
+        return;
+      }
 
       const targetText = document.getElementById("verifyTargetText");
-      targetText.textContent = acc && acc.email
-        ? "We sent a verification code to " + acc.email + " for " + acc.name + "."
-        : "Enter the verification code sent to your email address.";
+      targetText.textContent = "Enter a verification code to reset the password for " + acc.email + ".";
 
       document.getElementById("verifyCodeForm").addEventListener("submit", (e) => {
         e.preventDefault();
