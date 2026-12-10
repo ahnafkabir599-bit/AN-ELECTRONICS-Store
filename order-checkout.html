@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Checkout — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=19" />
+  <style>
+    .locked-address-box {
+      padding: 14px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      user-select: none;
+    }
+
+    .locked-address-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .locked-address-text {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .payment-option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .payment-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .payment-option-btn:hover {
+      border-color: var(--accent);
+      background: #18233b;
+    }
+
+    .payment-option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .payment-name {
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .payment-extra {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .confirm-popup-box {
+      display: none;
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(14, 19, 31, 0.98);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      animation: softFade 0.2s ease both;
+    }
+
+    .confirm-popup-box.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Delivery Address</h1>
+        <span class="flash-badge">Read Only</span>
+      </div>
+      <div class="locked-address-box" id="lockedAddressBox" aria-readonly="true"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Select Payment Method</h2>
+      </div>
+      <div class="payment-option-list" id="paymentOptionList">
+        <button type="button" class="payment-option-btn" data-method="Bank" data-extra="0">
+          <div>
+            <div class="payment-name">Bank Transfer</div>
+            <div class="meta-row">Direct bank transfer & online banking</div>
+          </div>
+          <span class="payment-extra">No Extra Charge</span>
+        </button>
+
+        <button type="button" class="payment-option-btn" data-method="bKash / Nagad" data-extra="20">
+          <div>
+            <div class="payment-name">bKash / Nagad</div>
+            <div class="meta-row">Mobile wallet instant payment</div>
+          </div>
+          <span class="payment-extra">+৳20 Charge</span>
+        </button>
+
+        <button type="button" class="payment-option-btn" data-method="Cash on Delivery" data-extra="60">
+          <div>
+            <div class="payment-name">Cash on Delivery</div>
+            <div class="meta-row">Pay in cash when your parcel arrives</div>
+          </div>
+          <span class="payment-extra">+৳60 Extra Charge</span>
+        </button>
+      </div>
+
+      <div class="confirm-popup-box" id="confirmPopupBox" role="region" aria-label="Order Confirmation">
+        <div class="meta-row" id="selectedMethodNote" style="margin-bottom:10px; font-size:12.5px; color:var(--text);"></div>
+        <button type="button" class="btn-primary" id="confirmOrderBtn" style="width:100%;">Confirm Order</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=19"></script>
+  <script>
+    function getSavedAddress() {
+      try {
+        const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        const profile = JSON.parse(localStorage.getItem("anStoreProfile") || "null");
+        const name = (profile && profile.name) || (session && session.name) || "Customer";
+        const phone = (profile && profile.phone) || (session && session.phone) || "+880 1700-000000";
+        const address =
+          (profile && profile.address) ||
+          (session && session.address) ||
+          "Rupganj, Narayanganj, Dhaka Division, Bangladesh";
+        return { name, phone, address };
+      } catch {
+        return {
+          name: "Customer",
+          phone: "+880 1700-000000",
+          address: "Rupganj, Narayanganj, Dhaka Division, Bangladesh"
+        };
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const addr = getSavedAddress();
+      const addrBox = document.getElementById("lockedAddressBox");
+      addrBox.innerHTML =
+        '<div class="locked-address-title">' + addr.name + " • " + addr.phone + "</div>" +
+        '<div class="locked-address-text">' + addr.address + "</div>";
+
+      const buttons = Array.from(document.querySelectorAll(".payment-option-btn"));
+      const popup = document.getElementById("confirmPopupBox");
+      const methodNote = document.getElementById("selectedMethodNote");
+      const confirmBtn = document.getElementById("confirmOrderBtn");
+
+      let chosenPayment = null;
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("selected"));
+          btn.classList.add("selected");
+
+          chosenPayment = {
+            method: btn.dataset.method,
+            extraCharge: Number(btn.dataset.extra || 0)
+          };
+
+          methodNote.textContent = "Selected payment: " + chosenPayment.method;
+          popup.classList.add("show");
+        });
+      });
+
+      confirmBtn.addEventListener("click", () => {
+        if (!chosenPayment) return;
+
+        const cart = getCart();
+        const items = cart.length
+          ? cart
+          : [{ id: 1, name: "ANC Pro Wireless Earbuds", price: 2490, icon: "🎧", qty: 1 }];
+
+        const orderRecord = {
+          orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
+          createdAt: new Date().toLocaleString(),
+          status: "Confirmed",
+          deliveryPlace: addr.address,
+          recipientName: addr.name,
+          recipientPhone: addr.phone,
+          paymentMethod: chosenPayment.method,
+          extraCharge: chosenPayment.extraCharge,
+          estimatedDelivery: "2–4 business days",
+          items
+        };
+
+        try {
+          const existingOrders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
+          existingOrders.unshift(orderRecord);
+          localStorage.setItem("anElectronicsOrders", JSON.stringify(existingOrders));
+          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(orderRecord));
+        } catch {}
+
+        localStorage.removeItem("anElectronicsCart");
+        updateCartBadge(false);
+        window.location.href = "order-confirmed.html";
+      });
+    });
+  </script>
+</body>
+</html>
