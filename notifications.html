@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Notifications — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=13" />
+  <style>
+    .notif-card {
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: pageFadeIn 1.05s var(--ease-silk) both;
+    }
+
+    .notif-entry {
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-top: 10px;
+      animation: softFade 0.95s var(--ease-silk) both;
+    }
+
+    .notif-entry-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="notif-card">
+      <div class="section-header">
+        <h1 class="section-title">Notifications</h1>
+        <span class="flash-badge">Updates</span>
+      </div>
+
+      <div class="notif-entry">
+        <div class="notif-entry-title">Flash Sale Live</div>
+        <div class="meta-row" style="font-size:12.5px;">Up to 31% off selected audio, power banks, and GaN chargers.</div>
+      </div>
+
+      <div class="notif-entry">
+        <div class="notif-entry-title">Order Dispatch Notice</div>
+        <div class="meta-row" style="font-size:12.5px;">Verified orders are processed and packed with protective cushioning.</div>
+      </div>
+
+      <div class="notif-entry">
+        <div class="notif-entry-title">Account & Security</div>
+        <div class="meta-row" style="font-size:12.5px;">Your session and saved delivery details are synced locally.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=13"></script>
+</body>
+</html>
