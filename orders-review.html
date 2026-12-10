@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Write Review — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=35" />
+  <style>
+    .review-target-card {
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .review-form-panel {
+      display: none;
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(14, 19, 31, 0.98);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .review-form-panel.show {
+      display: block;
+    }
+
+    .star-picker-row {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+
+    .star-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .star-btn.active {
+      border-color: #facc15;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.14);
+    }
+
+    .review-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+      resize: none;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Write Review</h1>
+        <a href="orders.html" class="view-all">← Orders</a>
+      </div>
+
+      <div class="review-form-panel" id="reviewFormPanel">
+        <strong id="reviewProductHeading" style="font-size:14px;">Review Product</strong>
+        <div class="star-picker-row" id="starPickerRow">
+          <button type="button" class="star-btn" data-star="1">1 ★</button>
+          <button type="button" class="star-btn" data-star="2">2 ★</button>
+          <button type="button" class="star-btn" data-star="3">3 ★</button>
+          <button type="button" class="star-btn" data-star="4">4 ★</button>
+          <button type="button" class="star-btn active" data-star="5">5 ★</button>
+        </div>
+        <textarea id="reviewCommentInput" class="review-textarea" placeholder="Write your comment about this product..."></textarea>
+        <button type="button" class="btn-primary" id="submitReviewBtn" style="width:100%;">Submit Review</button>
+      </div>
+
+      <div id="deliveredReviewList"><div class="meta-row">Loading delivered products...</div></div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
+  <script>
+    let chosenOrderId = "";
+    let chosenProduct = null;
+    let chosenStars = 5;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const listEl = document.getElementById("deliveredReviewList");
+      const panelEl = document.getElementById("reviewFormPanel");
+      const headingEl = document.getElementById("reviewProductHeading");
+      const commentEl = document.getElementById("reviewCommentInput");
+
+      document.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".star-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          chosenStars = Number(btn.dataset.star || 5);
+        });
+      });
+
+      document.getElementById("submitReviewBtn").addEventListener("click", async () => {
+        if (!chosenProduct) return;
+        const text = commentEl.value.trim();
+        if (!text) {
+          showToast("Please write a comment.");
+          return;
+        }
+        await submitProductReview({
+          orderId: chosenOrderId,
+          productDocId: chosenProduct.docId || "",
+          productId: chosenProduct.id || 0,
+          productName: chosenProduct.name,
+          rating: chosenStars,
+          comment: text
+        });
+        commentEl.value = "";
+        panelEl.classList.remove("show");
+        showToast("Review submitted!");
+      });
+
+      const orders = await fetchCustomerOrders();
+      const delivered = orders.filter((o) => o.stage === "delivered");
+
+      if (delivered.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No delivered products ready for review yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      delivered.forEach((ord) => {
+        (ord.items || []).forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "review-target-card";
+          card.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              "<strong>" + escapeHtml(item.name) + "</strong>" +
+              '<span class="view-all" style="font-size:12px;">Tap to Review →</span>' +
+            "</div>" +
+            '<div class="meta-row" style="font-size:12px; margin-top:4px;">Order: ' + escapeHtml(ord.orderId) + " • " + formatPrice(item.price) + "</div>";
+
+          card.addEventListener("click", () => {
+            chosenOrderId = ord.orderId;
+            chosenProduct = item;
+            headingEl.textContent = "Review: " + item.name + " (" + ord.orderId + ")";
+            panelEl.classList.add("show");
+            panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+
+          listEl.appendChild(card);
+        });
+      });
+    });
+  </script>
+</body>
+</html>
