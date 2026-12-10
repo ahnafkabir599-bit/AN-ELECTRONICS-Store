@@ -4,68 +4,86 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Notifications — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
     .notif-card {
-      margin-top: 16px;
-      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow), var(--shadow-glow);
-      animation: pageFadeIn 1.05s var(--ease-silk) both;
-    }
-
-    .notif-entry {
       padding: 13px 14px;
       border-radius: 13px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      margin-top: 10px;
-      animation: softFade 0.95s var(--ease-silk) both;
-    }
-
-    .notif-entry-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 3px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
-    <section class="notif-card">
+    <section class="section">
       <div class="section-header">
         <h1 class="section-title">Notifications</h1>
-        <span class="flash-badge">Updates</span>
       </div>
-
-      <div class="notif-entry">
-        <div class="notif-entry-title">Flash Sale Live</div>
-        <div class="meta-row" style="font-size:12.5px;">Up to 31% off selected audio, power banks, and GaN chargers.</div>
-      </div>
-
-      <div class="notif-entry">
-        <div class="notif-entry-title">Order Dispatch Notice</div>
-        <div class="meta-row" style="font-size:12.5px;">Verified orders are processed and packed with protective cushioning.</div>
-      </div>
-
-      <div class="notif-entry">
-        <div class="notif-entry-title">Account & Security</div>
-        <div class="meta-row" style="font-size:12.5px;">Your session and saved delivery details are synced locally.</div>
-      </div>
+      <div id="notificationsFeedList"><div class="meta-row">Loading notifications...</div></div>
     </section>
   </main>
 
-  <script src="js/products.js?v=13"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const feedEl = document.getElementById("notificationsFeedList");
+      const [orders, notices] = await Promise.all([
+        fetchCustomerOrders(),
+        fetchCloudNotices()
+      ]);
+
+      const items = [];
+
+      orders.forEach((ord) => {
+        const msg =
+          ord.stage === "pending"
+            ? "Order " + ord.orderId + " (" + ord.paymentMethod + ") is waiting for payment review."
+            : ord.stage === "to_ship"
+              ? "Order " + ord.orderId + " is confirmed and queued in To Ship."
+              : ord.stage === "delivered"
+                ? "Order " + ord.orderId + " has been delivered. You can write a review."
+                : ord.stage === "cancelled_refunded"
+                  ? "Order " + ord.orderId + " refund/cancellation has been completed."
+                  : "Order " + ord.orderId + " status updated.";
+        items.push({
+          title: "Order Update • " + ord.orderId,
+          body: msg,
+          timeMs: Number(ord.updatedAtMs || ord.createdAtMs || 0)
+        });
+      });
+
+      notices.forEach((n, idx) => {
+        if (!n.text && !n.imageUrl) return;
+        items.push({
+          title: "Notice Board #" + (idx + 1),
+          body: n.text || "New image notice posted on the Home Page Notice Board.",
+          timeMs: Number(n.createdAtMs || 0)
+        });
+      });
+
+      items.sort((a, b) => b.timeMs - a.timeMs);
+
+      if (items.length === 0) {
+        feedEl.innerHTML = '<div class="meta-row">No notifications yet.</div>';
+        return;
+      }
+
+      feedEl.innerHTML = "";
+      items.forEach((entry) => {
+        const card = document.createElement("div");
+        card.className = "notif-card";
+        card.innerHTML =
+          '<div style="font-size:13.5px; font-weight:800; color:#7dd3fc; margin-bottom:4px;">' + escapeHtml(entry.title) + "</div>" +
+          '<div style="font-size:13px; color:#e2e8f0; line-height:1.45;">' + escapeHtml(entry.body) + "</div>";
+        feedEl.appendChild(card);
+      });
+    });
+  </script>
 </body>
 </html>
