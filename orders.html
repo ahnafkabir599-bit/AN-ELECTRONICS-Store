@@ -4,80 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <link rel="stylesheet" href="css/style.css?v=20" />
   <style>
-    .orders-shell {
-      margin-top: 16px;
-      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow), var(--shadow-glow);
-      animation: pageFadeIn 1.05s var(--ease-silk) both;
-    }
-
-    .order-tabs-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin: 14px 0 18px;
-    }
-
-    @media (min-width: 640px) {
-      .order-tabs-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-
-    .order-stage-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 14px 10px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: border-color 0.22s ease, box-shadow 0.28s var(--ease-silk), background 0.22s ease;
-    }
-
-    .order-stage-btn:hover {
-      border-color: var(--accent);
-      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.22);
-    }
-
-    .order-stage-btn.active {
-      background: linear-gradient(145deg, rgba(37, 99, 235, 0.28), rgba(56, 189, 248, 0.16));
-      border-color: var(--accent);
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
-    }
-
-    .stage-line-mark {
-      width: 24px;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.45);
-      transition: background 0.25s ease, box-shadow 0.25s ease, width 0.25s ease;
-    }
-
-    .order-stage-btn.active .stage-line-mark {
-      width: 34px;
-      background: var(--accent);
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
-    }
-
-    .order-card-box {
+    .order-history-card {
       padding: 14px;
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       margin-bottom: 10px;
-      animation: softFade 0.9s var(--ease-silk) both;
     }
   </style>
 </head>
@@ -91,49 +25,29 @@
   </header>
 
   <main class="container">
-    <section class="orders-shell">
+    <section class="section">
       <div class="section-header">
-        <h1 class="section-title">My Orders</h1>
-        <a href="profile.html" class="view-all">Back to Profile</a>
+        <h1 class="section-title">Recent Order</h1>
+        <span class="flash-badge">Orders Only</span>
       </div>
+      <div id="recentOrderBox"></div>
+    </section>
 
-      <div class="order-tabs-grid" id="stageTabs">
-        <button type="button" class="order-stage-btn active" data-stage="to-pay">
-          <span class="stage-line-mark"></span>
-          <span>To Pay</span>
-        </button>
-        <button type="button" class="order-stage-btn" data-stage="to-ship">
-          <span class="stage-line-mark"></span>
-          <span>To Ship</span>
-        </button>
-        <button type="button" class="order-stage-btn" data-stage="to-receive">
-          <span class="stage-line-mark"></span>
-          <span>To Receive</span>
-        </button>
-        <button type="button" class="order-stage-btn" data-stage="return-cancel">
-          <span class="stage-line-mark"></span>
-          <span>Return / Cancellation</span>
-        </button>
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">All Orders</h2>
+        <a href="index.html" class="view-all">Shop More →</a>
       </div>
-
-      <div id="stageContent"></div>
+      <div id="allOrdersList"></div>
     </section>
   </main>
 
-  <script src="js/products.js?v=13"></script>
+  <script src="js/products.js?v=20"></script>
   <script>
-    const STAGE_LABELS = {
-      "to-pay": "To Pay",
-      "to-ship": "To Ship",
-      "to-receive": "To Receive",
-      "return-cancel": "Return / Cancellation"
-    };
-
     document.addEventListener("DOMContentLoaded", () => {
-      const tabs = document.querySelectorAll("#stageTabs .order-stage-btn");
-      const content = document.getElementById("stageContent");
-      let currentStage = "to-pay";
+      renderRecentOrderBox("recentOrderBox");
 
+      const listEl = document.getElementById("allOrdersList");
       let orders = [];
       try {
         orders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
@@ -141,48 +55,29 @@
         orders = [];
       }
 
-      function renderStage() {
-        tabs.forEach((btn) => btn.classList.toggle("active", btn.dataset.stage === currentStage));
-
-        const stageOrders = orders.filter((_, idx) => {
-          if (currentStage === "to-pay") return false;
-          if (currentStage === "to-ship") return idx === 0;
-          if (currentStage === "to-receive") return idx > 0;
-          return false;
-        });
-
-        content.innerHTML = "";
-        if (stageOrders.length === 0) {
-          content.innerHTML =
-            '<div class="order-card-box" style="text-align:center; padding:24px;">' +
-            '<p class="meta-row" style="font-size:13px;">No orders under <strong>' + STAGE_LABELS[currentStage] + "</strong> right now.</p>" +
-            "</div>";
-          return;
-        }
-
-        stageOrders.forEach((ord) => {
-          const card = document.createElement("div");
-          card.className = "order-card-box";
-          card.innerHTML =
-            '<div style="display:flex; justify-content:space-between; font-weight:800;">' +
-            "<span>Order #" + ord.id + "</span>" +
-            '<span style="color:var(--accent);">' + formatPrice(ord.total) + "</span>" +
-            "</div>" +
-            '<div class="meta-row" style="margin-top:6px;">' +
-            ord.itemCount + " item(s) • " + ord.date + " • " + STAGE_LABELS[currentStage] +
-            "</div>";
-          content.appendChild(card);
-        });
+      if (!Array.isArray(orders) || orders.length === 0) {
+        listEl.innerHTML = '<div class="meta-row" style="font-size:13px;">You have no placed orders yet.</div>';
+        return;
       }
 
-      tabs.forEach((btn) => {
-        btn.addEventListener("click", () => {
-          currentStage = btn.dataset.stage;
-          renderStage();
-        });
-      });
+      listEl.innerHTML = "";
+      orders.forEach((ord) => {
+        const itemsSummary = (ord.items || [])
+          .map((i) => i.name + " ×" + i.qty)
+          .join(", ");
 
-      renderStage();
+        const card = document.createElement("div");
+        card.className = "order-history-card";
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            '<strong style="font-size:13.5px; color:var(--text);">' + ord.orderId + "</strong>" +
+            '<span class="flash-badge">' + (ord.status || "Confirmed") + "</span>" +
+          "</div>" +
+          '<div class="meta-row" style="font-size:12px; margin-top:6px;">Items: ' + itemsSummary + "</div>" +
+          '<div class="meta-row" style="font-size:12px; margin-top:2px;">Delivery: ' + ord.deliveryPlace + "</div>" +
+          '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + ord.paymentMethod + " • " + (ord.createdAt || "") + "</div>";
+        listEl.appendChild(card);
+      });
     });
   </script>
 </body>
