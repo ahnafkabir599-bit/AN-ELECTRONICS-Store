@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=19" />
+  <link rel="stylesheet" href="css/style.css?v=22" />
   <style>
     .locked-address-box {
       padding: 14px;
@@ -111,28 +111,20 @@
         <h2 class="section-title">Select Payment Method</h2>
       </div>
       <div class="payment-option-list" id="paymentOptionList">
-        <button type="button" class="payment-option-btn" data-method="Bank" data-extra="0">
+        <button type="button" class="payment-option-btn" data-method="bKash / Nagad" data-extra="0">
           <div>
-            <div class="payment-name">Bank Transfer</div>
-            <div class="meta-row">Direct bank transfer & online banking</div>
+            <div class="payment-name">bKash / Nagad</div>
+            <div class="meta-row">Mobile wallet verification payment</div>
           </div>
           <span class="payment-extra">No Extra Charge</span>
         </button>
 
-        <button type="button" class="payment-option-btn" data-method="bKash / Nagad" data-extra="20">
-          <div>
-            <div class="payment-name">bKash / Nagad</div>
-            <div class="meta-row">Mobile wallet instant payment</div>
-          </div>
-          <span class="payment-extra">+৳20 Charge</span>
-        </button>
-
-        <button type="button" class="payment-option-btn" data-method="Cash on Delivery" data-extra="60">
+        <button type="button" class="payment-option-btn" data-method="Cash on Delivery" data-extra="10">
           <div>
             <div class="payment-name">Cash on Delivery</div>
             <div class="meta-row">Pay in cash when your parcel arrives</div>
           </div>
-          <span class="payment-extra">+৳60 Extra Charge</span>
+          <span class="payment-extra">+৳10 Extra Charge</span>
         </button>
       </div>
 
@@ -143,9 +135,9 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=19"></script>
+  <script src="js/products.js?v=22"></script>
   <script>
-    function getSavedAddress() {
+    function getProfileDeliveryAddress() {
       try {
         const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
         const profile = JSON.parse(localStorage.getItem("anStoreProfile") || "null");
@@ -165,8 +157,21 @@
       }
     }
 
+    function pushOrderNotification(title, message) {
+      try {
+        const list = JSON.parse(localStorage.getItem("anElectronicsNotifications") || "[]");
+        list.unshift({
+          id: "NTF-" + Date.now(),
+          title,
+          message,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+        localStorage.setItem("anElectronicsNotifications", JSON.stringify(list));
+      } catch {}
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
-      const addr = getSavedAddress();
+      const addr = getProfileDeliveryAddress();
       const addrBox = document.getElementById("lockedAddressBox");
       addrBox.innerHTML =
         '<div class="locked-address-title">' + addr.name + " • " + addr.phone + "</div>" +
@@ -202,10 +207,9 @@
           ? cart
           : [{ id: 1, name: "ANC Pro Wireless Earbuds", price: 2490, icon: "🎧", qty: 1 }];
 
-        const orderRecord = {
+        const draftOrder = {
           orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
           createdAt: new Date().toLocaleString(),
-          status: "Confirmed",
           deliveryPlace: addr.address,
           recipientName: addr.name,
           recipientPhone: addr.phone,
@@ -215,12 +219,29 @@
           items
         };
 
+        if (chosenPayment.method === "bKash / Nagad") {
+          sessionStorage.setItem("anPendingWalletOrder", JSON.stringify(draftOrder));
+          window.location.href = "wallet-verify.html";
+          return;
+        }
+
+        const codOrder = {
+          ...draftOrder,
+          status: "Confirmed",
+          deliveryStatus: "Delivery Confirmed"
+        };
+
         try {
           const existingOrders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-          existingOrders.unshift(orderRecord);
+          existingOrders.unshift(codOrder);
           localStorage.setItem("anElectronicsOrders", JSON.stringify(existingOrders));
-          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(orderRecord));
+          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
         } catch {}
+
+        pushOrderNotification(
+          "Order Confirmed (" + codOrder.orderId + ")",
+          "Cash on Delivery order confirmed for " + codOrder.deliveryPlace + "."
+        );
 
         localStorage.removeItem("anElectronicsCart");
         updateCartBadge(false);
