@@ -4,18 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=37" />
+  <link rel="stylesheet" href="css/style.css?v=38" />
   <style>
-    /* Taller tech-styled header inspired by 1000063351.png */
+    :root {
+      --fixed-header-h: 74px;
+      --fixed-bottom-nav-h: 62px;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    /* Fixed/Sticky Top Header */
     .tech-hero-header {
-      position: relative;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--fixed-header-h);
+      z-index: 1000;
       overflow: hidden;
-      padding: 18px 0 18px;
+      display: flex;
+      align-items: center;
       background:
-        radial-gradient(ellipse at 50% 15%, rgba(14, 165, 233, 0.24), rgba(2, 6, 15, 0.96) 68%),
+        radial-gradient(ellipse at 50% 15%, rgba(14, 165, 233, 0.26), rgba(2, 6, 15, 0.98) 70%),
         linear-gradient(180deg, #071124 0%, #030712 100%);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.42);
-      box-shadow: 0 10px 30px rgba(2, 132, 199, 0.18);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.22);
     }
 
     .tech-hero-header::before {
@@ -54,31 +72,24 @@
       box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
     }
 
-    .tech-header-inner {
+    .tech-top-bar {
       position: relative;
       z-index: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* Top row keeps original hamburger menu button intact with centered brand text */
-    .tech-top-bar {
+      width: 100%;
       display: grid;
       grid-template-columns: 44px 1fr 44px;
       align-items: center;
       gap: 8px;
-      padding: 2px 0;
     }
 
     .menu-toggle-btn {
-      width: 42px;
+      width: 40px;
       height: 40px;
       border-radius: 11px;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      background: rgba(15, 23, 42, 0.88);
       color: #e2e8f0;
-      font-size: 20px;
+      font-size: 19px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
@@ -90,7 +101,7 @@
       margin: 0;
       font-style: italic;
       font-weight: 900;
-      font-size: clamp(22px, 5.8vw, 36px);
+      font-size: clamp(20px, 5.5vw, 34px);
       letter-spacing: 2px;
       text-transform: uppercase;
       line-height: 1.1;
@@ -106,14 +117,76 @@
       background-clip: text;
       color: transparent;
       filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
-      text-decoration: none;
       user-select: none;
     }
 
-    .tech-controls-row {
-      display: flex;
+    /* Scrollable Middle Area Between Fixed Header and Fixed Bottom Nav */
+    .scrollable-store-main {
+      padding-top: calc(var(--fixed-header-h) + 12px);
+      padding-bottom: calc(var(--fixed-bottom-nav-h) + 22px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    .scrolling-search-wrap {
+      margin-bottom: 12px;
+    }
+
+    /* Fixed/Sticky Bottom Navigation Bar */
+    .fixed-bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--fixed-bottom-nav-h) + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 1000;
+      background: rgba(9, 14, 26, 0.97);
+      border-top: 1px solid rgba(56, 189, 248, 0.32);
+      backdrop-filter: blur(12px);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: center;
-      gap: 8px;
+    }
+
+    .bottom-nav-link {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .bottom-nav-link.active,
+    .bottom-nav-link:hover {
+      color: #7dd3fc;
+    }
+
+    .bottom-nav-icon {
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .bottom-cart-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 20px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #0284c7;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     /* Slide-out Menu Drawer */
@@ -178,10 +251,98 @@
       color: #bae6fd;
     }
 
+    /* Half-size compact product grid & cards */
+    .half-size-product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 7px;
+    }
+
+    @media (min-width: 640px) {
+      .half-size-product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+        gap: 9px;
+      }
+    }
+
+    .half-size-product-grid .product-card {
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .half-size-product-grid .product-thumb {
+      height: 78px;
+      min-height: 78px;
+      max-height: 78px;
+    }
+
+    @media (min-width: 640px) {
+      .half-size-product-grid .product-thumb {
+        height: 92px;
+        min-height: 92px;
+        max-height: 92px;
+      }
+    }
+
+    .product-thumb img.product-card-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .half-size-product-grid .product-body {
+      padding: 6px 7px 7px;
+      gap: 2px;
+    }
+
+    .half-size-product-grid .product-title {
+      font-size: 11px;
+      line-height: 1.25;
+      margin-bottom: 2px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .half-size-product-grid .price-row {
+      gap: 4px;
+      margin: 0;
+    }
+
+    .half-size-product-grid .price-now {
+      font-size: 11.5px;
+    }
+
+    .half-size-product-grid .price-old {
+      font-size: 9.5px;
+    }
+
+    .half-size-product-grid .compact-qty-label {
+      font-size: 9.5px;
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+
+    .half-size-product-grid .add-btn {
+      padding: 4px 6px;
+      font-size: 10px;
+      border-radius: 7px;
+      margin-top: 4px;
+    }
+
+    .wishlist-card-btn {
+      border: 1px solid rgba(244, 114, 182, 0.5) !important;
+      background: rgba(236, 72, 153, 0.16) !important;
+      color: #fbcfe8 !important;
+    }
+
+    /* Search history & suggestions */
     .search-history-block {
       display: none;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
       border-bottom: 1px solid rgba(96, 165, 250, 0.16);
     }
 
@@ -194,11 +355,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .history-heading {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
       text-transform: uppercase;
@@ -209,7 +370,7 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -217,7 +378,7 @@
     .history-chip-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .history-row {
@@ -225,8 +386,8 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 6px 9px;
+      border-radius: 9px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
     }
@@ -236,7 +397,7 @@
       border: none;
       background: transparent;
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       text-align: left;
       cursor: pointer;
@@ -249,117 +410,69 @@
       border: 1px solid rgba(248, 113, 113, 0.35);
       background: rgba(239, 68, 68, 0.12);
       color: #fecaca;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
+      padding: 3px 8px;
+      border-radius: 7px;
       cursor: pointer;
     }
 
-    /* Compact product grid & cards on home page */
-    .compact-product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
-      gap: 10px;
-    }
-
-    .compact-product-grid .product-card {
-      border-radius: 12px;
-    }
-
-    .compact-product-grid .product-thumb {
-      height: auto;
-      aspect-ratio: 1 / 1;
-    }
-
-    .product-thumb img.product-card-photo {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .compact-product-grid .product-body {
-      padding: 9px 10px 10px;
-    }
-
-    .compact-product-grid .product-title {
-      font-size: 12.5px;
-      margin-bottom: 4px;
-    }
-
-    .compact-product-grid .price-now {
-      font-size: 13.5px;
-    }
-
-    .compact-product-grid .add-btn {
-      padding: 7px 8px;
-      font-size: 12px;
-      margin-top: 6px;
-    }
-
-    .wishlist-card-btn {
-      border: 1px solid rgba(244, 114, 182, 0.5) !important;
-      background: rgba(236, 72, 153, 0.16) !important;
-      color: #fbcfe8 !important;
-    }
-
     .suggest-photo-thumb {
-      width: 34px;
-      height: 34px;
+      width: 30px;
+      height: 30px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <!-- Slide-out Menu Drawer with Orders Button -->
+  <!-- Slide-out Menu Drawer (Unchanged button position, updated menu items) -->
   <div class="side-menu-backdrop" id="sideMenuBackdrop"></div>
   <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="Main Menu">
     <div class="side-menu-header">
       <strong style="font-size:14px; letter-spacing:1px; color:#7dd3fc;">MENU</strong>
       <button type="button" class="menu-toggle-btn" id="closeSideMenuBtn" style="width:34px; height:34px; font-size:16px;" aria-label="Close Menu">✕</button>
     </div>
-    <a href="index.html" class="side-menu-link"><span>Home</span><span>→</span></a>
+    <a href="profile.html" class="side-menu-link"><span>Profile</span><span>→</span></a>
     <a href="orders.html" class="side-menu-link"><span>Orders</span><span>→</span></a>
-    <a href="cart.html" class="side-menu-link"><span>Cart</span><span>→</span></a>
-    <a href="login.html" class="side-menu-link"><span>Account / Sign In</span><span>→</span></a>
-    <a href="admin.html" class="side-menu-link"><span>Admin Panel</span><span>→</span></a>
+    <a href="refer-earn.html" class="side-menu-link"><span>Refer &amp; Earn</span><span>→</span></a>
+    <a href="customer-service.html" class="side-menu-link"><span>Customer Service</span><span>→</span></a>
+    <a href="contact-us.html" class="side-menu-link"><span>Contact Us</span><span>→</span></a>
   </aside>
 
+  <!-- Fixed/Sticky Top Header with Styled 'AN ELECTRONICS' Text (No Logo) -->
   <header class="tech-hero-header" id="siteHeader">
     <div class="container">
-      <div class="tech-header-inner">
-        <div class="tech-top-bar">
-          <button type="button" class="menu-toggle-btn" id="openSideMenuBtn" aria-label="Open Menu">☰</button>
-          <span class="tech-brand-wordmark">AN ELECTRONICS</span>
-          <span aria-hidden="true"></span>
-        </div>
-
-        <div class="tech-controls-row">
-          <form class="search-box" data-search-form id="homeSearchForm" style="flex:1; min-width:0;">
-            <input
-              type="search"
-              name="q"
-              id="homeSearchInput"
-              autocomplete="off"
-              autocorrect="off"
-              autocapitalize="off"
-              spellcheck="false"
-              value=""
-              placeholder="Search products..."
-              aria-label="Search electronics"
-            />
-            <button type="submit">Search</button>
-          </form>
-        </div>
+      <div class="tech-top-bar">
+        <button type="button" class="menu-toggle-btn" id="openSideMenuBtn" aria-label="Open Menu">☰</button>
+        <span class="tech-brand-wordmark">AN ELECTRONICS</span>
+        <span aria-hidden="true"></span>
       </div>
     </div>
   </header>
 
-  <main class="container">
+  <!-- Smoothly Scrolling Middle Content -->
+  <main class="container scrollable-store-main">
+    <div class="scrolling-search-wrap">
+      <form class="search-box" data-search-form id="homeSearchForm">
+        <input
+          type="search"
+          name="q"
+          id="homeSearchInput"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          value=""
+          placeholder="Search products..."
+          aria-label="Search electronics"
+        />
+        <button type="submit">Search</button>
+      </form>
+    </div>
+
     <section class="search-suggestions-panel" id="searchSuggestionsPanel" aria-label="Search History and Recommendations">
       <div class="search-history-block" id="searchHistoryBlock">
         <div class="history-top-bar">
@@ -369,35 +482,59 @@
         <div class="history-chip-list" id="historyList"></div>
       </div>
 
-      <div class="suggest-header" id="suggestHeaderTitle">Popular Recommendations</div>
+      <div class="suggest-header" id="suggestHeaderTitle">Products</div>
       <div id="suggestList"></div>
     </section>
 
     <div class="home-content-wrap" id="homeContentWrap">
-      <section class="section">
-        <div class="section-header">
-          <h2 class="section-title">Products</h2>
+      <section class="section" style="margin-top:4px;">
+        <div class="section-header" style="margin-bottom:8px;">
+          <h2 class="section-title" style="font-size:15px;">Products</h2>
         </div>
-        <div class="compact-product-grid" id="trendingGrid"></div>
+        <div class="half-size-product-grid" id="trendingGrid"></div>
       </section>
     </div>
   </main>
 
-  <footer class="site-footer" id="siteFooter">
-    <div class="container">
-      <h4>AN ELECTRONICS</h4>
-      <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
-    </div>
-  </footer>
+  <!-- Fixed/Sticky Bottom Navigation Bar -->
+  <nav class="fixed-bottom-nav" aria-label="Bottom Navigation">
+    <a href="index.html" class="bottom-nav-link active">
+      <span class="bottom-nav-icon">⌂</span>
+      <span>Home</span>
+    </a>
+    <a href="customer-service.html" class="bottom-nav-link">
+      <span class="bottom-nav-icon">💬</span>
+      <span>Chat</span>
+    </a>
+    <a href="orders.html" class="bottom-nav-link">
+      <span class="bottom-nav-icon">📦</span>
+      <span>Orders</span>
+    </a>
+    <a href="cart.html" class="bottom-nav-link">
+      <span class="bottom-nav-icon">🛒</span>
+      <span>Cart</span>
+      <span class="bottom-cart-badge" id="fixedCartBadge">0</span>
+    </a>
+  </nav>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=37"></script>
-  <script src="js/firebase-init.js?v=37"></script>
+  <script src="js/products.js?v=38"></script>
+  <script src="js/firebase-init.js?v=38"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
+
+    function syncFixedCartBadge() {
+      const badge = document.getElementById("fixedCartBadge");
+      if (!badge) return;
+      const cart = getCart();
+      const totalQty = Array.isArray(cart)
+        ? cart.reduce((sum, item) => sum + Number(item.qty || 1), 0)
+        : 0;
+      badge.textContent = String(totalQty);
+    }
 
     function initSideMenuDrawer() {
       const openBtn = document.getElementById("openSideMenuBtn");
@@ -475,7 +612,7 @@
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
-      card.style.animationDelay = Math.min(idx * 0.02, 0.16) + "s";
+      card.style.animationDelay = Math.min(idx * 0.015, 0.14) + "s";
 
       const thumb = document.createElement("a");
       thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
@@ -490,9 +627,9 @@
         thumb.appendChild(img);
       } else {
         const noImgSpan = document.createElement("span");
-        noImgSpan.style.fontSize = "11px";
+        noImgSpan.style.fontSize = "10px";
         noImgSpan.style.color = "var(--muted)";
-        noImgSpan.textContent = "No Photo";
+        noImgSpan.textContent = "No Img";
         thumb.appendChild(noImgSpan);
       }
 
@@ -530,8 +667,7 @@
 
       const qtyAvailable = Math.max(0, Math.floor(Number(item.quantity ?? 0)));
       const stockMeta = document.createElement("div");
-      stockMeta.className = "meta-row";
-      stockMeta.style.fontSize = "11px";
+      stockMeta.className = "meta-row compact-qty-label";
       stockMeta.style.color = qtyAvailable > 0 ? "#86efac" : "#fca5a5";
       stockMeta.textContent = qtyAvailable > 0 ? "Qty: " + qtyAvailable : "Out of Stock";
 
@@ -565,6 +701,7 @@
             });
           }
           saveCart(cart);
+          syncFixedCartBadge();
           showToast(item.name + " added to cart");
         });
       } else {
@@ -609,7 +746,6 @@
       const clearAllBtn = document.getElementById("clearAllHistoryBtn");
       const suggestList = document.getElementById("suggestList");
       const suggestTitle = document.getElementById("suggestHeaderTitle");
-      const footer = document.getElementById("siteFooter");
 
       resetHomeSearchBar();
 
@@ -643,7 +779,7 @@
           removeBtn.textContent = "Remove";
           removeBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
-        removeSearchHistoryItem(term);
+            removeSearchHistoryItem(term);
             renderSearchHistory(searchInput ? searchInput.value : "");
           });
 
@@ -722,14 +858,12 @@
 
       function enterSearchFocus() {
         document.body.classList.add("search-focus-active");
-        if (footer) footer.style.display = "none";
         renderSearchHistory(searchInput ? searchInput.value : "");
         renderRecommendations(searchInput ? searchInput.value : "");
       }
 
       function exitSearchFocus() {
         document.body.classList.remove("search-focus-active");
-        if (footer) footer.style.display = "";
       }
 
       if (searchInput) {
@@ -752,6 +886,7 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       initSideMenuDrawer();
+      syncFixedCartBadge();
       resetHomeSearchBar();
       renderHomeGrids([]);
       initHomeSearchFocus();
@@ -761,7 +896,10 @@
       renderHomeGrids(activeStoreProducts);
     });
 
-    window.addEventListener("pageshow", resetHomeSearchBar);
+    window.addEventListener("pageshow", () => {
+      resetHomeSearchBar();
+      syncFixedCartBadge();
+    });
   </script>
 </body>
 </html>
