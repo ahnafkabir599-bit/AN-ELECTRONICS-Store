@@ -4,93 +4,36 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
-    .profile-only-bar {
-      position: sticky;
-      top: 0;
-      z-index: 120;
-      background: rgba(7, 9, 14, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--border);
+    @keyframes profileRise {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
-    .profile-topbar-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 56px;
-      position: relative;
-    }
-
-    .profile-page-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--text);
-    }
-
-    .menu-wrapper {
-      position: relative;
-    }
-
-    .three-dot-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 19px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .dropdown-menu-card {
-      display: none;
-      position: absolute;
-      right: 0;
-      top: 46px;
-      width: 154px;
-      padding: 6px;
-      border-radius: 13px;
-      background: rgba(14, 19, 31, 0.98);
-      border: 1px solid rgba(56, 189, 248, 0.36);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75);
-      z-index: 200;
-    }
-
-    .dropdown-menu-card.show {
-      display: block;
-    }
-
-    .menu-signout-only {
-      width: 100%;
-      padding: 8px 11px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      color: #fca5a5;
-      font-size: 12.5px;
-      font-weight: 700;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .menu-signout-only:hover {
-      background: rgba(239, 68, 68, 0.16);
+    @keyframes avatarRingGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45), 0 8px 20px rgba(37, 99, 235, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 0 8px 24px rgba(56, 189, 248, 0.45);
+      }
     }
 
     .profile-standard-card {
-      margin-top: 16px;
+      margin-top: 10px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: profileRise 0.42s var(--ease-silk) both;
     }
 
     .profile-header-flex {
@@ -109,18 +52,34 @@
     }
 
     .avatar-circle {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      border: 2px solid rgba(56, 189, 248, 0.72);
+      border: 2px solid rgba(56, 189, 248, 0.78);
       background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
       color: #fff;
-      font-size: 25px;
-      font-weight: 800;
+      font-size: 26px;
+      font-weight: 900;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      overflow: hidden;
+      animation: avatarRingGlow 3s ease-in-out infinite;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .edit-link-pill {
@@ -131,23 +90,47 @@
       color: var(--text);
       font-size: 12.5px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
     }
 
     .edit-link-pill:hover {
       border-color: var(--accent);
+      background: #1a243b;
+      transform: translateY(-2px);
+    }
+
+    .signout-pill-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease-spring), background 0.2s ease;
+    }
+
+    .signout-pill-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
+      transform: translateY(-2px);
     }
 
     .visiting-card-box {
       margin-top: 18px;
       padding: 15px 16px;
-      border-radius: 14px;
+      border-radius: 15px;
       background: linear-gradient(145deg, rgba(20, 27, 45, 0.92), rgba(12, 18, 32, 0.96));
-      border: 1px solid rgba(56, 189, 248, 0.26);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      animation: profileRise 0.52s var(--ease-silk) both;
     }
 
     .visiting-card-title {
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.8px;
       color: var(--accent);
@@ -159,14 +142,21 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 9px 0;
+      padding: 10px 4px;
       border-bottom: 1px solid rgba(96, 165, 250, 0.1);
       font-size: 13.5px;
+      border-radius: 8px;
+      transition: background 0.18s ease, padding-left 0.18s ease;
+    }
+
+    .card-detail-line:hover {
+      background: rgba(56, 189, 248, 0.06);
+      padding-left: 8px;
     }
 
     .card-detail-line:last-child {
       border-bottom: none;
-      padding-bottom: 0;
+      padding-bottom: 4px;
     }
 
     .card-detail-label {
@@ -185,68 +175,52 @@
   </style>
 </head>
 <body>
-  <header class="profile-only-bar">
-    <div class="container profile-topbar-inner">
-      <div class="profile-page-title">Profile</div>
-
-      <div class="menu-wrapper">
-        <button type="button" class="three-dot-btn" id="threeDotBtn" aria-label="Menu" aria-expanded="false">⋮</button>
-        <div class="dropdown-menu-card" id="profileDropdown" role="menu">
-          <button type="button" class="menu-signout-only" id="menuSignOut">Sign Out</button>
-        </div>
-      </div>
-    </div>
-  </header>
-
   <main class="container" id="profileContainer"></main>
 
-  <script src="js/products.js?v=25"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
+    function getSavedAvatar(email) {
+      const key = (email || "default").toLowerCase();
+      try {
+        const map = JSON.parse(localStorage.getItem("anProfileAvatars") || "{}");
+        return map[key] || "";
+      } catch {
+        return "";
+      }
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       if (!enforceSessionGuard(true)) {
         return;
       }
 
-      const threeDotBtn = document.getElementById("threeDotBtn");
-      const dropdown = document.getElementById("profileDropdown");
       const container = document.getElementById("profileContainer");
-
-      function toggleMenu(forceState) {
-        const next = typeof forceState === "boolean" ? forceState : !dropdown.classList.contains("show");
-        dropdown.classList.toggle("show", next);
-        threeDotBtn.classList.toggle("open", next);
-        threeDotBtn.setAttribute("aria-expanded", String(next));
-      }
-
-      threeDotBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleMenu();
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!dropdown.contains(e.target) && e.target !== threeDotBtn) {
-          toggleMenu(false);
-        }
-      });
-
-      document.getElementById("menuSignOut").addEventListener("click", () => {
-        signOutToLogin();
-      });
-
       const info = getProfileDeliveryInfo();
       const initial = (info.name || "U").trim().charAt(0).toUpperCase();
+      const avatarDataUrl = getSavedAvatar(info.email);
+
+      const avatarInnerHtml = avatarDataUrl
+        ? '<img src="' + escapeHtml(avatarDataUrl) + '" alt="' + escapeHtml(info.name || "Profile") + '" />'
+        : escapeHtml(initial);
 
       container.innerHTML =
         '<section class="profile-standard-card">' +
           '<div class="profile-header-flex">' +
             '<div class="profile-identity-wrap">' +
-              '<div class="avatar-circle">' + escapeHtml(initial) + "</div>" +
-              "<div>" +
+              '<div class="avatar-circle">' + avatarInnerHtml + "</div>" +
+              '<div style="min-width:0;">' +
                 '<h1 style="font-size:19px; font-weight:800; color:var(--text);">' + escapeHtml(info.name) + "</h1>" +
                 '<p class="meta-row">' + escapeHtml(info.email) + "</p>" +
               "</div>" +
             "</div>" +
-            '<a href="edit-profile.html" class="edit-link-pill">Edit Profile</a>' +
+            '<div class="profile-actions-row">' +
+              '<a href="edit-profile.html" class="edit-link-pill">Edit Profile</a>' +
+              '<button type="button" class="signout-pill-btn" id="profileSignOutBtn">Sign Out</button>' +
+            "</div>" +
           "</div>" +
           '<div class="visiting-card-box">' +
             '<div class="visiting-card-title">Account Details</div>' +
@@ -256,6 +230,10 @@
             '<div class="card-detail-line"><span class="card-detail-label">Delivery Address</span><span class="card-detail-val">' + escapeHtml(info.address) + "</span></div>" +
           "</div>" +
         "</section>";
+
+      document.getElementById("profileSignOutBtn")?.addEventListener("click", () => {
+        signOutToLogin();
+      });
     });
   </script>
 </body>
