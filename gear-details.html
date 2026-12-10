@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Product Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=34" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
-    .detail-card {
+    .detail-card,
+    .reviews-comment-box {
       margin-top: 16px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.28);
@@ -15,12 +16,15 @@
       box-shadow: var(--shadow);
     }
 
+    /* Adjustable image container that adapts to image height */
     .detail-hero-box {
       position: relative;
-      height: 220px;
+      width: 100%;
+      min-height: 220px;
+      max-height: 440px;
       border-radius: 14px;
       overflow: hidden;
-      background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.92));
+      background: rgba(15, 23, 42, 0.92);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -30,8 +34,9 @@
 
     .detail-hero-img {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
+      height: auto;
+      max-height: 440px;
+      object-fit: contain;
       display: block;
     }
 
@@ -44,8 +49,9 @@
     }
 
     .detail-thumb-btn {
-      width: 52px;
-      height: 52px;
+      width: 54px;
+      height: 54px;
+      aspect-ratio: 1 / 1;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -99,6 +105,33 @@
       font-weight: 800;
       cursor: pointer;
     }
+
+    .wishlist-action-btn {
+      width: 100%;
+      border: 1px solid rgba(244, 114, 182, 0.55);
+      background: rgba(236, 72, 153, 0.18);
+      color: #fbcfe8;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .comment-only-item {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .comment-only-item:last-child {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body>
@@ -118,24 +151,23 @@
     <section class="detail-card" id="productDetailCard">
       <div class="meta-row">Loading product details...</div>
     </section>
+
+    <!-- Shown ONLY when customer reviews exist -->
+    <section class="reviews-comment-box" id="productCommentsSection" style="display:none;">
+      <h2 class="section-title" style="font-size:15px; margin-bottom:10px;">Customer Comments</h2>
+      <div id="productCommentsList"></div>
+    </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=34"></script>
-  <script src="js/firebase-init.js?v=34"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
   <script>
     async function resolveClickedProduct() {
       const params = new URLSearchParams(window.location.search);
       const paramId = Number(params.get("id") || 0);
       const paramDocId = (params.get("docId") || "").trim();
-
-      try {
-        const cached = JSON.parse(sessionStorage.getItem("anSelectedProduct") || "null");
-        if (cached && (Number(cached.id) === paramId || (paramDocId && cached.docId === paramDocId))) {
-          return cached;
-        }
-      } catch {}
 
       const cloudProducts = await fetchCloudProducts();
       if (Array.isArray(cloudProducts) && cloudProducts.length > 0) {
@@ -145,10 +177,17 @@
         if (cloudMatch) return cloudMatch;
       }
 
+      try {
+        const cached = JSON.parse(sessionStorage.getItem("anSelectedProduct") || "null");
+        if (cached && (Number(cached.id) === paramId || (paramDocId && cached.docId === paramDocId))) {
+          return cached;
+        }
+      } catch {}
+
       return null;
     }
 
-    function addResolvedProductToCart(product, qty) {
+    function addResolvedProductToCart(product, qty, maxQty) {
       const cart = getCart();
       const coverSrc = (Array.isArray(product.images) && product.images[0]) || product.imageUrl || "";
       const existing = cart.find(
@@ -157,8 +196,14 @@
           (Number(item.id) === Number(product.id) && item.name === product.name)
       );
 
+      const newQty = (existing ? Number(existing.qty || 1) : 0) + qty;
+      if (newQty > maxQty) {
+        showToast("Only " + maxQty + " available in stock.");
+        return;
+      }
+
       if (existing) {
-        existing.qty = Number(existing.qty || 1) + qty;
+        existing.qty = newQty;
       } else {
         cart.push({
           id: product.id,
@@ -166,6 +211,7 @@
           name: product.name,
           price: Number(product.price || 0),
           imageUrl: coverSrc,
+          maxQty,
           qty
         });
       }
@@ -190,7 +236,7 @@
           ? [product.imageUrl]
           : [];
 
-      let activePhotoIdx = 0;
+      const availableQty = Math.max(0, Math.floor(Number(product.quantity ?? 0)));
       let qty = 1;
 
       const oldPriceHtml =
@@ -206,11 +252,24 @@
         ? '<div class="detail-gallery-strip" id="detailGalleryStrip">' +
             photos.map((src, i) =>
               '<button type="button" class="detail-thumb-btn' + (i === 0 ? " active" : "") + '" data-idx="' + i + '">' +
-                '<img src="' + escapeHtml(src) + '" alt="Thumbnail ' + (i + 1) + '" />' +
+                '<img src="' + escapeHtml(src) + '" alt="Photo ' + (i + 1) + '" />' +
               "</button>"
             ).join("") +
           "</div>"
         : "";
+
+      const stockStatusHtml = availableQty > 0
+        ? '<div class="meta-row" style="color:#86efac; font-weight:700; margin-top:4px;">Available Quantity: ' + availableQty + "</div>"
+        : '<div class="meta-row" style="color:#fca5a5; font-weight:700; margin-top:4px;">Out of Stock</div>';
+
+      const purchaseControlsHtml = availableQty > 0
+        ? '<div class="qty-stepper-row">' +
+            '<button type="button" class="qty-box-btn" id="qtyMinusBtn" aria-label="Decrease quantity">−</button>' +
+            '<span id="qtyValueText" style="font-size:14px; font-weight:800; min-width:24px; text-align:center;">1</span>' +
+            '<button type="button" class="qty-box-btn" id="qtyPlusBtn" aria-label="Increase quantity">+</button>' +
+          "</div>" +
+          '<button type="button" class="btn-primary" id="detailAddCartBtn" style="width:100%;">Add to Cart</button>'
+        : '<button type="button" class="wishlist-action-btn" id="detailWishlistBtn">Wishlist</button>';
 
       cardEl.innerHTML =
         '<div class="detail-hero-box" id="detailHeroBox">' + heroInnerHtml + "</div>" +
@@ -220,45 +279,66 @@
           '<span class="price-now" style="font-size:18px;">' + formatPrice(product.price) + "</span>" +
           oldPriceHtml +
         "</div>" +
+        stockStatusHtml +
         '<p class="detail-desc">' + escapeHtml(product.desc || "") + "</p>" +
-        '<div class="qty-stepper-row">' +
-          '<button type="button" class="qty-box-btn" id="qtyMinusBtn" aria-label="Decrease quantity">−</button>' +
-          '<span id="qtyValueText" style="font-size:14px; font-weight:800; min-width:24px; text-align:center;">1</span>' +
-          '<button type="button" class="qty-box-btn" id="qtyPlusBtn" aria-label="Increase quantity">+</button>' +
-        "</div>" +
-        '<button type="button" class="btn-primary" id="detailAddCartBtn" style="width:100%;">Add to Cart</button>';
+        purchaseControlsHtml;
 
       if (photos.length > 1) {
         const heroImg = document.getElementById("detailHeroImg");
         const thumbBtns = Array.from(document.querySelectorAll("#detailGalleryStrip .detail-thumb-btn"));
         thumbBtns.forEach((btn) => {
           btn.addEventListener("click", () => {
-            activePhotoIdx = Number(btn.dataset.idx || 0);
-            if (heroImg && photos[activePhotoIdx]) {
-              heroImg.src = photos[activePhotoIdx];
-            }
+            const idx = Number(btn.dataset.idx || 0);
+            if (heroImg && photos[idx]) heroImg.src = photos[idx];
             thumbBtns.forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
           });
         });
       }
 
-      const qtyText = document.getElementById("qtyValueText");
-      document.getElementById("qtyMinusBtn").addEventListener("click", () => {
-        if (qty > 1) {
-          qty -= 1;
-          qtyText.textContent = String(qty);
+      if (availableQty > 0) {
+        const qtyText = document.getElementById("qtyValueText");
+        document.getElementById("qtyMinusBtn").addEventListener("click", () => {
+          if (qty > 1) {
+            qty -= 1;
+            qtyText.textContent = String(qty);
+          }
+        });
+        document.getElementById("qtyPlusBtn").addEventListener("click", () => {
+          if (qty < availableQty) {
+            qty += 1;
+            qtyText.textContent = String(qty);
+          } else {
+            showToast("Maximum available quantity is " + availableQty);
+          }
+        });
+        document.getElementById("detailAddCartBtn").addEventListener("click", () => {
+          addResolvedProductToCart(product, qty, availableQty);
+        });
+      } else {
+        document.getElementById("detailWishlistBtn").addEventListener("click", async () => {
+          await addProductToWishlist(product);
+          showToast(product.name + " added to Wishlist");
+        });
+      }
+
+      // Load ONLY review comments under the product if reviews exist
+      const reviews = await fetchProductReviews(product);
+      if (Array.isArray(reviews) && reviews.length > 0) {
+        const sectionEl = document.getElementById("productCommentsSection");
+        const listEl = document.getElementById("productCommentsList");
+        listEl.innerHTML = "";
+        reviews.forEach((rev) => {
+          if (!rev.comment) return;
+          const div = document.createElement("div");
+          div.className = "comment-only-item";
+          div.textContent = rev.comment;
+          listEl.appendChild(div);
+        });
+        if (listEl.children.length > 0) {
+          sectionEl.style.display = "block";
         }
-      });
-
-      document.getElementById("qtyPlusBtn").addEventListener("click", () => {
-        qty += 1;
-        qtyText.textContent = String(qty);
-      });
-
-      document.getElementById("detailAddCartBtn").addEventListener("click", () => {
-        addResolvedProductToCart(product, qty);
-      });
+      }
     });
   </script>
 </body>
