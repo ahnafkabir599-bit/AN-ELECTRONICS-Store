@@ -4,8 +4,21 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=34" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
+    .top-orders-btn {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
     .search-history-block {
       display: none;
       margin-bottom: 14px;
@@ -40,13 +53,6 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      padding: 2px 6px;
-      border-radius: 6px;
-    }
-
-    .history-clear-all-btn:hover {
-      color: #fca5a5;
-      background: rgba(239, 68, 68, 0.12);
     }
 
     .history-chip-list {
@@ -75,14 +81,9 @@
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      padding: 2px 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-
-    .history-query-btn:hover {
-      color: var(--accent);
     }
 
     .history-remove-btn {
@@ -94,12 +95,22 @@
       padding: 4px 9px;
       border-radius: 8px;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    .history-remove-btn:hover {
-      background: rgba(239, 68, 68, 0.25);
-      border-color: rgba(248, 113, 113, 0.65);
+    /* Compact product grid & cards on home page */
+    .compact-product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(142px, 1fr));
+      gap: 10px;
+    }
+
+    .compact-product-grid .product-card {
+      border-radius: 12px;
+    }
+
+    .compact-product-grid .product-thumb {
+      height: auto;
+      aspect-ratio: 1 / 1;
     }
 
     .product-thumb img.product-card-photo {
@@ -107,6 +118,31 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .compact-product-grid .product-body {
+      padding: 9px 10px 10px;
+    }
+
+    .compact-product-grid .product-title {
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .compact-product-grid .price-now {
+      font-size: 13.5px;
+    }
+
+    .compact-product-grid .add-btn {
+      padding: 7px 8px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .wishlist-card-btn {
+      border: 1px solid rgba(244, 114, 182, 0.5) !important;
+      background: rgba(236, 72, 153, 0.16) !important;
+      color: #fbcfe8 !important;
     }
 
     .suggest-photo-thumb {
@@ -122,7 +158,7 @@
 <body>
   <header class="site-header" id="siteHeader">
     <div class="container">
-      <div class="main-header">
+      <div class="main-header" style="gap:8px;">
         <div class="brand">AN ELECTRONICS</div>
 
         <form class="search-box" data-search-form id="homeSearchForm">
@@ -135,11 +171,13 @@
             autocapitalize="off"
             spellcheck="false"
             value=""
-            placeholder="Search earbuds, chargers, smartwatches..."
+            placeholder="Search products..."
             aria-label="Search electronics"
           />
           <button type="submit">Search</button>
         </form>
+
+        <a href="orders.html" class="top-orders-btn">Orders</a>
       </div>
     </div>
   </header>
@@ -161,34 +199,24 @@
     <div class="home-content-wrap" id="homeContentWrap">
       <section class="section">
         <div class="section-header">
-          <h2 class="section-title">Trending Electronics</h2>
-          <a href="catalog-results.html" class="view-all">Browse Catalog →</a>
+          <h2 class="section-title">Products</h2>
         </div>
-        <div class="product-grid" id="trendingGrid"></div>
+        <div class="compact-product-grid" id="trendingGrid"></div>
       </section>
     </div>
   </main>
 
   <footer class="site-footer" id="siteFooter">
-    <div class="container footer-grid">
-      <div>
-        <h4>AN ELECTRONICS</h4>
-        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="catalog-results.html">Shop Catalog</a>
-        <a href="cart.html">Shopping Cart</a>
-        <a href="login.html">Sign In</a>
-      </div>
+    <div class="container">
+      <h4>AN ELECTRONICS</h4>
+      <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
     </div>
   </footer>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=34"></script>
-  <script src="js/firebase-init.js?v=34"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
@@ -197,19 +225,6 @@
     function getProductCoverPhoto(item) {
       if (Array.isArray(item.images) && item.images[0]) return item.images[0];
       return item.imageUrl || "";
-    }
-
-    function openProductDetails(item) {
-      try {
-        sessionStorage.setItem("anSelectedProduct", JSON.stringify(item));
-      } catch {}
-      const targetUrl =
-        "gear-details.html?id=" +
-        encodeURIComponent(item.id) +
-        (item.docId ? "&docId=" + encodeURIComponent(item.docId) : "") +
-        "&query=" +
-        encodeURIComponent(item.name);
-      window.location.href = targetUrl;
     }
 
     function getSearchHistory() {
@@ -239,8 +254,7 @@
 
     function removeSearchHistoryItem(queryToRemove) {
       const target = String(queryToRemove || "").toLowerCase();
-      const updated = getSearchHistory().filter((item) => item.toLowerCase() !== target);
-      saveSearchHistory(updated);
+      saveSearchHistory(getSearchHistory().filter((item) => item.toLowerCase() !== target));
     }
 
     function clearAllSearchHistory() {
@@ -278,7 +292,7 @@
         thumb.appendChild(img);
       } else {
         const noImgSpan = document.createElement("span");
-        noImgSpan.style.fontSize = "12px";
+        noImgSpan.style.fontSize = "11px";
         noImgSpan.style.color = "var(--muted)";
         noImgSpan.textContent = "No Photo";
         thumb.appendChild(noImgSpan);
@@ -286,7 +300,7 @@
 
       thumb.addEventListener("click", (ev) => {
         ev.preventDefault();
-        openProductDetails(item);
+        openProductDetailsPage(item);
       });
 
       const body = document.createElement("div");
@@ -298,7 +312,7 @@
       titleLink.textContent = item.name;
       titleLink.addEventListener("click", (ev) => {
         ev.preventDefault();
-        openProductDetails(item);
+        openProductDetailsPage(item);
       });
 
       const priceRow = document.createElement("div");
@@ -307,7 +321,6 @@
       const nowSpan = document.createElement("span");
       nowSpan.className = "price-now";
       nowSpan.textContent = formatPrice(item.price);
-
       priceRow.appendChild(nowSpan);
 
       if (Number(item.oldPrice || 0) > Number(item.price || 0)) {
@@ -317,33 +330,57 @@
         priceRow.appendChild(oldSpan);
       }
 
+      const qtyAvailable = Math.max(0, Math.floor(Number(item.quantity ?? 0)));
+      const stockMeta = document.createElement("div");
+      stockMeta.className = "meta-row";
+      stockMeta.style.fontSize = "11px";
+      stockMeta.style.color = qtyAvailable > 0 ? "#86efac" : "#fca5a5";
+      stockMeta.textContent = qtyAvailable > 0 ? "Qty: " + qtyAvailable : "Out of Stock";
+
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "add-btn";
-      btn.textContent = "Add to Cart";
-      btn.addEventListener("click", () => {
-        const cart = getCart();
-        const existing = cart.find(
-          (c) => (item.docId && c.docId === item.docId) || (Number(c.id) === Number(item.id) && c.name === item.name)
-        );
-        if (existing) {
-          existing.qty = Number(existing.qty || 1) + 1;
-        } else {
-          cart.push({
-            id: item.id,
-            docId: item.docId || "",
-            name: item.name,
-            price: Number(item.price || 0),
-            imageUrl: coverSrc,
-            qty: 1
-          });
-        }
-        saveCart(cart);
-        showToast(item.name + " added to cart");
-      });
+
+      if (qtyAvailable > 0) {
+        btn.textContent = "Add to Cart";
+        btn.addEventListener("click", () => {
+          const cart = getCart();
+          const existing = cart.find(
+            (c) => (item.docId && c.docId === item.docId) || (Number(c.id) === Number(item.id) && c.name === item.name)
+          );
+          const nextQty = (existing ? Number(existing.qty || 1) : 0) + 1;
+          if (nextQty > qtyAvailable) {
+            showToast("Only " + qtyAvailable + " available in stock.");
+            return;
+          }
+          if (existing) {
+            existing.qty = nextQty;
+          } else {
+            cart.push({
+              id: item.id,
+              docId: item.docId || "",
+              name: item.name,
+              price: Number(item.price || 0),
+              imageUrl: coverSrc,
+              maxQty: qtyAvailable,
+              qty: 1
+            });
+          }
+          saveCart(cart);
+          showToast(item.name + " added to cart");
+        });
+      } else {
+        btn.textContent = "Wishlist";
+        btn.classList.add("wishlist-card-btn");
+        btn.addEventListener("click", async () => {
+          await addProductToWishlist(item);
+          showToast(item.name + " added to Wishlist");
+        });
+      }
 
       body.appendChild(titleLink);
       body.appendChild(priceRow);
+      body.appendChild(stockMeta);
       body.appendChild(btn);
 
       card.appendChild(thumb);
@@ -356,7 +393,7 @@
       trendingGrid.innerHTML = "";
 
       if (!Array.isArray(productsList) || productsList.length === 0) {
-        trendingGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No products published yet. Add products from the Admin page.</div>';
+        trendingGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No products published yet.</div>';
         return;
       }
 
@@ -383,16 +420,12 @@
         const items = getSearchHistory().filter((q) =>
           filterText ? q.toLowerCase().includes(filterText) : true
         );
-
         historyList.innerHTML = "";
-
         if (items.length === 0) {
           historyBlock.classList.remove("has-items");
           return;
         }
-
         historyBlock.classList.add("has-items");
-
         items.forEach((term) => {
           const row = document.createElement("div");
           row.className = "history-row";
@@ -402,15 +435,13 @@
           queryBtn.className = "history-query-btn";
           queryBtn.textContent = "🕒 " + term;
           queryBtn.addEventListener("click", () => {
-            addSearchHistoryItem(term);
-            sessionStorage.setItem("anLastSearchQuery", term);
-            window.location.href = "catalog-results.html?q=" + encodeURIComponent(term);
+            searchInput.value = term;
+            renderRecommendations(term);
           });
 
           const removeBtn = document.createElement("button");
           removeBtn.type = "button";
           removeBtn.className = "history-remove-btn";
-          removeBtn.setAttribute("aria-label", "Remove " + term + " from search history");
           removeBtn.textContent = "Remove";
           removeBtn.addEventListener("click", (ev) => {
             ev.stopPropagation();
@@ -440,9 +471,9 @@
                 p.name.toLowerCase().includes(q) ||
                 (p.desc || "").toLowerCase().includes(q)
             )
-          : activeStoreProducts.slice(0, 5);
+          : activeStoreProducts.slice(0, 6);
 
-        suggestTitle.textContent = q ? 'Recommendations for "' + rawQuery.trim() + '"' : "Popular Recommendations";
+        suggestTitle.textContent = q ? 'Matching "' + rawQuery.trim() + '"' : "Products";
         suggestList.innerHTML = "";
 
         if (matches.length === 0) {
@@ -452,7 +483,7 @@
 
         matches.forEach((item) => {
           const row = document.createElement("a");
-          row.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
+          row.href = "gear-details.html?id=" + encodeURIComponent(item.id);
           row.className = "suggest-item";
 
           const coverSrc = getProductCoverPhoto(item);
@@ -465,14 +496,14 @@
               visualHtml +
               "<div>" +
                 '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
-                '<div class="suggest-cat">' + formatPrice(item.price) + "</div>" +
+                '<div class="suggest-cat">Qty: ' + Number(item.quantity ?? 0) + "</div>" +
               "</div>" +
             "</div>" +
             '<div class="suggest-price">' + formatPrice(item.price) + "</div>";
 
           row.addEventListener("click", (ev) => {
             ev.preventDefault();
-            openProductDetails(item);
+            openProductDetailsPage(item);
           });
 
           suggestList.appendChild(row);
@@ -485,11 +516,8 @@
           const query = searchInput ? searchInput.value.trim() : "";
           if (query) {
             addSearchHistoryItem(query);
-            sessionStorage.setItem("anLastSearchQuery", query);
-            window.location.href = "catalog-results.html?q=" + encodeURIComponent(query);
-          } else {
-            sessionStorage.removeItem("anLastSearchQuery");
-            window.location.href = "catalog-results.html";
+            renderSearchHistory(query);
+            renderRecommendations(query);
           }
         });
       }
@@ -510,9 +538,7 @@
         searchInput.addEventListener("focus", enterSearchFocus);
         searchInput.addEventListener("click", enterSearchFocus);
         searchInput.addEventListener("input", () => {
-          if (!document.body.classList.contains("search-focus-active")) {
-            enterSearchFocus();
-          }
+          if (!document.body.classList.contains("search-focus-active")) enterSearchFocus();
           renderSearchHistory(searchInput.value);
           renderRecommendations(searchInput.value);
         });
@@ -530,20 +556,13 @@
       resetHomeSearchBar();
       renderHomeGrids([]);
       initHomeSearchFocus();
-      resetHomeSearchBar();
 
       const cloudProducts = await fetchCloudProducts();
       activeStoreProducts = Array.isArray(cloudProducts) ? cloudProducts : [];
       renderHomeGrids(activeStoreProducts);
     });
 
-    window.addEventListener("pageshow", () => {
-      resetHomeSearchBar();
-    });
-
-    window.addEventListener("load", () => {
-      resetHomeSearchBar();
-    });
+    window.addEventListener("pageshow", resetHomeSearchBar);
   </script>
 </body>
 </html>
