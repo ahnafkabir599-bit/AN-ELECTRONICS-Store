@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=29" />
+  <link rel="stylesheet" href="css/style.css?v=31" />
   <style>
     .admin-gate-card,
     .admin-panel-wrap {
@@ -77,6 +77,42 @@
       color: var(--text);
       font-size: 13px;
       outline: none;
+    }
+
+    .cloud-product-list {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(96, 165, 250, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .cloud-product-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .delete-prod-btn {
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .delete-prod-btn:hover {
+      background: rgba(239, 68, 68, 0.3);
     }
 
     .new-order-alert {
@@ -213,12 +249,12 @@
       </div>
 
       <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" data-view="productsView">Add Product</button>
+        <button type="button" class="admin-tab-btn active" data-view="productsView">Products</button>
         <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="chatsView">Chats</button>
       </div>
 
-      <!-- 1. ADD PRODUCT -->
+      <!-- 1. ADD & DELETE PRODUCTS -->
       <div class="admin-view active" id="productsView">
         <form id="addProductForm">
           <div class="field">
@@ -274,13 +310,17 @@
 
           <button type="submit" class="btn-primary" style="width:100%;">Publish Product to Store</button>
         </form>
+
+        <div class="cloud-product-list" id="cloudProductManageList">
+          <div class="meta-row">Loading added products...</div>
+        </div>
       </div>
 
       <!-- 2. ORDERS & ALERTS -->
       <div class="admin-view" id="ordersView">
         <div class="new-order-alert" id="newOrderAlert">
           <span id="newOrderAlertText">New order received!</span>
-          <button type="button" class="history-remove-btn" id="dismissOrderAlertBtn">Dismiss</button>
+          <button type="button" class="delete-prod-btn" id="dismissOrderAlertBtn">Dismiss</button>
         </div>
         <div id="adminOrdersList"></div>
       </div>
@@ -303,8 +343,8 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=29"></script>
-  <script src="js/firebase-init.js?v=29"></script>
+  <script src="js/products.js?v=31"></script>
+  <script src="js/firebase-init.js?v=31"></script>
   <script>
     const ADMIN_PASSCODE = "ADMIN123";
     const CATEGORY_LABELS = {
@@ -354,6 +394,46 @@
       });
     }
 
+    async function refreshCloudProductManageList() {
+      const wrap = document.getElementById("cloudProductManageList");
+      if (!wrap) return;
+
+      const items = await fetchCloudProducts();
+      if (!Array.isArray(items) || items.length === 0) {
+        wrap.innerHTML = '<div class="meta-row">No custom cloud products added yet.</div>';
+        return;
+      }
+
+      wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Added Cloud Products</div>';
+      items.forEach((prod) => {
+        const row = document.createElement("div");
+        row.className = "cloud-product-row";
+        row.innerHTML =
+          "<div>" +
+            '<div style="font-size:13px; font-weight:700;">' + escapeHtml(prod.icon || "🔌") + " " + escapeHtml(prod.name) + "</div>" +
+            '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + escapeHtml(prod.categoryLabel || "") + "</div>" +
+          "</div>";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-prod-btn";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          if (!prod.docId) return;
+          try {
+            await db.collection("products").doc(prod.docId).delete();
+            showToast("Deleted " + prod.name);
+            refreshCloudProductManageList();
+          } catch (err) {
+            showToast("Delete failed: " + err.message);
+          }
+        });
+
+        row.appendChild(delBtn);
+        wrap.appendChild(row);
+      });
+    }
+
     function initAddProductForm() {
       const form = document.getElementById("addProductForm");
       form.addEventListener("submit", async (e) => {
@@ -376,10 +456,13 @@
           form.reset();
           document.getElementById("prodIcon").value = "🔌";
           showToast("Product published to Firestore.");
+          refreshCloudProductManageList();
         } catch (err) {
           showToast("Could not publish product: " + err.message);
         }
       });
+
+      refreshCloudProductManageList();
     }
 
     function listenToOrdersLive() {
