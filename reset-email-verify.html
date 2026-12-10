@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Verify Email — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=23" />
+  <style>
+    .auth-form { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
+    .auth-field label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .auth-input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text); font-size: 13.5px; outline: none; }
+    .auth-input:focus { border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Email Verification</h1>
+        <span class="flash-badge">Step 2</span>
+      </div>
+
+      <p class="meta-row" id="verifyTargetText" style="font-size:13px; color:#cbd5e1; margin-bottom:10px;"></p>
+
+      <form class="auth-form" id="verifyCodeForm">
+        <div class="auth-field">
+          <label for="verifyCodeInput">Verification Code</label>
+          <input type="text" id="verifyCodeInput" class="auth-input" placeholder="Enter 4–6 digit code (e.g. 123456)" required />
+        </div>
+
+        <button type="submit" class="btn-primary">Verify Email</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=23"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      let acc = null;
+      try { acc = JSON.parse(sessionStorage.getItem("anResetAccount") || "null"); } catch {}
+
+      const targetText = document.getElementById("verifyTargetText");
+      targetText.textContent = acc && acc.email
+        ? "We sent a verification code to " + acc.email + " for " + acc.name + "."
+        : "Enter the verification code sent to your email address.";
+
+      document.getElementById("verifyCodeForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("verifyCodeInput").value.trim();
+        if (!code) return;
+
+        sessionStorage.setItem("anEmailVerifiedForReset", "true");
+        window.location.href = "set-new-password.html";
+      });
+    });
+  </script>
+</body>
+</html>
