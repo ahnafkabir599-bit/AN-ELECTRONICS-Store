@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Order Confirmed — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=19" />
+  <style>
+    .info-grid-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .info-tile {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .info-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .info-val {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .ordered-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="confirmedMain"></main>
+
+  <script src="js/products.js?v=19"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const main = document.getElementById("confirmedMain");
+      let order = null;
+      try {
+        order = JSON.parse(sessionStorage.getItem("anLatestConfirmedOrder") || "null");
+        if (!order) {
+          const all = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
+          order = all[0] || null;
+        }
+      } catch {}
+
+      if (!order) {
+        main.innerHTML =
+          '<section class="section">' +
+            '<h1 class="section-title">No Recent Order Found</h1>' +
+            '<p class="meta-row" style="margin:8px 0 14px; font-size:13px;">Complete a checkout to view order details here.</p>' +
+            '<a href="index.html" class="btn-primary">Continue Shopping</a>' +
+          "</section>";
+        return;
+      }
+
+      const itemsHtml = (order.items || [])
+        .map(
+          (it) =>
+            '<div class="ordered-item-row">' +
+              "<span>" + (it.icon || "📦") + " <strong>" + it.name + "</strong> × " + it.qty + "</span>" +
+              '<span style="color:var(--accent); font-weight:800;">' + formatPrice(it.price * it.qty) + "</span>" +
+            "</div>"
+        )
+        .join("");
+
+      main.innerHTML =
+        '<section class="section">' +
+          '<div class="section-header">' +
+            '<h1 class="section-title">Order Confirmed</h1>' +
+            '<span class="flash-badge">' + order.status + "</span>" +
+          "</div>" +
+          '<div class="info-grid-list">' +
+            '<div class="info-tile"><div class="info-label">Order ID</div><div class="info-val">' + order.orderId + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Delivery Place</div><div class="info-val">' + order.deliveryPlace + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Recipient</div><div class="info-val">' + order.recipientName + " (" + order.recipientPhone + ")</div></div>" +
+            '<div class="info-tile"><div class="info-label">Payment Method</div><div class="info-val">' + order.paymentMethod + (order.extraCharge ? " • Extra Charge: " + formatPrice(order.extraCharge) : " • No Extra Charge") + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Order Time & Delivery Window</div><div class="info-val">' + order.createdAt + " • " + order.estimatedDelivery + "</div></div>" +
+          "</div>" +
+        "</section>" +
+        '<section class="section">' +
+          '<h2 class="section-title" style="margin-bottom:10px;">Ordered Items</h2>' +
+          itemsHtml +
+          '<div style="margin-top:14px;">' +
+            '<a href="index.html" class="btn-primary">Continue Shopping</a>' +
+          "</div>" +
+        "</section>";
+    });
+  </script>
+</body>
+</html>
