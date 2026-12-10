@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=34" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
     .admin-gate-card,
     .admin-panel-wrap {
@@ -19,17 +19,17 @@
     .admin-tabs {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
+      gap: 7px;
       margin: 14px 0 18px;
     }
 
     .admin-tab-btn {
-      padding: 10px 8px;
-      border-radius: 11px;
+      padding: 9px 6px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--muted);
-      font-size: 12.5px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -78,7 +78,6 @@
       outline: none;
     }
 
-    /* Fixed-resize (non-draggable) auto-expanding description box capped at 200 words */
     .desc-fixed-textarea {
       width: 100%;
       min-height: 76px;
@@ -92,7 +91,6 @@
       outline: none;
       resize: none;
       overflow-y: hidden;
-      field-sizing: content;
       display: block;
     }
 
@@ -125,6 +123,7 @@
       margin-top: 8px;
     }
 
+    /* 1:1 square ratio for admin product images */
     .photo-thumb-item {
       position: relative;
       border-radius: 8px;
@@ -148,11 +147,10 @@
       height: 20px;
       border-radius: 999px;
       border: none;
-      background: rgba(15, 23, 42, 0.85);
+      background: rgba(15, 23, 42, 0.88);
       color: #fecaca;
       font-size: 12px;
       font-weight: 800;
-      line-height: 1;
       cursor: pointer;
     }
 
@@ -176,9 +174,11 @@
       border: 1px solid var(--border);
     }
 
+    /* 1:1 square ratio thumbnail in admin list */
     .cloud-row-thumb {
-      width: 44px;
-      height: 44px;
+      width: 52px;
+      height: 52px;
+      aspect-ratio: 1 / 1;
       border-radius: 9px;
       object-fit: cover;
       border: 1px solid var(--border);
@@ -191,19 +191,16 @@
       flex-shrink: 0;
     }
 
-    .edit-prod-btn {
+    .edit-prod-btn,
+    .confirm-action-btn {
       border: 1px solid rgba(56, 189, 248, 0.45);
-      background: rgba(56, 189, 248, 0.14);
+      background: rgba(56, 189, 248, 0.16);
       color: #bae6fd;
       font-size: 12px;
       font-weight: 700;
       padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
-    }
-
-    .edit-prod-btn:hover {
-      background: rgba(56, 189, 248, 0.28);
     }
 
     .delete-prod-btn {
@@ -216,10 +213,6 @@
       border-radius: 9px;
       cursor: pointer;
       flex-shrink: 0;
-    }
-
-    .delete-prod-btn:hover {
-      background: rgba(239, 68, 68, 0.3);
     }
 
     .new-order-alert {
@@ -339,7 +332,7 @@
   <main class="container">
     <section class="admin-gate-card" id="adminGateCard">
       <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
-      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, orders, and customer chats.</p>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, payments, orders, wishlists, and requests.</p>
       <form id="adminGateForm">
         <div class="field">
           <label for="adminPassInput">Admin Passcode</label>
@@ -357,11 +350,14 @@
 
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn active" data-view="productsView">Products</button>
+        <button type="button" class="admin-tab-btn" data-view="bnPaymentView">B/N Payment (<span id="bnCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
+        <button type="button" class="admin-tab-btn" data-view="wishlistView">Wishlist (<span id="wishCountBadge">0</span>)</button>
+        <button type="button" class="admin-tab-btn" data-view="rcView">R/C (<span id="rcCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="chatsView">Chats</button>
       </div>
 
-      <!-- 1. ADD, EDIT & DELETE PRODUCTS -->
+      <!-- 1. PRODUCTS -->
       <div class="admin-view active" id="productsView">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="productFormHeading" style="font-size:14px;">Add New Product</strong>
@@ -375,7 +371,7 @@
           </div>
 
           <div class="field">
-            <label for="prodPhotoFile">Upload Photos (Up to 10 images)</label>
+            <label for="prodPhotoFile">Upload Photos (1:1 Ratio • Up to 10 images)</label>
             <input type="file" id="prodPhotoFile" accept="image/*" multiple />
           </div>
 
@@ -399,14 +395,15 @@
           </div>
 
           <div class="field">
+            <label for="prodQuantity">Stock Quantity (0 = Out of Stock / Wishlist)</label>
+            <input type="number" id="prodQuantity" min="0" value="10" required />
+          </div>
+
+          <div class="field">
             <label for="prodDesc">Description (Max 200 words)</label>
-            <textarea
-              id="prodDesc"
-              class="desc-fixed-textarea"
-              placeholder="Key specs and features..."
-            ></textarea>
+            <textarea id="prodDesc" class="desc-fixed-textarea" placeholder="Key specs and features..."></textarea>
             <div class="desc-meta-row">
-              <span>Auto-expands with words (non-draggable)</span>
+              <span>Auto-expands with words</span>
               <span id="descWordCount">0 / 200 words</span>
             </div>
           </div>
@@ -419,7 +416,13 @@
         </div>
       </div>
 
-      <!-- 2. ORDERS & ALERTS -->
+      <!-- 2. B/N PAYMENT (bKash / Nagad Review List) -->
+      <div class="admin-view" id="bnPaymentView">
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Verify bKash / Nagad payment details below. Confirming delivery moves the order from Pending to To Ship.</p>
+        <div id="bnPaymentList"></div>
+      </div>
+
+      <!-- 3. ALL ORDERS & DELIVERY COMPLETION -->
       <div class="admin-view" id="ordersView">
         <div class="new-order-alert" id="newOrderAlert">
           <span id="newOrderAlertText">New order received!</span>
@@ -428,7 +431,19 @@
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- 3. CUSTOMER CHATS -->
+      <!-- 4. CUSTOMER WISHLIST -->
+      <div class="admin-view" id="wishlistView">
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Products customers added to Wishlist. Tap any product to open its product page.</p>
+        <div id="adminWishlistList"></div>
+      </div>
+
+      <!-- 5. RETURN / REFUND & CANCELLATION (R/C) -->
+      <div class="admin-view" id="rcView">
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Completing a Refund & Cancel removes the order from Pending, To Ship, and Write Review lists.</p>
+        <div id="adminRcList"></div>
+      </div>
+
+      <!-- 6. CUSTOMER CHATS -->
       <div class="admin-view" id="chatsView">
         <div class="chat-layout">
           <div class="customer-thread-list" id="customerThreadList"></div>
@@ -446,10 +461,10 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=34"></script>
-  <script src="js/firebase-init.js?v=34"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
   <script>
-    const ADMIN_PASSCODE = "ADMIN123";
+    const ADMIN_PASSCODE = "ANADMIN2026";
     const MAX_PHOTOS = 10;
     const MAX_DESC_WORDS = 200;
 
@@ -459,12 +474,10 @@
     let initialOrdersLoaded = false;
     let selectedPhotos = [];
     let editingDocId = "";
-    let loadedCloudProducts = [];
 
     function countWords(text) {
       const trimmed = String(text || "").trim();
-      if (!trimmed) return 0;
-      return trimmed.split(/\s+/).length;
+      return trimmed ? trimmed.split(/\s+/).length : 0;
     }
 
     function clampToMaxWords(text, maxWords = MAX_DESC_WORDS) {
@@ -473,7 +486,6 @@
       if (matches.length <= maxWords) {
         return { text: str, count: matches.length, clamped: false };
       }
-      // Keep text up to the end of the maxWords-th word token
       const wordRegex = /\S+/g;
       let match;
       let idx = 0;
@@ -501,33 +513,28 @@
 
       textarea.style.height = "auto";
       textarea.style.height = Math.max(76, textarea.scrollHeight) + "px";
-
-      if (counter) {
-        counter.textContent = result.count + " / " + MAX_DESC_WORDS + " words";
-      }
+      if (counter) counter.textContent = result.count + " / " + MAX_DESC_WORDS + " words";
     }
 
-    function compressImageFileToDataUrl(file, maxSize = 600, quality = 0.68) {
+    /* High-clarity 1:1 square image processor safe for Firestore storage */
+    function processSquareHighClarityImage(file, targetSize = 720, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
           const img = new Image();
           img.onload = () => {
-            let { width, height } = img;
-            if (width > maxSize || height > maxSize) {
-              if (width > height) {
-                height = Math.round((height * maxSize) / width);
-                width = maxSize;
-              } else {
-                width = Math.round((width * maxSize) / height);
-                height = maxSize;
-              }
-            }
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.floor((img.width - minSide) / 2);
+            const sy = Math.floor((img.height - minSide) / 2);
+
             const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = targetSize;
+            canvas.height = targetSize;
             const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.onerror = reject;
@@ -576,8 +583,6 @@
       const box = document.getElementById("photoPreviewBox");
       const grid = document.getElementById("photoThumbsGrid");
       const label = document.getElementById("photoCountLabel");
-      if (!box || !grid || !label) return;
-
       grid.innerHTML = "";
       label.textContent = selectedPhotos.length + " / " + MAX_PHOTOS + " photos selected";
 
@@ -599,7 +604,6 @@
         rmBtn.type = "button";
         rmBtn.className = "thumb-remove-mini";
         rmBtn.textContent = "×";
-        rmBtn.title = "Remove photo";
         rmBtn.addEventListener("click", () => {
           selectedPhotos.splice(index, 1);
           renderSelectedPhotosPreview();
@@ -612,18 +616,13 @@
     }
 
     function resetProductFormState() {
-      const form = document.getElementById("addProductForm");
-      const heading = document.getElementById("productFormHeading");
-      const submitBtn = document.getElementById("submitProductBtn");
-      const cancelBtn = document.getElementById("cancelEditBtn");
-
       editingDocId = "";
       selectedPhotos = [];
-      if (form) form.reset();
-      if (heading) heading.textContent = "Add New Product";
-      if (submitBtn) submitBtn.textContent = "Publish Product to Store";
-      if (cancelBtn) cancelBtn.style.display = "none";
-
+      document.getElementById("addProductForm").reset();
+      document.getElementById("prodQuantity").value = "10";
+      document.getElementById("productFormHeading").textContent = "Add New Product";
+      document.getElementById("submitProductBtn").textContent = "Publish Product to Store";
+      document.getElementById("cancelEditBtn").style.display = "none";
       renderSelectedPhotosPreview();
       autoGrowDescriptionBox();
     }
@@ -639,6 +638,7 @@
       document.getElementById("prodName").value = prod.name || "";
       document.getElementById("prodPrice").value = prod.price || "";
       document.getElementById("prodOldPrice").value = prod.oldPrice || "";
+      document.getElementById("prodQuantity").value = String(prod.quantity ?? 0);
       document.getElementById("prodDesc").value = prod.desc || "";
       document.getElementById("prodPhotoFile").value = "";
 
@@ -653,34 +653,31 @@
 
     async function refreshCloudProductManageList() {
       const wrap = document.getElementById("cloudProductManageList");
-      if (!wrap) return;
-
       const items = await fetchCloudProducts();
-      loadedCloudProducts = Array.isArray(items) ? items : [];
 
-      if (loadedCloudProducts.length === 0) {
+      if (items.length === 0) {
         wrap.innerHTML = '<div class="meta-row">No custom cloud products added yet.</div>';
         return;
       }
 
-      wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Added Cloud Products</div>';
-      loadedCloudProducts.forEach((prod) => {
+      wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Published Products</div>';
+      items.forEach((prod) => {
         const row = document.createElement("div");
         row.className = "cloud-product-row";
 
         const firstPhoto = (Array.isArray(prod.images) && prod.images[0]) || prod.imageUrl || "";
         const thumbHtml = firstPhoto
           ? '<img src="' + escapeHtml(firstPhoto) + '" alt="' + escapeHtml(prod.name) + '" class="cloud-row-thumb" />'
-          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">No Img</div>';
+          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">1:1</div>';
 
-        const photoCount = Array.isArray(prod.images) ? prod.images.length : firstPhoto ? 1 : 0;
+        const stockLabel = Number(prod.quantity || 0) > 0 ? "Qty: " + prod.quantity : "Out of Stock";
 
         row.innerHTML =
           '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
             thumbHtml +
             '<div style="min-width:0;">' +
               '<div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(prod.name) + "</div>" +
-              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + photoCount + " photo(s)</div>" +
+              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + stockLabel + "</div>" +
             "</div>" +
           "</div>";
 
@@ -699,16 +696,10 @@
         delBtn.textContent = "Delete";
         delBtn.addEventListener("click", async () => {
           if (!prod.docId) return;
-          try {
-            await db.collection("products").doc(prod.docId).delete();
-            if (editingDocId === prod.docId) {
-              resetProductFormState();
-            }
-            showToast("Deleted " + prod.name);
-            refreshCloudProductManageList();
-          } catch (err) {
-            showToast("Delete failed: " + err.message);
-          }
+          await db.collection("products").doc(prod.docId).delete();
+          if (editingDocId === prod.docId) resetProductFormState();
+          showToast("Deleted " + prod.name);
+          refreshCloudProductManageList();
         });
 
         actions.appendChild(editBtn);
@@ -721,80 +712,71 @@
     function initAddProductForm() {
       const form = document.getElementById("addProductForm");
       const fileInput = document.getElementById("prodPhotoFile");
-      const clearAllPhotosBtn = document.getElementById("clearAllPhotosBtn");
-      const cancelEditBtn = document.getElementById("cancelEditBtn");
       const descInput = document.getElementById("prodDesc");
 
       descInput.addEventListener("input", autoGrowDescriptionBox);
       descInput.addEventListener("keydown", (e) => {
-        const words = countWords(descInput.value);
-        if (words >= MAX_DESC_WORDS && e.key === " ") {
+        if (countWords(descInput.value) >= MAX_DESC_WORDS && e.key === " ") {
           e.preventDefault();
-          showToast("Maximum 200 words allowed in description.");
+          showToast("Maximum 200 words allowed.");
         }
       });
 
       fileInput.addEventListener("change", async () => {
         const files = Array.from(fileInput.files || []);
-        if (files.length === 0) return;
-
-        const remainingSlots = MAX_PHOTOS - selectedPhotos.length;
-        if (remainingSlots <= 0) {
-          showToast("You can upload up to 10 photos per product.");
+        if (!files.length) return;
+        const remaining = MAX_PHOTOS - selectedPhotos.length;
+        if (remaining <= 0) {
+          showToast("Maximum 10 photos allowed.");
           fileInput.value = "";
           return;
         }
-
-        const filesToProcess = files.slice(0, remainingSlots);
-        if (files.length > remainingSlots) {
-          showToast("Only " + remainingSlots + " more photo(s) added (max 10).");
-        }
-
-        for (const file of filesToProcess) {
+        const batch = files.slice(0, remaining);
+        const targetRes = batch.length > 4 ? 540 : 720;
+        for (const f of batch) {
           try {
-            const dataUrl = await compressImageFileToDataUrl(file);
-            selectedPhotos.push(dataUrl);
+            const sqUrl = await processSquareHighClarityImage(f, targetRes, 0.78);
+            selectedPhotos.push(sqUrl);
           } catch {
-            showToast("Could not read one of the selected images.");
+            showToast("Could not process image.");
           }
         }
-
         fileInput.value = "";
         renderSelectedPhotosPreview();
       });
 
-      clearAllPhotosBtn.addEventListener("click", () => {
+      document.getElementById("clearAllPhotosBtn").addEventListener("click", () => {
         selectedPhotos = [];
         fileInput.value = "";
         renderSelectedPhotosPreview();
       });
 
-      cancelEditBtn.addEventListener("click", resetProductFormState);
+      document.getElementById("cancelEditBtn").addEventListener("click", resetProductFormState);
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const clampedDesc = clampToMaxWords(descInput.value, MAX_DESC_WORDS).text.trim();
-
         const payload = {
           name: document.getElementById("prodName").value.trim(),
           images: selectedPhotos.slice(0, MAX_PHOTOS),
           price: Number(document.getElementById("prodPrice").value || 0),
           oldPrice: Number(document.getElementById("prodOldPrice").value || 0),
+          quantity: Math.max(0, Math.floor(Number(document.getElementById("prodQuantity").value || 0))),
           desc: clampedDesc
         };
 
         try {
           if (editingDocId) {
             await updateCloudProduct(editingDocId, payload);
-            showToast("Product updated in Firestore.");
+            showToast("Product updated.");
           } else {
             await addCloudProduct(payload);
-            showToast("Product published to Firestore.");
+            showToast("Product published.");
           }
           resetProductFormState();
           refreshCloudProductManageList();
         } catch (err) {
-          showToast("Could not save product: " + err.message);
+          showToast("Save failed: " + err.message);
         }
       });
 
@@ -802,9 +784,16 @@
       refreshCloudProductManageList();
     }
 
-    function listenToOrdersLive() {
-      const listEl = document.getElementById("adminOrdersList");
-      const badgeEl = document.getElementById("orderCountBadge");
+    function renderItemsSummary(items) {
+      if (!Array.isArray(items) || items.length === 0) return "No items";
+      return items.map((it) => escapeHtml(it.name) + " ×" + Number(it.qty || 1)).join(", ");
+    }
+
+    function listenToOrdersAndBnPayments() {
+      const ordersListEl = document.getElementById("adminOrdersList");
+      const bnListEl = document.getElementById("bnPaymentList");
+      const orderBadgeEl = document.getElementById("orderCountBadge");
+      const bnBadgeEl = document.getElementById("bnCountBadge");
       const alertBox = document.getElementById("newOrderAlert");
       const alertText = document.getElementById("newOrderAlertText");
 
@@ -812,16 +801,20 @@
         alertBox.classList.remove("show");
       });
 
-      if (!firebaseReady || !db) {
-        listEl.innerHTML = '<div class="meta-row">Firestore not connected.</div>';
-        return;
-      }
+      if (!firebaseReady || !db) return;
 
       db.collection("orders")
         .orderBy("createdAtMs", "desc")
         .onSnapshot((snap) => {
           const orders = snap.docs.map((d) => d.data());
-          badgeEl.textContent = String(orders.length);
+          const bnPending = orders.filter(
+            (o) =>
+              (o.paymentMethod === "bKash" || o.paymentMethod === "Nagad" || o.paymentMethod === "bKash / Nagad") &&
+              o.stage === "pending"
+          );
+
+          orderBadgeEl.textContent = String(orders.length);
+          bnBadgeEl.textContent = String(bnPending.length);
 
           if (initialOrdersLoaded) {
             snap.docChanges().forEach((change) => {
@@ -840,42 +833,195 @@
           knownOrderIds = new Set(orders.map((o) => o.orderId));
           initialOrdersLoaded = true;
 
+          // Render B/N Payment verification queue
+          if (bnPending.length === 0) {
+            bnListEl.innerHTML = '<div class="meta-row">No bKash / Nagad payments awaiting review.</div>';
+          } else {
+            bnListEl.innerHTML = "";
+            bnPending.forEach((ord) => {
+              const card = document.createElement("div");
+              card.className = "order-card-item";
+              card.innerHTML =
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
+                  '<strong>' + escapeHtml(ord.orderId) + " • " + escapeHtml(ord.paymentMethod) + "</strong>" +
+                  '<span class="flash-badge">Pending Review</span>' +
+                "</div>" +
+                '<div class="meta-row" style="font-size:12px;">Account: ' + escapeHtml(ord.walletAccount || "") + " • TrxID: <strong>" + escapeHtml(ord.trxId || "") + "</strong></div>" +
+                '<div class="meta-row" style="font-size:12px;">Amount: ' + formatPrice(ord.totalAmount || 0) + " • Customer: " + escapeHtml(ord.recipientName) + " (" + escapeHtml(ord.recipientPhone) + ")</div>" +
+                '<div class="meta-row" style="font-size:12px; margin-bottom:8px;">Products: ' + renderItemsSummary(ord.items) + "</div>" +
+                '<button type="button" class="confirm-action-btn">Confirm Delivery (Move to To Ship)</button>';
+
+              card.querySelector(".confirm-action-btn").addEventListener("click", async () => {
+                await db.collection("orders").doc(String(ord.orderId)).update({
+                  stage: "to_ship",
+                  status: "Confirmed — To Ship",
+                  deliveryStatus: "Ready to Ship",
+                  updatedAtMs: Date.now()
+                });
+                showToast("Order " + ord.orderId + " confirmed and moved to To Ship.");
+              });
+              bnListEl.appendChild(card);
+            });
+          }
+
+          // Render All Orders (with button to mark Delivered -> moves To Ship to Write Review)
           if (orders.length === 0) {
-            listEl.innerHTML = '<div class="meta-row">No orders placed yet.</div>';
+            ordersListEl.innerHTML = '<div class="meta-row">No orders placed yet.</div>';
+          } else {
+            ordersListEl.innerHTML = "";
+            orders.forEach((ord) => {
+              const card = document.createElement("div");
+              card.className = "order-card-item";
+              const stageLabel =
+                ord.stage === "pending"
+                  ? "Pending (B/N Review)"
+                  : ord.stage === "to_ship"
+                    ? "To Ship"
+                    : ord.stage === "delivered"
+                      ? "Delivered (Write Review)"
+                      : ord.stage === "cancelled_refunded"
+                        ? "Refunded / Cancelled"
+                        : ord.status || "Active";
+
+              card.innerHTML =
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
+                  '<strong>' + escapeHtml(ord.orderId) + " • " + formatPrice(ord.totalAmount || 0) + "</strong>" +
+                  '<span class="flash-badge">' + escapeHtml(stageLabel) + "</span>" +
+                "</div>" +
+                '<div class="meta-row" style="font-size:12px;">Customer: ' + escapeHtml(ord.recipientName) + " (" + escapeHtml(ord.recipientPhone) + ")</div>" +
+                '<div class="meta-row" style="font-size:12px;">Address: ' + escapeHtml(ord.deliveryPlace) + " (" + escapeHtml(ord.deliveryZone || "") + ")</div>" +
+                '<div class="meta-row" style="font-size:12px;">Payment: ' + escapeHtml(ord.paymentMethod) + (ord.trxId ? " • TrxID: " + escapeHtml(ord.trxId) : "") + "</div>" +
+                '<div class="meta-row" style="font-size:12px; margin-bottom:8px;">Items: ' + renderItemsSummary(ord.items) + "</div>";
+
+              if (ord.stage === "to_ship") {
+                const deliverBtn = document.createElement("button");
+                deliverBtn.type = "button";
+                deliverBtn.className = "confirm-action-btn";
+                deliverBtn.textContent = "Mark Delivered (Move to Write Review)";
+                deliverBtn.addEventListener("click", async () => {
+                  await db.collection("orders").doc(String(ord.orderId)).update({
+                    stage: "delivered",
+                    status: "Delivered",
+                    deliveryStatus: "Delivered",
+                    deliveredAtMs: Date.now(),
+                    updatedAtMs: Date.now()
+                  });
+                  showToast("Order " + ord.orderId + " moved to Write Review & Recent Orders.");
+                });
+                card.appendChild(deliverBtn);
+              }
+
+              ordersListEl.appendChild(card);
+            });
+          }
+        });
+    }
+
+    function listenToWishlistsLive() {
+      const listEl = document.getElementById("adminWishlistList");
+      const badgeEl = document.getElementById("wishCountBadge");
+      if (!firebaseReady || !db) return;
+
+      db.collection("wishlists")
+        .orderBy("addedAtMs", "desc")
+        .onSnapshot((snap) => {
+          const wishes = snap.docs.map((d) => d.data());
+          badgeEl.textContent = String(wishes.length);
+
+          if (wishes.length === 0) {
+            listEl.innerHTML = '<div class="meta-row">No customer wishlist items yet.</div>';
             return;
           }
 
           listEl.innerHTML = "";
-          orders.forEach((ord) => {
+          wishes.forEach((w) => {
+            const row = document.createElement("div");
+            row.className = "cloud-product-row";
+            row.style.cursor = "pointer";
+
+            const thumbHtml = w.imageUrl
+              ? '<img src="' + escapeHtml(w.imageUrl) + '" alt="' + escapeHtml(w.name) + '" class="cloud-row-thumb" />'
+              : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px;">1:1</div>';
+
+            row.innerHTML =
+              '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+                thumbHtml +
+                '<div style="min-width:0;">' +
+                  '<div style="font-size:13px; font-weight:700;">' + escapeHtml(w.name) + "</div>" +
+                  '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(w.price || 0) + " • Wishlisted by " + escapeHtml(w.customerName || w.customerEmail || "Customer") + "</div>" +
+                "</div>" +
+              "</div>" +
+              '<span class="view-all" style="font-size:12px;">View →</span>';
+
+            row.addEventListener("click", () => {
+              openProductDetailsPage(w);
+            });
+
+            listEl.appendChild(row);
+          });
+        });
+    }
+
+    function listenToReturnCancelRequests() {
+      const listEl = document.getElementById("adminRcList");
+      const badgeEl = document.getElementById("rcCountBadge");
+      if (!firebaseReady || !db) return;
+
+      db.collection("returnRequests")
+        .orderBy("createdAtMs", "desc")
+        .onSnapshot((snap) => {
+          const reqs = snap.docs.map((d) => ({ reqDocId: d.id, ...d.data() }));
+          const openReqs = reqs.filter((r) => r.status !== "Completed");
+          badgeEl.textContent = String(openReqs.length);
+
+          if (reqs.length === 0) {
+            listEl.innerHTML = '<div class="meta-row">No Return/Refund or Cancellation requests yet.</div>';
+            return;
+          }
+
+          listEl.innerHTML = "";
+          reqs.forEach((req) => {
             const card = document.createElement("div");
             card.className = "order-card-item";
-            const statusNow = ord.deliveryStatus || ord.status || "Order in Review";
             card.innerHTML =
               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-                '<strong style="font-size:13.5px;">' + escapeHtml(ord.orderId) + " • " + formatPrice(ord.totalAmount || 0) + "</strong>" +
-                '<span class="flash-badge">' + escapeHtml(statusNow) + "</span>" +
+                '<strong>' + escapeHtml(req.requestType) + " • Order " + escapeHtml(req.orderId) + "</strong>" +
+                '<span class="flash-badge">' + escapeHtml(req.status) + "</span>" +
               "</div>" +
-              '<div class="meta-row" style="font-size:12px;">Customer: ' + escapeHtml(ord.recipientName) + " (" + escapeHtml(ord.recipientPhone) + ")</div>" +
-              '<div class="meta-row" style="font-size:12px;">Address: ' + escapeHtml(ord.deliveryPlace) + " (" + escapeHtml(ord.deliveryZone || "") + ")</div>" +
-              '<div class="meta-row" style="font-size:12px;">Payment: ' + escapeHtml(ord.paymentMethod) + (ord.trxId ? " • TrxID: " + escapeHtml(ord.trxId) : "") + "</div>" +
-              '<div style="margin-top:8px; display:flex; gap:8px; align-items:center;">' +
-                '<select class="status-select" style="padding:6px 10px; border-radius:8px; background:var(--surface); color:var(--text); border:1px solid var(--border); font-size:12px;">' +
-                  '<option value="Order in Review"' + (statusNow === "Order in Review" ? " selected" : "") + ">Order in Review</option>" +
-                  '<option value="Confirmed"' + (statusNow === "Confirmed" ? " selected" : "") + ">Confirmed</option>" +
-                  '<option value="Shipped"' + (statusNow === "Shipped" ? " selected" : "") + ">Shipped</option>" +
-                  '<option value="Delivery Confirmed"' + (statusNow === "Delivery Confirmed" ? " selected" : "") + ">Delivery Confirmed</option>" +
-                "</select>" +
-              "</div>";
+              '<div class="meta-row" style="font-size:12px;">Customer: ' + escapeHtml(req.customerName) + " (" + escapeHtml(req.customerPhone || req.customerEmail) + ")</div>" +
+              '<div class="meta-row" style="font-size:12px;">Payment Method: ' + escapeHtml(req.paymentMethod) + (req.trxId ? " • TrxID: " + escapeHtml(req.trxId) : "") + " • Total: " + formatPrice(req.totalAmount || 0) + "</div>" +
+              '<div class="meta-row" style="font-size:12px;">Products: ' + renderItemsSummary(req.items) + "</div>" +
+              (req.reason ? '<div class="meta-row" style="font-size:12px; margin-top:4px;">Note: ' + escapeHtml(req.reason) + "</div>" : "");
 
-            card.querySelector(".status-select").addEventListener("change", async (ev) => {
-              const nextStatus = ev.target.value;
-              await db.collection("orders").doc(String(ord.orderId)).update({
-                status: nextStatus,
-                deliveryStatus: nextStatus,
-                updatedAtMs: Date.now()
+            if (req.status !== "Completed") {
+              const finishBtn = document.createElement("button");
+              finishBtn.type = "button";
+              finishBtn.className = "delete-prod-btn";
+              finishBtn.style.marginTop = "8px";
+              finishBtn.textContent = "Complete Refund & Cancel Order";
+              finishBtn.addEventListener("click", async () => {
+                // 1. Mark request completed
+                await db.collection("returnRequests").doc(req.reqDocId).update({
+                  status: "Completed",
+                  completedAtMs: Date.now()
+                });
+
+                // 2. Remove order from Pending, To Ship, and Write Review stages
+                const orderRef = db.collection("orders").doc(String(req.orderId));
+                const orderSnap = await orderRef.get();
+                if (orderSnap.exists) {
+                  await orderRef.update({
+                    stage: "cancelled_refunded",
+                    status: req.requestType + " Completed",
+                    deliveryStatus: req.requestType + " Completed",
+                    updatedAtMs: Date.now()
+                  });
+                }
+
+                showToast("Order " + req.orderId + " refunded/cancelled and removed from active lists.");
               });
-              showToast("Order " + ord.orderId + " updated to " + nextStatus);
-            });
+              card.appendChild(finishBtn);
+            }
 
             listEl.appendChild(card);
           });
@@ -968,7 +1114,9 @@
       document.getElementById("adminPanelWrap").style.display = "block";
       initAdminTabs();
       initAddProductForm();
-      listenToOrdersLive();
+      listenToOrdersAndBnPayments();
+      listenToWishlistsLive();
+      listenToReturnCancelRequests();
       listenToChatsLive();
     }
 
