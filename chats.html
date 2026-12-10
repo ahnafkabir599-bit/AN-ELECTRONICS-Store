@@ -3,33 +3,119 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Chats — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=13" />
+  <title>AI Chat — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
     .chat-card {
-      margin-top: 16px;
+      margin-top: 12px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.32);
       border-radius: 20px;
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow), var(--shadow-glow);
-      animation: pageFadeIn 1.05s var(--ease-silk) both;
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 168px - env(safe-area-inset-bottom, 0px));
+      min-height: 430px;
+      max-height: 680px;
+    }
+
+    .ai-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ai-avatar-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+      flex-shrink: 0;
+    }
+
+    .ai-subtitle {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .clear-chat-btn {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-chat-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .chat-chips-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-chips-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chat-chip {
+      white-space: nowrap;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.1);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-chip:hover {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent);
+      color: #fff;
     }
 
     .chat-thread {
+      flex: 1;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin: 14px 0;
+      padding: 12px 2px;
     }
 
     .msg-bubble {
       max-width: 85%;
       padding: 10px 13px;
-      border-radius: 14px;
+      border-radius: 15px;
       font-size: 13px;
-      line-height: 1.45;
-      animation: softFade 0.95s var(--ease-silk) both;
+      line-height: 1.48;
+      word-break: break-word;
+      animation: softFade 0.22s ease both;
     }
 
     .msg-support {
@@ -37,6 +123,7 @@
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       color: var(--text);
+      border-bottom-left-radius: 4px;
     }
 
     .msg-user {
@@ -44,17 +131,46 @@
       background: linear-gradient(135deg, #2563eb, #38bdf8);
       color: #fff;
       font-weight: 600;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-product-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .msg-product-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(7, 9, 14, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12px;
+    }
+
+    .msg-product-price {
+      color: var(--accent);
+      font-weight: 800;
+      white-space: nowrap;
     }
 
     .chat-form-row {
       display: flex;
       gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
     }
 
     .chat-form-row input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 11px;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
@@ -64,60 +180,302 @@
 
     .chat-form-row input:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .chat-form-row button {
+      border-radius: 999px;
+      padding: 0 18px;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
     <section class="chat-card">
-      <div class="section-header">
-        <h1 class="section-title">Support Chats</h1>
-        <span class="flash-badge">Active</span>
+      <div class="section-header" style="margin-bottom:10px;">
+        <div class="ai-header-left">
+          <span class="ai-avatar-badge">AI</span>
+          <div>
+            <h1 class="section-title" style="font-size:16px;">AN ELECTRONICS AI</h1>
+            <div class="ai-subtitle">Instant Product, Order &amp; Review Assistant</div>
+          </div>
+        </div>
+        <div class="chat-header-actions">
+          <button type="button" class="clear-chat-btn" id="clearChatBtn">Clear</button>
+          <span class="flash-badge">Online</span>
+        </div>
       </div>
 
-      <div class="chat-thread" id="chatThread">
-        <div class="msg-bubble msg-support">Welcome to AN ELECTRONICS support. How can we assist with your order or device selection?</div>
+      <div class="chat-chips-row" id="chatChipsRow">
+        <button type="button" class="chat-chip" data-prompt="Show me top products and prices">Top Products</button>
+        <button type="button" class="chat-chip" data-prompt="Check my recent orders">My Orders</button>
+        <button type="button" class="chat-chip" data-prompt="How do I write a review for a delivered product?">Write Review</button>
+        <button type="button" class="chat-chip" data-prompt="What items are in my cart right now?">Check Cart</button>
       </div>
+
+      <div class="chat-thread" id="chatThread"></div>
 
       <form class="chat-form-row" id="chatSendForm">
-        <input type="text" id="chatMessageInput" placeholder="Type your message..." required />
-        <button type="submit" class="btn-primary">Send</button>
+        <input type="text" id="chatMessageInput" placeholder="Ask AI about products, prices, orders..." autocomplete="off" required />
+        <button type="submit" class="btn-primary" id="chatSubmitBtn">Send</button>
       </form>
     </section>
   </main>
 
-  <script src="js/products.js?v=13"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const form = document.getElementById("chatSendForm");
-      const input = document.getElementById("chatMessageInput");
-      const thread = document.getElementById("chatThread");
+    const CHAT_HISTORY_KEY = "anAiPageChatHistory";
+    // Optional: set your live AI backend URL (e.g. "/api/ai-chat")
+    const LIVE_AI_ENDPOINT = "";
 
-      form.addEventListener("submit", (e) => {
+    const DEFAULT_WELCOME = {
+      role: "assistant",
+      text: "Welcome to AN ELECTRONICS AI! Ask me to recommend devices, check your cart/orders, or help with product reviews.",
+      products: []
+    };
+
+    let messages = [];
+
+    function loadSavedChat() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CHAT_HISTORY_KEY) || "null");
+        if (Array.isArray(saved) && saved.length > 0) {
+          messages = saved;
+          return;
+        }
+      } catch {}
+      messages = [{ ...DEFAULT_WELCOME }];
+    }
+
+    function saveChat() {
+      try {
+        localStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(messages.slice(-40)));
+      } catch {}
+    }
+
+    function escapeSafe(str) {
+      if (typeof escapeHtml === "function") return escapeHtml(str);
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function priceLabel(val) {
+      if (typeof formatPrice === "function") return formatPrice(val);
+      return "৳" + Number(val || 0).toLocaleString();
+    }
+
+    function renderThread(showTyping) {
+      const thread = document.getElementById("chatThread");
+      if (!thread) return;
+
+      thread.innerHTML = "";
+
+      messages.forEach((msg) => {
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble " + (msg.role === "user" ? "msg-user" : "msg-support");
+
+        let html = "<div>" + escapeSafe(msg.text) + "</div>";
+
+        if (Array.isArray(msg.products) && msg.products.length > 0) {
+          html += '<div class="msg-product-list">';
+          msg.products.forEach((p) => {
+            html +=
+              '<a href="index.html" class="msg-product-item">' +
+                "<span>" + escapeSafe(p.name) + "</span>" +
+                '<span class="msg-product-price">' + escapeSafe(priceLabel(p.price)) + "</span>" +
+              "</a>";
+          });
+          html += "</div>";
+        }
+
+        bubble.innerHTML = html;
+        thread.appendChild(bubble);
+      });
+
+      if (showTyping) {
+        const typing = document.createElement("div");
+        typing.className = "msg-bubble msg-support";
+        typing.innerHTML = '<span class="ai-typing-dots"><span></span><span></span><span></span></span>';
+        thread.appendChild(typing);
+      }
+
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    async function buildLocalAiResponse(promptText) {
+      const q = promptText.toLowerCase();
+      const catalog = Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [];
+
+      // 1. Cart check
+      if (q.includes("cart") || q.includes("bag")) {
+        try {
+          const cart = JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
+          if (Array.isArray(cart) && cart.length > 0) {
+            const count = cart.reduce((s, item) => s + Number(item.qty || 1), 0);
+            return {
+              text: "You currently have " + count + " item(s) in your cart. Tap Cart in the bottom bar to review or checkout.",
+              products: []
+            };
+          }
+        } catch {}
+        return { text: "Your cart is currently empty. Browse Home to add electronics!", products: [] };
+      }
+
+      // 2. Orders check
+      if (q.includes("order") || q.includes("track") || q.includes("deliver")) {
+        if (typeof fetchCustomerOrders === "function") {
+          try {
+            const orders = await fetchCustomerOrders();
+            if (Array.isArray(orders) && orders.length > 0) {
+              const latest = orders[0];
+              return {
+                text:
+                  "You have " +
+                  orders.length +
+                  " order(s). Latest order (" +
+                  (latest.orderId || "N/A") +
+                  ") is currently \"" +
+                  (latest.stage || "processing") +
+                  "\". Open Orders in the menu for full details.",
+                products: []
+              };
+            }
+          } catch {}
+        }
+        return {
+          text: "Open the top-left menu and tap Orders to check live delivery stages for your purchases.",
+          products: []
+        };
+      }
+
+      // 3. Reviews help
+      if (q.includes("review") || q.includes("rate") || q.includes("star")) {
+        return {
+          text: "Once an order reaches Delivered status, go to Orders -> Write Review. After submitting a review, that product is automatically marked as Reviewed so you won't review it twice.",
+          products: []
+        };
+      }
+
+      // 4. Product search / recommendations
+      if (catalog.length > 0) {
+        const keywords = q.split(/\s+/).filter((w) => w.length > 2 && !["show", "what", "are", "the", "for", "and", "with", "have", "you", "prices", "price", "top", "products"].includes(w));
+        const matched = keywords.length > 0
+          ? catalog.filter((p) => {
+              const hay = ((p.name || "") + " " + (p.category || "")).toLowerCase();
+              return keywords.some((kw) => hay.includes(kw));
+            })
+          : [];
+
+        if (matched.length > 0) {
+          return {
+            text: "Here are matching items from AN ELECTRONICS:",
+            products: matched.slice(0, 4)
+          };
+        }
+
+        if (q.includes("product") || q.includes("buy") || q.includes("price") || q.includes("recommend") || q.includes("gadget") || q.includes("device")) {
+          return {
+            text: "Here are popular items currently available in our store:",
+            products: catalog.slice(0, 4)
+          };
+        }
+      }
+
+      return {
+        text: "I can help you find electronics from our catalog, check your cart or order status, or guide you through leaving a product review. Try asking about a product or your orders!",
+        products: []
+      };
+    }
+
+    async function sendUserMessage(rawText) {
+      const text = String(rawText || "").trim();
+      if (!text) return;
+
+      const submitBtn = document.getElementById("chatSubmitBtn");
+      messages.push({ role: "user", text, products: [] });
+      saveChat();
+      renderThread(true);
+
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        let replyObj = null;
+
+        if (LIVE_AI_ENDPOINT) {
+          const res = await fetch(LIVE_AI_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ messages })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && (data.reply || data.message)) {
+              replyObj = {
+                text: data.reply || data.message,
+                products: Array.isArray(data.products) ? data.products : []
+              };
+            }
+          }
+        }
+
+        if (!replyObj) {
+          await new Promise((r) => setTimeout(r, 320));
+          replyObj = await buildLocalAiResponse(text);
+        }
+
+        messages.push({
+          role: "assistant",
+          text: replyObj.text,
+          products: replyObj.products || []
+        });
+        saveChat();
+      } catch {
+        const fallback = await buildLocalAiResponse(text);
+        messages.push({
+          role: "assistant",
+          text: fallback.text,
+          products: fallback.products || []
+        });
+        saveChat();
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+        renderThread(false);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadSavedChat();
+      renderThread(false);
+
+      document.getElementById("chatSendForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
+        const input = document.getElementById("chatMessageInput");
+        if (!input) return;
         const text = input.value.trim();
         if (!text) return;
-
-        const userBubble = document.createElement("div");
-        userBubble.className = "msg-bubble msg-user";
-        userBubble.textContent = text;
-        thread.appendChild(userBubble);
         input.value = "";
+        sendUserMessage(text);
+      });
 
-        setTimeout(() => {
-          const reply = document.createElement("div");
-          reply.className = "msg-bubble msg-support";
-          reply.textContent = "Thanks for reaching out. Our team has received your note regarding \"" + text + "\".";
-          thread.appendChild(reply);
-        }, 500);
+      document.querySelectorAll(".chat-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const prompt = chip.getAttribute("data-prompt");
+          if (prompt) sendUserMessage(prompt);
+        });
+      });
+
+      document.getElementById("clearChatBtn")?.addEventListener("click", () => {
+        messages = [{ ...DEFAULT_WELCOME }];
+        saveChat();
+        renderThread(false);
       });
     });
   </script>
