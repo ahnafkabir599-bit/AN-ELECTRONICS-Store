@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>My Wishlist — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=35" />
+  <style>
+    .wish-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .wish-thumb {
+      width: 50px;
+      height: 50px;
+      aspect-ratio: 1 / 1;
+      border-radius: 9px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Wishlist (<span id="wishTotalCount">0</span>)</h1>
+        <a href="orders.html" class="view-all">← Orders</a>
+      </div>
+      <div id="customerWishlistList"><div class="meta-row">Loading wishlist...</div></div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
+  <script>
+    async function loadWishlistPage() {
+      const listEl = document.getElementById("customerWishlistList");
+      const countEl = document.getElementById("wishTotalCount");
+      const items = await fetchUserWishlist();
+
+      countEl.textContent = String(items.length);
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">Your wishlist is empty.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "wish-row";
+
+        const imgHtml = item.imageUrl
+          ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="wish-thumb" />'
+          : '<div class="wish-thumb" style="display:flex; align-items:center; justify-content:center; font-size:10px;">1:1</div>';
+
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px; cursor:pointer; min-width:0;" class="wish-open-area">' +
+            imgHtml +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:13.5px; font-weight:700;">' + escapeHtml(item.name) + "</div>" +
+              '<div class="meta-row" style="font-size:12px;">' + formatPrice(item.price || 0) + "</div>" +
+            "</div>" +
+          "</div>" +
+          '<button type="button" class="history-remove-btn" style="border:1px solid rgba(248,113,113,0.4); background:rgba(239,68,68,0.14); color:#fecaca; padding:5px 9px; border-radius:8px; font-size:11.5px; cursor:pointer;">Remove</button>';
+
+        row.querySelector(".wish-open-area").addEventListener("click", () => {
+          openProductDetailsPage(item);
+        });
+
+        row.querySelector("button").addEventListener("click", async () => {
+          await removeProductFromWishlist(item.docId || item.id);
+          showToast("Removed from wishlist");
+          loadWishlistPage();
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", loadWishlistPage);
+  </script>
+</body>
+</html>
