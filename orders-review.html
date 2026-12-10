@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Write Review — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
     .review-target-card {
       padding: 13px;
@@ -13,6 +13,25 @@
       border: 1px solid var(--border);
       margin-bottom: 10px;
       cursor: pointer;
+      transition: opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .review-target-card.reviewed-disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      border-color: rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.65);
+    }
+
+    .reviewed-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
     }
 
     .review-form-panel {
@@ -35,7 +54,7 @@
     }
 
     .star-btn {
-      padding: 7px 12px;
+      padding: 7px 11px;
       border-radius: 9px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -43,6 +62,9 @@
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .star-btn.active {
@@ -66,29 +88,21 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
     <section class="section">
       <div class="section-header">
         <h1 class="section-title">Write Review</h1>
-        <a href="orders.html" class="view-all">← Orders</a>
+        <a href="orders.html" class="view-all">Back to Orders</a>
       </div>
 
       <div class="review-form-panel" id="reviewFormPanel">
         <strong id="reviewProductHeading" style="font-size:14px;">Review Product</strong>
         <div class="star-picker-row" id="starPickerRow">
-          <button type="button" class="star-btn" data-star="1">1 ★</button>
-          <button type="button" class="star-btn" data-star="2">2 ★</button>
-          <button type="button" class="star-btn" data-star="3">3 ★</button>
-          <button type="button" class="star-btn" data-star="4">4 ★</button>
-          <button type="button" class="star-btn active" data-star="5">5 ★</button>
+          <button type="button" class="star-btn" data-star="1"><span>1</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" class="star-btn" data-star="2"><span>2</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" class="star-btn" data-star="3"><span>3</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" class="star-btn" data-star="4"><span>4</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
+          <button type="button" class="star-btn active" data-star="5"><span>5</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
         </div>
         <textarea id="reviewCommentInput" class="review-textarea" placeholder="Write your comment about this product..."></textarea>
         <button type="button" class="btn-primary" id="submitReviewBtn" style="width:100%;">Submit Review</button>
@@ -100,18 +114,123 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=35"></script>
-  <script src="js/firebase-init.js?v=35"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
+    const REVIEWED_STORAGE_KEY = "anReviewedOrderItems";
+
     let chosenOrderId = "";
     let chosenProduct = null;
     let chosenStars = 5;
+    let reviewedKeys = new Set();
+
+    function buildReviewItemKey(orderId, item) {
+      const prodPart = item.docId || item.id || item.name || "";
+      return String(orderId || "").trim() + "__" + String(prodPart).trim();
+    }
+
+    function loadLocalReviewedKeys() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(REVIEWED_STORAGE_KEY) || "[]");
+        if (Array.isArray(arr)) {
+          arr.forEach((k) => reviewedKeys.add(String(k)));
+        }
+      } catch {}
+    }
+
+    function saveLocalReviewedKey(key) {
+      reviewedKeys.add(String(key));
+      try {
+        localStorage.setItem(REVIEWED_STORAGE_KEY, JSON.stringify(Array.from(reviewedKeys)));
+      } catch {}
+    }
+
+    async function loadCloudReviewedKeys() {
+      if (!firebaseReady || !db) return;
+      try {
+        const user = getCurrentUserIdentity();
+        const snap = await db
+          .collection("reviews")
+          .where("customerEmail", "==", user.email)
+          .get();
+        snap.docs.forEach((doc) => {
+          const data = doc.data() || {};
+          if (data.orderId) {
+            reviewedKeys.add(
+              buildReviewItemKey(data.orderId, {
+                docId: data.productDocId,
+                id: data.productId,
+                name: data.productName
+              })
+            );
+          }
+        });
+      } catch (err) {
+        console.warn("Could not load existing reviews:", err);
+      }
+    }
+
+    function renderDeliveredReviewItems(orders) {
+      const listEl = document.getElementById("deliveredReviewList");
+      const delivered = orders.filter((o) => o.stage === "delivered");
+
+      if (delivered.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No delivered products ready for review yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      let totalItems = 0;
+
+      delivered.forEach((ord) => {
+        (ord.items || []).forEach((item) => {
+          totalItems += 1;
+          const itemKey = buildReviewItemKey(ord.orderId, item);
+          const isAlreadyReviewed = reviewedKeys.has(itemKey);
+
+          const card = document.createElement("div");
+          card.className = "review-target-card" + (isAlreadyReviewed ? " reviewed-disabled" : "");
+          card.setAttribute("aria-disabled", isAlreadyReviewed ? "true" : "false");
+
+          card.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+              "<strong>" + escapeHtml(item.name) + "</strong>" +
+              (isAlreadyReviewed
+                ? '<span class="reviewed-pill">Reviewed</span>'
+                : '<span class="view-all" style="font-size:12px;">Tap to Review</span>') +
+            "</div>" +
+            '<div class="meta-row" style="font-size:12px; margin-top:4px;">Order: ' + escapeHtml(ord.orderId) + " • " + formatPrice(item.price) + "</div>";
+
+          if (!isAlreadyReviewed) {
+            card.addEventListener("click", () => {
+              chosenOrderId = ord.orderId;
+              chosenProduct = item;
+              document.getElementById("reviewProductHeading").textContent =
+                "Review: " + item.name + " (" + ord.orderId + ")";
+              document.getElementById("reviewFormPanel").classList.add("show");
+              document.getElementById("reviewFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+          }
+
+          listEl.appendChild(card);
+        });
+      });
+
+      if (totalItems === 0) {
+        listEl.innerHTML = '<div class="meta-row">No delivered products ready for review yet.</div>';
+      }
+    }
 
     document.addEventListener("DOMContentLoaded", async () => {
-      const listEl = document.getElementById("deliveredReviewList");
       const panelEl = document.getElementById("reviewFormPanel");
-      const headingEl = document.getElementById("reviewProductHeading");
       const commentEl = document.getElementById("reviewCommentInput");
+      const submitBtn = document.getElementById("submitReviewBtn");
+
+      loadLocalReviewedKeys();
+      await loadCloudReviewedKeys();
+      const orders = await fetchCustomerOrders();
+      renderDeliveredReviewItems(orders);
 
       document.querySelectorAll(".star-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -121,56 +240,39 @@
         });
       });
 
-      document.getElementById("submitReviewBtn").addEventListener("click", async () => {
+      submitBtn.addEventListener("click", async () => {
         if (!chosenProduct) return;
         const text = commentEl.value.trim();
         if (!text) {
           showToast("Please write a comment.");
           return;
         }
-        await submitProductReview({
-          orderId: chosenOrderId,
-          productDocId: chosenProduct.docId || "",
-          productId: chosenProduct.id || 0,
-          productName: chosenProduct.name,
-          rating: chosenStars,
-          comment: text
-        });
-        commentEl.value = "";
-        panelEl.classList.remove("show");
-        showToast("Review submitted!");
-      });
 
-      const orders = await fetchCustomerOrders();
-      const delivered = orders.filter((o) => o.stage === "delivered");
-
-      if (delivered.length === 0) {
-        listEl.innerHTML = '<div class="meta-row">No delivered products ready for review yet.</div>';
-        return;
-      }
-
-      listEl.innerHTML = "";
-      delivered.forEach((ord) => {
-        (ord.items || []).forEach((item) => {
-          const card = document.createElement("div");
-          card.className = "review-target-card";
-          card.innerHTML =
-            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-              "<strong>" + escapeHtml(item.name) + "</strong>" +
-              '<span class="view-all" style="font-size:12px;">Tap to Review →</span>' +
-            "</div>" +
-            '<div class="meta-row" style="font-size:12px; margin-top:4px;">Order: ' + escapeHtml(ord.orderId) + " • " + formatPrice(item.price) + "</div>";
-
-          card.addEventListener("click", () => {
-            chosenOrderId = ord.orderId;
-            chosenProduct = item;
-            headingEl.textContent = "Review: " + item.name + " (" + ord.orderId + ")";
-            panelEl.classList.add("show");
-            panelEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        submitBtn.disabled = true;
+        try {
+          await submitProductReview({
+            orderId: chosenOrderId,
+            productDocId: chosenProduct.docId || "",
+            productId: chosenProduct.id || 0,
+            productName: chosenProduct.name,
+            rating: chosenStars,
+            comment: text
           });
 
-          listEl.appendChild(card);
-        });
+          const completedKey = buildReviewItemKey(chosenOrderId, chosenProduct);
+          saveLocalReviewedKey(completedKey);
+
+          commentEl.value = "";
+          chosenOrderId = "";
+          chosenProduct = null;
+          panelEl.classList.remove("show");
+          renderDeliveredReviewItems(orders);
+          showToast("Review submitted. Product is now marked as Reviewed.");
+        } catch (err) {
+          showToast("Could not submit review: " + err.message);
+        } finally {
+          submitBtn.disabled = false;
+        }
       });
     });
   </script>
