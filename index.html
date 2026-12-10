@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=29" />
+  <link rel="stylesheet" href="css/style.css?v=30" />
   <style>
     .search-history-block {
       display: none;
@@ -222,12 +222,25 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=29"></script>
-  <script src="js/firebase-init.js?v=29"></script>
+  <script src="js/products.js?v=30"></script>
+  <script src="js/firebase-init.js?v=30"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = ELECTRONICS_PRODUCTS.slice();
+
+    function openProductDetails(item) {
+      try {
+        sessionStorage.setItem("anSelectedProduct", JSON.stringify(item));
+      } catch {}
+      const targetUrl =
+        "gear-details.html?id=" +
+        encodeURIComponent(item.id) +
+        (item.docId ? "&docId=" + encodeURIComponent(item.docId) : "") +
+        "&query=" +
+        encodeURIComponent(item.name);
+      window.location.href = targetUrl;
+    }
 
     function getSearchHistory() {
       try {
@@ -297,6 +310,11 @@
         thumb.appendChild(badge);
       }
 
+      thumb.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        openProductDetails(item);
+      });
+
       const body = document.createElement("div");
       body.className = "product-body";
 
@@ -304,6 +322,10 @@
       titleLink.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
       titleLink.className = "product-title";
       titleLink.textContent = item.name;
+      titleLink.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        openProductDetails(item);
+      });
 
       const priceRow = document.createElement("div");
       priceRow.className = "price-row";
@@ -479,7 +501,7 @@
 
           row.addEventListener("click", (ev) => {
             ev.preventDefault();
-            window.location.href = row.href;
+            openProductDetails(item);
           });
 
           suggestList.appendChild(row);
