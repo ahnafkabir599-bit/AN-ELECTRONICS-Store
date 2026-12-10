@@ -4,206 +4,78 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sign In — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=11" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
   <style>
     @keyframes pureFadeIn {
-      0% {
-        opacity: 0;
-        filter: blur(6px);
-      }
-      100% {
-        opacity: 1;
-        filter: blur(0);
-      }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
 
-    @keyframes softItemFade {
-      0% {
-        opacity: 0;
-      }
-      100% {
-        opacity: 1;
-      }
-    }
-
-    @keyframes sparkDriftOne {
-      0% {
-        transform: translate3d(-18px, 16px, 0) scale(0.8);
-        opacity: 0.25;
-      }
-      50% {
-        transform: translate3d(24px, -22px, 0) scale(1.25);
-        opacity: 0.95;
-      }
-      100% {
-        transform: translate3d(-12px, -36px, 0) scale(0.85);
-        opacity: 0.3;
-      }
-    }
-
-    @keyframes sparkDriftTwo {
-      0% {
-        transform: translate3d(20px, -10px, 0) scale(1.1);
-        opacity: 0.35;
-      }
-      50% {
-        transform: translate3d(-26px, 18px, 0) scale(0.75);
-        opacity: 0.9;
-      }
-      100% {
-        transform: translate3d(14px, -28px, 0) scale(1.15);
-        opacity: 0.3;
-      }
-    }
-
-    @keyframes sparkStreakSweep {
-      0% {
-        transform: translateX(-140%) rotate(-12deg);
-        opacity: 0;
-      }
-      45% {
-        opacity: 0.65;
-      }
-      100% {
-        transform: translateX(240%) rotate(-12deg);
-        opacity: 0;
-      }
-    }
-
-    html.login-lock,
-    body.login-lock {
-      height: 100dvh;
-      max-height: 100dvh;
-      overflow: hidden !important;
-      overscroll-behavior: none;
-      padding-bottom: 0 !important;
-    }
-
-    .spark-field {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .blue-spark-orb {
-      position: absolute;
-      border-radius: 50%;
-      background: radial-gradient(circle, #ffffff 0%, #38bdf8 38%, rgba(59, 130, 246, 0.25) 70%, transparent 100%);
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.9), 0 0 32px rgba(59, 130, 246, 0.55);
-    }
-
-    .orb-a {
-      width: 9px;
-      height: 9px;
-      left: 16%;
-      bottom: 22%;
-      animation: sparkDriftOne 5.4s ease-in-out infinite;
-    }
-
-    .orb-b {
-      width: 12px;
-      height: 12px;
-      right: 18%;
-      bottom: 30%;
-      animation: sparkDriftTwo 6.2s ease-in-out infinite;
-    }
-
-    .orb-c {
-      width: 7px;
-      height: 7px;
-      left: 52%;
-      bottom: 14%;
-      animation: sparkDriftOne 4.8s ease-in-out 1.1s infinite;
-    }
-
-    .orb-d {
-      width: 10px;
-      height: 10px;
-      left: 28%;
-      top: 24%;
-      animation: sparkDriftTwo 6.8s ease-in-out 0.6s infinite;
-    }
-
-    .orb-e {
-      width: 8px;
-      height: 8px;
-      right: 26%;
-      top: 19%;
-      animation: sparkDriftOne 5.8s ease-in-out 1.6s infinite;
-    }
-
-    .spark-beam {
-      position: absolute;
-      top: 12%;
-      left: -35%;
-      width: 55%;
-      height: 180px;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.14), rgba(147, 197, 253, 0.24), transparent);
-      filter: blur(18px);
-      animation: sparkStreakSweep 7s ease-in-out infinite;
-    }
-
-    .login-full-stage {
+    .login-stage {
       position: relative;
       z-index: 2;
-      width: 100%;
-      height: 100dvh;
-      max-height: 100dvh;
-      padding: calc(14px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 24px) calc(22px + env(safe-area-inset-bottom, 0px));
+      min-height: 100dvh;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) clamp(14px, 4vw, 24px) calc(28px + env(safe-area-inset-bottom, 0px));
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
     }
 
     .auth-card {
       position: relative;
       overflow: hidden;
       width: 100%;
-      max-width: min(370px, 100%);
-      background: linear-gradient(165deg, rgba(16, 23, 40, 0.95), rgba(9, 14, 24, 0.98));
+      max-width: min(390px, 100%);
+      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(9, 14, 24, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 22px;
-      padding: 20px 16px;
+      padding: 22px 18px;
       box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 34px rgba(59, 130, 246, 0.24);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      animation: pureFadeIn 0.65s var(--ease-silk) both;
+      animation: pureFadeIn 0.35s var(--ease-silk) both;
     }
 
-    .auth-card::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 48%;
-      height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.14), transparent);
-      pointer-events: none;
-      animation: auraSweep 5.2s ease-in-out infinite;
+    .auth-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
 
     .auth-title {
       font-size: 20px;
       font-weight: 900;
-      letter-spacing: 0.4px;
-      text-align: center;
-      margin-bottom: 14px;
+      letter-spacing: 0.3px;
       background: linear-gradient(90deg, #ffffff 15%, #93c5fd 60%, #38bdf8 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      animation: softItemFade 0.6s var(--ease-silk) 0.1s both;
+    }
+
+    .auth-notice {
+      display: none;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .auth-notice.info {
+      display: block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    .auth-notice.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fecaca;
     }
 
     .field {
-      margin-bottom: 11px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.18s both;
-    }
-
-    .field:nth-of-type(2) {
-      animation-delay: 0.24s;
+      margin-bottom: 12px;
     }
 
     .field label {
@@ -211,227 +83,218 @@
       font-size: 12px;
       font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     .field input {
       width: 100%;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(20, 27, 45, 0.9);
-      color: var(--text);
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
-    }
-
-    .field input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
-      background: rgba(24, 33, 55, 0.95);
-    }
-
-    .slim-continue-btn {
-      width: 100%;
-      padding: 10px 14px;
-      margin-top: 2px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.3s both;
-    }
-
-    .divider-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      margin: 13px 0 11px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.35s both;
-    }
-
-    .divider-line::before,
-    .divider-line::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background: rgba(96, 165, 250, 0.18);
-    }
-
-    .social-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      animation: softItemFade 0.6s var(--ease-silk) 0.4s both;
-    }
-
-    .social-auth-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: rgba(20, 27, 45, 0.92);
       color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease, opacity 0.2s ease;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .social-auth-btn:hover {
+    .field input:focus {
       border-color: var(--accent);
-      background: #1b2744;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.24);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
 
-    .social-auth-btn:active {
-      opacity: 0.85;
+    .signin-submit-btn {
+      width: 100%;
+      padding: 10.5px 14px;
+      margin-top: 4px;
+      border-radius: 10px;
+      font-size: 13.5px;
     }
 
-    .social-icon-fade {
-      font-size: 15px;
-      transition: filter 0.25s ease;
+    .recovery-panel {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(20, 27, 45, 0.9);
+      border: 1px solid rgba(96, 165, 250, 0.24);
     }
 
-    .social-auth-btn:hover .social-icon-fade {
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.75));
+    .recovery-panel.show {
+      display: block;
     }
 
-    .auth-note-hint {
-      margin-top: 10px;
-      font-size: 11px;
-      color: var(--muted);
+    .recovery-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+
+    .recovery-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .recovery-actions a {
+      flex: 1;
+      min-width: 120px;
       text-align: center;
-      line-height: 1.4;
-      animation: softItemFade 0.6s var(--ease-silk) 0.45s both;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .auth-bottom-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(96, 165, 250, 0.14);
+      font-size: 12.5px;
     }
   </style>
 </head>
-<body class="login-lock">
-  <script>
-    document.documentElement.classList.add("login-lock");
-  </script>
-
-  <div class="spark-field" aria-hidden="true">
-    <div class="spark-beam"></div>
-    <span class="blue-spark-orb orb-a"></span>
-    <span class="blue-spark-orb orb-b"></span>
-    <span class="blue-spark-orb orb-c"></span>
-    <span class="blue-spark-orb orb-d"></span>
-    <span class="blue-spark-orb orb-e"></span>
-  </div>
-
-  <main class="login-full-stage">
+<body>
+  <main class="login-stage">
     <section class="auth-card">
-      <h1 class="auth-title">Sign In</h1>
-
-      <form id="emailLoginForm">
-        <div class="field">
-          <label for="loginName">Full Name</label>
-          <input type="text" id="loginName" placeholder="Your full name" required />
-        </div>
-        <div class="field">
-          <label for="loginEmail">Gmail / Email Address</label>
-          <input type="email" id="loginEmail" placeholder="you@gmail.com" required />
-        </div>
-        <button type="submit" class="btn-primary slim-continue-btn">Continue</button>
-      </form>
-
-      <div class="divider-line">or continue with</div>
-
-      <div class="social-stack">
-        <button type="button" class="social-auth-btn" id="googleSignInBtn">
-          <span class="social-icon-fade">🔵</span>
-          <span>Continue with Google</span>
-        </button>
-        <button type="button" class="social-auth-btn" id="facebookSignInBtn">
-          <span class="social-icon-fade">📘</span>
-          <span>Continue with Facebook</span>
-        </button>
+      <div class="auth-top-row">
+        <h1 class="auth-title">Sign In</h1>
+        <a href="index.html" class="view-all" style="font-size:12px;">← Home</a>
       </div>
 
-      <p class="auth-note-hint">
-        Direct device Google/Facebook OAuth & real inbox OTP require a backend or OAuth provider config.
-      </p>
+      <div class="auth-notice" id="authNotice" role="status"></div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+        </div>
+
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn-primary signin-submit-btn">Sign In</button>
+      </form>
+
+      <div class="recovery-panel" id="recoveryPanel">
+        <div class="recovery-title">Need help accessing your account?</div>
+        <div class="recovery-actions">
+          <a href="register.html" class="btn-outline">Sign Up</a>
+          <a href="forgot-password-lookup.html" class="btn-outline">Forgot Password</a>
+        </div>
+      </div>
+
+      <div class="auth-bottom-links">
+        <a href="register.html" class="view-all">Sign Up</a>
+        <a href="forgot-password-lookup.html" class="view-all">Forgot Password?</a>
+      </div>
     </section>
   </main>
 
-  <script src="js/products.js?v=11"></script>
+  <script src="js/products.js?v=25"></script>
   <script>
-    function processSignIn(provider, nameInput, emailInput) {
-      const cleanEmail = (emailInput || "").trim().toLowerCase();
-      if (!cleanEmail) return;
-
-      const cleanName = (nameInput || cleanEmail.split("@")[0] || "Member").trim();
-
-      let users = [];
-      try {
-        users = JSON.parse(localStorage.getItem("anStoreUsers") || "[]");
-      } catch {
-        users = [];
-      }
-
-      const existing = users.find((u) => u.email === cleanEmail);
-
-      sessionStorage.setItem(
-        "anPendingAuth",
-        JSON.stringify({
-          provider,
-          name: existing ? existing.name : cleanName,
-          email: cleanEmail,
-          isNew: !existing
-        })
-      );
-
-      if (!existing) {
-        showToast("New account detected. Complete registration...");
-        setTimeout(() => {
-          replacePage("register.html");
-        }, 550);
-        return;
-      }
-
-      if (!existing.gmailVerified) {
-        showToast("Please verify your Gmail address first.");
-        setTimeout(() => {
-          replacePage("verify-gmail.html");
-        }, 550);
-        return;
-      }
-
-      localStorage.setItem(
-        "anStoreSession",
-        JSON.stringify({ name: existing.name, email: existing.email, verified: true })
-      );
-      showToast("Signed in as " + existing.name);
-      setTimeout(() => {
-        replacePage("signed-in.html");
-      }, 450);
-    }
-
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("emailLoginForm").addEventListener("submit", (e) => {
+      const form = document.getElementById("loginForm");
+      const emailInput = document.getElementById("loginEmail");
+      const passwordInput = document.getElementById("loginPassword");
+      const notice = document.getElementById("authNotice");
+      const recoveryPanel = document.getElementById("recoveryPanel");
+
+      const registeredEmail = sessionStorage.getItem("anRegisteredEmail") || "";
+      if (registeredEmail) {
+        emailInput.value = registeredEmail;
+        sessionStorage.removeItem("anRegisteredEmail");
+      }
+
+      if (sessionStorage.getItem("anRegistrationSuccess") === "true") {
+        sessionStorage.removeItem("anRegistrationSuccess");
+        notice.className = "auth-notice info";
+        notice.textContent = "Your account has been created. Please sign in with your email and password.";
+      } else if (sessionStorage.getItem("anPasswordResetSuccess") === "true") {
+        sessionStorage.removeItem("anPasswordResetSuccess");
+        notice.className = "auth-notice info";
+        notice.textContent = "Your password has been updated. Please sign in with your new password.";
+      }
+
+      function showLoginError(message) {
+        notice.className = "auth-notice error";
+        notice.textContent = message;
+        recoveryPanel.classList.add("show");
+      }
+
+      form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = document.getElementById("loginName").value;
-        const email = document.getElementById("loginEmail").value;
-        processSignIn("email", name, email);
-      });
+        const email = emailInput.value.trim().toLowerCase();
+        const password = passwordInput.value;
 
-      document.getElementById("googleSignInBtn").addEventListener("click", () => {
-        const email = prompt("Enter Google account email:", "");
-        if (!email) return;
-        processSignIn("google", "", email);
-      });
+        if (!email || !password) {
+          showLoginError("Please enter both your email address and password.");
+          return;
+        }
 
-      document.getElementById("facebookSignInBtn").addEventListener("click", () => {
-        const email = prompt("Enter Facebook account email:", "");
-        if (!email) return;
-        processSignIn("facebook", "", email);
+        const users = getRegisteredUsers();
+        const matchedUser = users.find((u) => (u.email || "").toLowerCase() === email);
+
+        if (!matchedUser) {
+          showLoginError(
+            "No account was found with that email address. You can create a new account below."
+          );
+          return;
+        }
+
+        if (matchedUser.password !== password) {
+          showLoginError(
+            "Incorrect email or password. Please try again, reset your password, or sign up for a new account."
+          );
+          return;
+        }
+
+        let detailsAll = {};
+        try {
+          detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        } catch {
+          detailsAll = {};
+        }
+        const profileExtra = detailsAll[email] || {};
+        const fullName = matchedUser.name || profileExtra.name || "Customer";
+        const phone = matchedUser.phone || profileExtra.phone || "";
+        const address = matchedUser.address || profileExtra.address || "";
+
+        localStorage.setItem(
+          "anStoreSession",
+          JSON.stringify({
+            name: fullName,
+            email: matchedUser.email,
+            phone,
+            address,
+            loggedIn: true,
+            registered: true
+          })
+        );
+
+        localStorage.setItem(
+          "anStoreProfile",
+          JSON.stringify({
+            name: fullName,
+            email: matchedUser.email,
+            phone,
+            address
+          })
+        );
+
+        const returnTo = sessionStorage.getItem("anReturnAfterAuth");
+        sessionStorage.removeItem("anReturnAfterAuth");
+
+        showToast("Signed in successfully.");
+        setTimeout(() => {
+          replacePage(returnTo || "index.html");
+        }, 350);
       });
     });
   </script>
