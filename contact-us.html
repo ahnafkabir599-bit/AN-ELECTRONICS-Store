@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Contact Us — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=38" />
+  <style>
+    .contact-card {
+      margin-top: 16px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      box-shadow: var(--shadow);
+    }
+
+    .contact-info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+      margin: 12px 0 16px;
+    }
+
+    .contact-info-item {
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .contact-info-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .contact-info-val {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .contact-field {
+      margin-bottom: 11px;
+    }
+
+    .contact-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .contact-field input,
+    .contact-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .contact-field textarea {
+      min-height: 92px;
+      resize: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+        <a href="index.html" class="view-all">← Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="contact-card">
+      <h1 class="section-title" style="margin-bottom:4px;">Contact Us</h1>
+      <p class="meta-row" style="font-size:12.5px;">Reach out to AN ELECTRONICS for order support, product inquiries, or business assistance.</p>
+
+      <div class="contact-info-grid">
+        <div class="contact-info-item">
+          <div class="contact-info-label">Store Support Email</div>
+          <div class="contact-info-val">support@anelectronics.store</div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-label">Support Hours</div>
+          <div class="contact-info-val">Daily, 10:00 AM – 10:00 PM</div>
+        </div>
+        <div class="contact-info-item">
+          <div class="contact-info-label">Live Order &amp; Product Chat</div>
+          <div class="contact-info-val"><a href="customer-service.html" class="view-all">Open Customer Service Chat →</a></div>
+        </div>
+      </div>
+
+      <form id="contactUsForm">
+        <div class="contact-field">
+          <label for="contactNameInput">Your Name</label>
+          <input type="text" id="contactNameInput" placeholder="Enter your name" required />
+        </div>
+        <div class="contact-field">
+          <label for="contactPhoneOrEmail">Phone Number or Email</label>
+          <input type="text" id="contactPhoneOrEmail" placeholder="01XXXXXXXXX or email@example.com" required />
+        </div>
+        <div class="contact-field">
+          <label for="contactMessageInput">Message</label>
+          <textarea id="contactMessageInput" placeholder="Write your message here..." required></textarea>
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Send Message</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=38"></script>
+  <script src="js/firebase-init.js?v=38"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("contactUsForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = document.getElementById("contactNameInput").value.trim();
+        const contact = document.getElementById("contactPhoneOrEmail").value.trim();
+        const message = document.getElementById("contactMessageInput").value.trim();
+        if (!name || !contact || !message) return;
+
+        try {
+          if (firebaseReady && db) {
+            await db.collection("contactMessages").add({
+              name,
+              contact,
+              message,
+              createdAt: new Date().toLocaleString(),
+              createdAtMs: Date.now()
+            });
+          }
+          e.target.reset();
+          showToast("Message sent! We will get back to you soon.");
+        } catch (err) {
+          showToast("Could not send message: " + err.message);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
