@@ -68,6 +68,68 @@ function openProductDetailsPage(item) {
   window.location.href = targetUrl;
 }
 
+/* ---------- NOTICE BOARD (FIRESTORE) ---------- */
+
+async function fetchCloudNotices() {
+  if (!firebaseReady || !db) return [];
+  try {
+    const snap = await db.collection("notices").orderBy("orderIndex", "asc").get();
+    if (snap.empty) return [];
+    return snap.docs.map((doc, idx) => {
+      const data = doc.data() || {};
+      return {
+        docId: doc.id,
+        imageUrl: typeof data.imageUrl === "string" ? data.imageUrl : "",
+        text: typeof data.text === "string" ? data.text : "",
+        orderIndex: typeof data.orderIndex === "number" ? data.orderIndex : idx,
+        createdAtMs: Number(data.createdAtMs || 0)
+      };
+    });
+  } catch (err) {
+    console.warn("Failed to load notices:", err);
+    return [];
+  }
+}
+
+async function addCloudNotice({ imageUrl, text }) {
+  if (!firebaseReady || !db) throw new Error("Firestore is not initialized.");
+  const cleanImage = String(imageUrl || "").trim();
+  const cleanText = String(text || "").trim();
+  if (!cleanImage && !cleanText) {
+    throw new Error("Please upload a notice image or enter notice text.");
+  }
+
+  const existing = await fetchCloudNotices();
+  const nextOrderIndex =
+    existing.length > 0
+      ? Math.max(...existing.map((n) => Number(n.orderIndex || 0))) + 1
+      : 0;
+
+  const docRef = await db.collection("notices").add({
+    imageUrl: cleanImage,
+    text: cleanText,
+    orderIndex: nextOrderIndex,
+    createdAtMs: Date.now()
+  });
+  return docRef.id;
+}
+
+async function updateCloudNoticesOrder(orderedNotices) {
+  if (!firebaseReady || !db || !Array.isArray(orderedNotices)) return;
+  const batch = db.batch();
+  orderedNotices.forEach((notice, index) => {
+    if (!notice.docId) return;
+    const ref = db.collection("notices").doc(String(notice.docId));
+    batch.update(ref, { orderIndex: index });
+  });
+  await batch.commit();
+}
+
+async function deleteCloudNotice(docId) {
+  if (!firebaseReady || !db || !docId) return;
+  await db.collection("notices").doc(String(docId)).delete();
+}
+
 /* ---------- PRODUCTS ---------- */
 
 async function addCloudProduct(productData) {
@@ -276,9 +338,10 @@ async function fetchCustomerOrders() {
       const snap = await db.collection("orders").orderBy("createdAtMs", "desc").get();
       if (!snap.empty) {
         const all = snap.docs.map((d) => d.data());
-        const mine = user.email === "guest@anelectronics.local"
-          ? all
-          : all.filter((o) => String(o.customerEmail || "").toLowerCase() === user.email);
+        const mine =
+          user.email === "guest@anelectronics.local"
+            ? all
+            : all.filter((o) => String(o.customerEmail || "").toLowerCase() === user.email);
         if (mine.length > 0) {
           saveLocalOrders(mine);
           return mine;
@@ -389,4 +452,5 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
     createdAtMs: Date.now()
   });
   return true;
-}
+  }
+  
