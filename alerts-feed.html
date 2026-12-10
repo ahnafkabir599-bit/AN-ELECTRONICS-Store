@@ -3,35 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Alerts — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <title>Notifications — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=22" />
   <style>
-    .alerts-card {
-      position: relative;
-      overflow: hidden;
-      margin-top: 16px;
-      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 20px;
-      padding: 18px;
-      box-shadow: var(--shadow), var(--shadow-glow);
-      animation: pageFadeIn 1.1s var(--ease-silk) both;
-    }
-
-    .alert-row-box {
+    .notif-card {
       padding: 13px 14px;
-      border-radius: 13px;
+      border-radius: 12px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      margin-top: 10px;
-      animation: softFade 1s var(--ease-silk) both;
-    }
-
-    .alert-row-heading {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--accent);
-      margin-bottom: 3px;
+      margin-bottom: 10px;
     }
   </style>
 </head>
@@ -45,29 +25,48 @@
   </header>
 
   <main class="container">
-    <section class="alerts-card">
+    <section class="section">
       <div class="section-header">
-        <h1 class="section-title">Activity Alerts</h1>
-        <span class="flash-badge">New</span>
+        <h1 class="section-title">Notifications</h1>
+        <span class="flash-badge" id="notifCountBadge">0 Alerts</span>
       </div>
-
-      <div class="alert-row-box">
-        <div class="alert-row-heading">Flash Sale Active</div>
-        <div class="meta-row" style="font-size:12.5px;">Save up to 31% on audio gear, chargers, and wearables.</div>
-      </div>
-
-      <div class="alert-row-box">
-        <div class="alert-row-heading">Order Fulfillment</div>
-        <div class="meta-row" style="font-size:12.5px;">Orders are inspected and packed before dispatch.</div>
-      </div>
-
-      <div class="alert-row-box">
-        <div class="alert-row-heading">Account Status</div>
-        <div class="meta-row" style="font-size:12.5px;">Your profile and cart data are active on this device.</div>
-      </div>
+      <div id="notificationsList"></div>
     </section>
   </main>
 
-  <script src="js/products.js?v=14"></script>
+  <script src="js/products.js?v=22"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const listEl = document.getElementById("notificationsList");
+      const badgeEl = document.getElementById("notifCountBadge");
+
+      let notes = [];
+      try {
+        notes = JSON.parse(localStorage.getItem("anElectronicsNotifications") || "[]");
+      } catch {
+        notes = [];
+      }
+
+      badgeEl.textContent = notes.length + (notes.length === 1 ? " Alert" : " Alerts");
+
+      if (!Array.isArray(notes) || notes.length === 0) {
+        listEl.innerHTML = '<div class="meta-row" style="font-size:13px;">No order notifications yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      notes.forEach((n) => {
+        const card = document.createElement("div");
+        card.className = "notif-card";
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            '<strong style="font-size:13.5px; color:var(--text);">' + n.title + "</strong>" +
+            '<span class="meta-row">' + (n.time || "") + "</span>" +
+          "</div>" +
+          '<div class="meta-row" style="font-size:12.5px; color:#cbd5e1; margin-top:5px;">' + n.message + "</div>";
+        listEl.appendChild(card);
+      });
+    });
+  </script>
 </body>
 </html>
