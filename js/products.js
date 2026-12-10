@@ -186,6 +186,62 @@ function getActiveSession() {
   }
 }
 
+function isUserAuthenticated() {
+  const session = getActiveSession();
+  return Boolean(session && (session.email || session.loggedIn === true || session.registered === true));
+}
+
+function getProfileDeliveryInfo() {
+  const fallback = {
+    name: "Customer",
+    phone: "+880 1700-000000",
+    address: "Rupganj, Narayanganj, Dhaka Division, Bangladesh"
+  };
+
+  let profile = null;
+  let session = null;
+  let users = [];
+
+  try { profile = JSON.parse(localStorage.getItem("anStoreProfile") || "null"); } catch {}
+  try { session = JSON.parse(localStorage.getItem("anStoreSession") || "null"); } catch {}
+  try { users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]"); } catch {}
+
+  const matchedUser =
+    session && session.email && Array.isArray(users)
+      ? users.find((u) => (u.email || "").toLowerCase() === String(session.email).toLowerCase())
+      : null;
+
+  const directAddress =
+    localStorage.getItem("anProfileAddress") ||
+    localStorage.getItem("anUserAddress") ||
+    "";
+
+  const resolvedAddress =
+    (profile && (profile.address || profile.deliveryAddress || profile.location)) ||
+    (matchedUser && (matchedUser.address || matchedUser.deliveryAddress || matchedUser.location)) ||
+    (session && (session.address || session.deliveryAddress || session.location)) ||
+    directAddress ||
+    fallback.address;
+
+  const resolvedName =
+    (profile && (profile.name || profile.fullName)) ||
+    (matchedUser && (matchedUser.name || matchedUser.fullName)) ||
+    (session && (session.name || session.fullName)) ||
+    fallback.name;
+
+  const resolvedPhone =
+    (profile && (profile.phone || profile.mobile)) ||
+    (matchedUser && (matchedUser.phone || matchedUser.mobile)) ||
+    (session && (session.phone || session.mobile)) ||
+    fallback.phone;
+
+  return {
+    name: String(resolvedName).trim() || fallback.name,
+    phone: String(resolvedPhone).trim() || fallback.phone,
+    address: String(resolvedAddress).trim() || fallback.address
+  };
+}
+
 function replacePage(url) {
   window.location.replace(url);
 }
@@ -194,14 +250,13 @@ function signOutToLogin() {
   localStorage.removeItem("anStoreSession");
   sessionStorage.removeItem("anPendingAuth");
   sessionStorage.removeItem("anPendingVerification");
-  window.location.replace("login.html");
+  window.location.replace("signin-account.html");
 }
 
 function enforceSessionGuard(protectedPage = false) {
-  const session = getActiveSession();
-  const hasSession = Boolean(session && session.email);
+  const hasSession = isUserAuthenticated();
   if (protectedPage && !hasSession) {
-    window.location.replace("login.html");
+    window.location.replace("signup-account.html");
     return false;
   }
   return hasSession;
@@ -236,8 +291,7 @@ function upgradeHeaderBranding() {
   if (!mainHeader) return;
 
   const searchForm = mainHeader.querySelector("form.search-box");
-  const session = getActiveSession();
-  const isLoggedIn = Boolean(session && session.email);
+  const loggedIn = isUserAuthenticated();
 
   mainHeader.innerHTML = "";
 
@@ -256,9 +310,9 @@ function upgradeHeaderBranding() {
   dropdown.setAttribute("role", "menu");
 
   const items = [
-    { label: "Profile", href: isLoggedIn ? "profile.html" : "login.html" },
-    { label: "Orders", href: isLoggedIn ? "orders.html" : "login.html" },
-    { label: "Refer and Earn", href: isLoggedIn ? "refer.html" : "login.html" }
+    { label: "Profile", href: loggedIn ? "profile.html" : "signup-account.html" },
+    { label: "Orders", href: loggedIn ? "orders.html" : "signup-account.html" },
+    { label: "Sign In", href: "signin-account.html" }
   ];
 
   items.forEach((it) => {
@@ -321,9 +375,11 @@ function injectScreenPinnedDock() {
     "profile.html",
     "login.html",
     "register.html",
-    "verify-gmail.html",
-    "account-verified.html",
-    "signed-in.html"
+    "signup-account.html",
+    "signin-account.html",
+    "forgot-password-lookup.html",
+    "reset-email-verify.html",
+    "set-new-password.html"
   ];
   if (excluded.includes(file)) return;
 
@@ -391,8 +447,7 @@ function renderRecentOrderBox(containerId = "recentOrderBox") {
   }
 
   if (!Array.isArray(orders) || orders.length === 0) {
-    box.innerHTML =
-      '<div class="meta-row" style="font-size:12.5px;">No recent orders yet.</div>';
+    box.innerHTML = '<div class="meta-row" style="font-size:12.5px;">No recent orders yet.</div>';
     return;
   }
 
@@ -401,7 +456,7 @@ function renderRecentOrderBox(containerId = "recentOrderBox") {
     '<div style="padding:14px; border-radius:13px; background:var(--surface-elevated); border:1px solid rgba(56,189,248,0.28);">' +
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
         '<strong style="font-size:13.5px; color:var(--text);">Recent Order: ' + latest.orderId + "</strong>" +
-        '<span class="flash-badge">' + (latest.status || "Confirmed") + "</span>" +
+        '<span class="flash-badge">' + (latest.deliveryStatus || latest.status || "Confirmed") + "</span>" +
       "</div>" +
       '<div class="meta-row" style="font-size:12px;">Delivery Place: ' + latest.deliveryPlace + "</div>" +
       '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + latest.paymentMethod + " • " + (latest.createdAt || "") + "</div>" +
