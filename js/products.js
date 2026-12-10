@@ -175,7 +175,7 @@ function showToast(message) {
 
   setTimeout(() => {
     toast.classList.add("toast-hide");
-    setTimeout(() => toast.remove(), 260);
+    setTimeout(() => toast.remove(), 240);
   }, 1900);
 }
 
@@ -201,7 +201,6 @@ function signOutToLogin() {
 function enforceSessionGuard(protectedPage = false) {
   const session = getActiveSession();
   const hasSession = Boolean(session && session.email);
-
   if (protectedPage && !hasSession) {
     window.location.replace("login.html");
     return false;
@@ -216,37 +215,82 @@ window.addEventListener("pageshow", () => {
   }
 });
 
+function injectAmbientSparks() {
+  if (document.querySelector(".ambient-sparks")) return;
+  const wrap = document.createElement("div");
+  wrap.className = "ambient-sparks";
+  wrap.setAttribute("aria-hidden", "true");
+  wrap.innerHTML =
+    '<span class="spark-dot sd-1"></span>' +
+    '<span class="spark-dot sd-2"></span>' +
+    '<span class="spark-dot sd-3"></span>' +
+    '<span class="spark-dot sd-4"></span>' +
+    '<span class="spark-dot sd-5"></span>';
+  document.body.prepend(wrap);
+}
+
 function upgradeHeaderBranding() {
   const topBar = document.querySelector(".top-bar");
-  if (topBar) {
-    topBar.remove();
-  }
+  if (topBar) topBar.remove();
 
   const mainHeader = document.querySelector(".main-header");
   if (!mainHeader) return;
 
   const searchForm = mainHeader.querySelector("form.search-box");
   const session = getActiveSession();
-  const profileHref = session && session.email ? "profile.html" : "login.html";
+  const isLoggedIn = Boolean(session && session.email);
 
   mainHeader.innerHTML = "";
 
+  // Left: Three-Line Hamburger Menu Button (Profile, Orders, Refer and Earn - No Emojis)
   const leftSlot = document.createElement("div");
   leftSlot.className = "header-left-slot";
 
-  const profileLink = document.createElement("a");
-  profileLink.href = profileHref;
-  profileLink.className = "icon-btn profile-only";
-  profileLink.setAttribute("aria-label", "Profile");
-  profileLink.title = "Profile";
+  const menuBtn = document.createElement("button");
+  menuBtn.type = "button";
+  menuBtn.className = "hamburger-btn";
+  menuBtn.setAttribute("aria-label", "Menu");
+  menuBtn.setAttribute("aria-expanded", "false");
+  menuBtn.innerHTML = "<span></span><span></span><span></span>";
 
-  const profileIcon = document.createElement("span");
-  profileIcon.className = "nav-emoji";
-  profileIcon.textContent = "👤";
+  const dropdown = document.createElement("div");
+  dropdown.className = "home-nav-dropdown";
+  dropdown.setAttribute("role", "menu");
 
-  profileLink.appendChild(profileIcon);
-  leftSlot.appendChild(profileLink);
+  const items = [
+    { label: "Profile", href: isLoggedIn ? "profile.html" : "login.html" },
+    { label: "Orders", href: isLoggedIn ? "orders.html" : "login.html" },
+    { label: "Refer and Earn", href: isLoggedIn ? "refer.html" : "login.html" }
+  ];
 
+  items.forEach((it) => {
+    const link = document.createElement("a");
+    link.href = it.href;
+    link.className = "home-nav-item";
+    link.textContent = it.label;
+    dropdown.appendChild(link);
+  });
+
+  menuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const next = !dropdown.classList.contains("show");
+    dropdown.classList.toggle("show", next);
+    menuBtn.classList.toggle("open", next);
+    menuBtn.setAttribute("aria-expanded", String(next));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!leftSlot.contains(e.target)) {
+      dropdown.classList.remove("show");
+      menuBtn.classList.remove("open");
+      menuBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  leftSlot.appendChild(menuBtn);
+  leftSlot.appendChild(dropdown);
+
+  // Center: AN ELECTRONICS Logo
   const brandLink = document.createElement("a");
   brandLink.href = "index.html";
   brandLink.className = "brand-center";
@@ -262,35 +306,98 @@ function upgradeHeaderBranding() {
   brandLink.appendChild(spark);
   brandLink.appendChild(wordmark);
 
-  const actions = document.createElement("div");
-  actions.className = "header-actions";
-
-  const cartLink = document.createElement("a");
-  cartLink.href = "cart.html";
-  cartLink.className = "icon-btn";
-  cartLink.setAttribute("aria-label", "Shopping Cart");
-  cartLink.title = "Cart";
-
-  const cartIcon = document.createElement("span");
-  cartIcon.className = "nav-emoji";
-  cartIcon.textContent = "🛒";
-
-  const countSpan = document.createElement("span");
-  countSpan.id = "cartCount";
-  countSpan.className = "cart-badge-num";
-  countSpan.textContent = "0";
-
-  cartLink.appendChild(cartIcon);
-  cartLink.appendChild(countSpan);
-  actions.appendChild(cartLink);
+  // Right Spacer (Cart removed from upper right corner)
+  const rightSpacer = document.createElement("div");
+  rightSpacer.className = "header-right-spacer";
 
   mainHeader.appendChild(leftSlot);
   mainHeader.appendChild(brandLink);
-  mainHeader.appendChild(actions);
+  mainHeader.appendChild(rightSpacer);
 
   if (searchForm) {
     mainHeader.appendChild(searchForm);
   }
+}
+
+function injectBottomDock() {
+  const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const authPages = ["login.html", "register.html", "verify-gmail.html", "account-verified.html", "signed-in.html"];
+  if (authPages.includes(file)) return;
+  if (document.querySelector(".bottom-dock-bar")) return;
+
+  const dock = document.createElement("nav");
+  dock.className = "bottom-dock-bar";
+  dock.setAttribute("aria-label", "Bottom Navigation");
+
+  const homeActive = file === "" || file === "index.html" ? " active" : "";
+  const cartActive = file === "cart.html" ? " active" : "";
+
+  dock.innerHTML =
+    '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
+      '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
+    "</a>" +
+    '<button type="button" class="dock-item" id="dockChatsBtn" aria-label="Chats">' +
+      '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+    "</button>" +
+    '<button type="button" class="dock-item" id="dockNotifBtn" aria-label="Notifications">' +
+      '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+    "</button>" +
+    '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
+      '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
+      '<span class="dock-badge" id="cartCount">0</span>' +
+    "</a>";
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "dock-sheet-backdrop";
+  backdrop.innerHTML = '<div class="dock-sheet" id="dockSheetContent"></div>';
+
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) {
+      backdrop.classList.remove("open");
+    }
+  });
+
+  document.body.appendChild(backdrop);
+  document.body.appendChild(dock);
+
+  const sheetContent = document.getElementById("dockSheetContent");
+
+  document.getElementById("dockChatsBtn").addEventListener("click", () => {
+    sheetContent.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<strong style="font-size:14px;">Support Chat</strong>' +
+        '<span class="flash-badge">Online</span>' +
+      "</div>" +
+      '<p class="meta-row" style="font-size:12.5px; margin-bottom:10px;">Need help choosing chargers, earbuds, or tracking an order?</p>' +
+      '<div style="display:flex; gap:8px;">' +
+        '<input type="text" id="quickChatInput" placeholder="Write a message..." style="flex:1; padding:8px 11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-elevated); color:var(--text); font-size:12.5px; outline:none;" />' +
+        '<button type="button" id="quickChatSend" class="btn-primary" style="padding:8px 14px; font-size:12px;">Send</button>' +
+      "</div>";
+    backdrop.classList.add("open");
+
+    document.getElementById("quickChatSend").addEventListener("click", () => {
+      const inp = document.getElementById("quickChatInput");
+      if (!inp.value.trim()) return;
+      inp.value = "";
+      backdrop.classList.remove("open");
+      showToast("Message sent to AN ELECTRONICS support");
+    });
+  });
+
+  document.getElementById("dockNotifBtn").addEventListener("click", () => {
+    sheetContent.innerHTML =
+      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
+        '<strong style="font-size:14px;">Notifications</strong>' +
+        '<span class="meta-row">Latest</span>' +
+      "</div>" +
+      '<div style="padding:9px 11px; border-radius:10px; background:var(--surface-elevated); border:1px solid var(--border); margin-bottom:8px; font-size:12px;">' +
+        '<strong style="color:var(--accent);">Flash Tech Drop</strong><div class="meta-row" style="margin-top:2px;">Up to 31% off ANC Earbuds & GaN Chargers today.</div>' +
+      "</div>" +
+      '<div style="padding:9px 11px; border-radius:10px; background:var(--surface-elevated); border:1px solid var(--border); font-size:12px;">' +
+        '<strong>Fast Dispatch Active</strong><div class="meta-row" style="margin-top:2px;">Orders placed before 5 PM ship same day.</div>' +
+      "</div>";
+    backdrop.classList.add("open");
+  });
 }
 
 function initSearchForms() {
@@ -307,7 +414,10 @@ function initSearchForms() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  injectAmbientSparks();
   upgradeHeaderBranding();
+  injectBottomDock();
   updateCartBadge(false);
   initSearchForms();
 });
+    
