@@ -4,7 +4,104 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=27" />
+  <link rel="stylesheet" href="css/style.css?v=28" />
+  <style>
+    .search-history-block {
+      display: none;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.16);
+    }
+
+    .search-history-block.has-items {
+      display: block;
+    }
+
+    .history-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .history-heading {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .history-clear-all-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .history-clear-all-btn:hover {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.12);
+    }
+
+    .history-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .history-query-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      padding: 2px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-query-btn:hover {
+      color: var(--accent);
+    }
+
+    .history-remove-btn {
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .history-remove-btn:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(248, 113, 113, 0.65);
+    }
+  </style>
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -32,7 +129,15 @@
   </header>
 
   <main class="container">
-    <section class="search-suggestions-panel" id="searchSuggestionsPanel" aria-label="Search Recommendations">
+    <section class="search-suggestions-panel" id="searchSuggestionsPanel" aria-label="Search History and Recommendations">
+      <div class="search-history-block" id="searchHistoryBlock">
+        <div class="history-top-bar">
+          <span class="history-heading">Search History</span>
+          <button type="button" class="history-clear-all-btn" id="clearAllHistoryBtn">Clear All</button>
+        </div>
+        <div class="history-chip-list" id="historyList"></div>
+      </div>
+
       <div class="suggest-header" id="suggestHeaderTitle">Popular Recommendations</div>
       <div id="suggestList"></div>
     </section>
@@ -115,8 +220,46 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=27"></script>
+  <script src="js/products.js?v=28"></script>
   <script>
+    const SEARCH_HISTORY_KEY = "anSearchHistory";
+    const MAX_HISTORY_ITEMS = 8;
+
+    function getSearchHistory() {
+      try {
+        const list = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || "[]");
+        return Array.isArray(list) ? list.filter((item) => typeof item === "string" && item.trim()) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveSearchHistory(list) {
+      try {
+        localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY_ITEMS)));
+      } catch {}
+    }
+
+    function addSearchHistoryItem(query) {
+      const clean = String(query || "").trim();
+      if (!clean) return;
+      const current = getSearchHistory().filter(
+        (item) => item.toLowerCase() !== clean.toLowerCase()
+      );
+      current.unshift(clean);
+      saveSearchHistory(current);
+    }
+
+    function removeSearchHistoryItem(queryToRemove) {
+      const target = String(queryToRemove || "").toLowerCase();
+      const updated = getSearchHistory().filter((item) => item.toLowerCase() !== target);
+      saveSearchHistory(updated);
+    }
+
+    function clearAllSearchHistory() {
+      saveSearchHistory([]);
+    }
+
     function resetHomeSearchBar() {
       try {
         sessionStorage.removeItem("anLastSearchQuery");
@@ -217,11 +360,68 @@
       const searchInput = document.getElementById("homeSearchInput");
       const searchForm = document.getElementById("homeSearchForm");
       const panel = document.getElementById("searchSuggestionsPanel");
+      const historyBlock = document.getElementById("searchHistoryBlock");
+      const historyList = document.getElementById("historyList");
+      const clearAllBtn = document.getElementById("clearAllHistoryBtn");
       const suggestList = document.getElementById("suggestList");
       const suggestTitle = document.getElementById("suggestHeaderTitle");
       const footer = document.getElementById("siteFooter");
 
       resetHomeSearchBar();
+
+      function renderSearchHistory(rawFilter) {
+        const filterText = (rawFilter || "").trim().toLowerCase();
+        const items = getSearchHistory().filter((q) =>
+          filterText ? q.toLowerCase().includes(filterText) : true
+        );
+
+        historyList.innerHTML = "";
+
+        if (items.length === 0) {
+          historyBlock.classList.remove("has-items");
+          return;
+        }
+
+        historyBlock.classList.add("has-items");
+
+        items.forEach((term) => {
+          const row = document.createElement("div");
+          row.className = "history-row";
+
+          const queryBtn = document.createElement("button");
+          queryBtn.type = "button";
+          queryBtn.className = "history-query-btn";
+          queryBtn.textContent = "🕒 " + term;
+          queryBtn.addEventListener("click", () => {
+            addSearchHistoryItem(term);
+            sessionStorage.setItem("anLastSearchQuery", term);
+            window.location.href = "catalog-results.html?q=" + encodeURIComponent(term);
+          });
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "history-remove-btn";
+          removeBtn.setAttribute("aria-label", "Remove " + term + " from search history");
+          removeBtn.textContent = "Remove";
+          removeBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            removeSearchHistoryItem(term);
+            renderSearchHistory(searchInput ? searchInput.value : "");
+          });
+
+          row.appendChild(queryBtn);
+          row.appendChild(removeBtn);
+          historyList.appendChild(row);
+        });
+      }
+
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          clearAllSearchHistory();
+          renderSearchHistory(searchInput ? searchInput.value : "");
+        });
+      }
 
       function renderRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
@@ -265,9 +465,25 @@
         });
       }
 
+      if (searchForm) {
+        searchForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const query = searchInput ? searchInput.value.trim() : "";
+          if (query) {
+            addSearchHistoryItem(query);
+            sessionStorage.setItem("anLastSearchQuery", query);
+            window.location.href = "catalog-results.html?q=" + encodeURIComponent(query);
+          } else {
+            sessionStorage.removeItem("anLastSearchQuery");
+            window.location.href = "catalog-results.html";
+          }
+        });
+      }
+
       function enterSearchFocus() {
         document.body.classList.add("search-focus-active");
         if (footer) footer.style.display = "none";
+        renderSearchHistory(searchInput ? searchInput.value : "");
         renderRecommendations(searchInput ? searchInput.value : "");
       }
 
@@ -283,6 +499,7 @@
           if (!document.body.classList.contains("search-focus-active")) {
             enterSearchFocus();
           }
+          renderSearchHistory(searchInput.value);
           renderRecommendations(searchInput.value);
         });
       }
