@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Product Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
     .detail-card,
     .reviews-comment-box {
-      margin-top: 16px;
+      margin-top: 12px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 18px;
@@ -16,7 +16,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Adjustable image container that adapts to image height */
     .detail-hero-box {
       position: relative;
       width: 100%;
@@ -128,31 +127,18 @@
       line-height: 1.45;
       margin-bottom: 8px;
     }
-
-    .comment-only-item:last-child {
-      margin-bottom: 0;
-    }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
-    <div style="margin-top:14px;">
-      <a href="index.html" class="view-all">← Back to Store</a>
+    <div>
+      <a href="index.html" class="view-all">Back to Store</a>
     </div>
 
     <section class="detail-card" id="productDetailCard">
       <div class="meta-row">Loading product details...</div>
     </section>
 
-    <!-- Shown ONLY when customer reviews exist -->
     <section class="reviews-comment-box" id="productCommentsSection" style="display:none;">
       <h2 class="section-title" style="font-size:15px; margin-bottom:10px;">Customer Comments</h2>
       <div id="productCommentsList"></div>
@@ -161,8 +147,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=35"></script>
-  <script src="js/firebase-init.js?v=35"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
     async function resolveClickedProduct() {
       const params = new URLSearchParams(window.location.search);
@@ -216,6 +203,7 @@
         });
       }
       saveCart(cart);
+      if (window.updateShellCartBadge) window.updateShellCartBadge();
       showToast(product.name + " added to cart");
     }
 
@@ -322,7 +310,6 @@
         });
       }
 
-      // Load ONLY review comments under the product if reviews exist
       const reviews = await fetchProductReviews(product);
       if (Array.isArray(reviews) && reviews.length > 0) {
         const sectionEl = document.getElementById("productCommentsSection");
