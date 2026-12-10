@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chats — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=13" />
+  <style>
+    .chat-card {
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: pageFadeIn 1.05s var(--ease-silk) both;
+    }
+
+    .chat-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .msg-bubble {
+      max-width: 85%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      animation: softFade 0.95s var(--ease-silk) both;
+    }
+
+    .msg-support {
+      align-self: flex-start;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .chat-form-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-form-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .chat-form-row input:focus {
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="chat-card">
+      <div class="section-header">
+        <h1 class="section-title">Support Chats</h1>
+        <span class="flash-badge">Active</span>
+      </div>
+
+      <div class="chat-thread" id="chatThread">
+        <div class="msg-bubble msg-support">Welcome to AN ELECTRONICS support. How can we assist with your order or device selection?</div>
+      </div>
+
+      <form class="chat-form-row" id="chatSendForm">
+        <input type="text" id="chatMessageInput" placeholder="Type your message..." required />
+        <button type="submit" class="btn-primary">Send</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=13"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("chatSendForm");
+      const input = document.getElementById("chatMessageInput");
+      const thread = document.getElementById("chatThread");
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+
+        const userBubble = document.createElement("div");
+        userBubble.className = "msg-bubble msg-user";
+        userBubble.textContent = text;
+        thread.appendChild(userBubble);
+        input.value = "";
+
+        setTimeout(() => {
+          const reply = document.createElement("div");
+          reply.className = "msg-bubble msg-support";
+          reply.textContent = "Thanks for reaching out. Our team has received your note regarding \"" + text + "\".";
+          thread.appendChild(reply);
+        }, 500);
+      });
+    });
+  </script>
+</body>
+</html>
