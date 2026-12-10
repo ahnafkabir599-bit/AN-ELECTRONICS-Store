@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=26" />
+  <link rel="stylesheet" href="css/style.css?v=29" />
   <style>
     .checkout-font {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -246,7 +246,10 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=26"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=29"></script>
+  <script src="js/firebase-init.js?v=29"></script>
   <script>
     function pushOrderNotification(title, message) {
       try {
@@ -371,7 +374,7 @@
 
       updateTotalsUI();
 
-      confirmBtn.addEventListener("click", () => {
+      confirmBtn.addEventListener("click", async () => {
         if (!profileInfo.hasCompleteDeliveryInfo) {
           showToast("Please complete your Name, Phone Number, and Address on your profile first.");
           return;
@@ -390,6 +393,8 @@
         const draftOrder = {
           orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
           createdAt: new Date().toLocaleString(),
+          createdAtMs: Date.now(),
+          customerEmail: profileInfo.email || "",
           deliveryZone: chosenZone.zone,
           deliveryCharge: chosenZone.charge,
           deliveryPlace: profileInfo.address,
@@ -421,6 +426,8 @@
           localStorage.setItem("anElectronicsOrders", JSON.stringify(existingOrders));
           sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
         } catch {}
+
+        await saveCloudOrder(codOrder);
 
         pushOrderNotification(
           "Order Confirmed (" + codOrder.orderId + ")",
