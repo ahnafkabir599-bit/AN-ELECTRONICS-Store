@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Admin Panel — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=29" />
+  <style>
+    .admin-gate-card,
+    .admin-panel-wrap {
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+
+    .admin-tab-btn {
+      padding: 10px 8px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .admin-tab-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--text);
+    }
+
+    .admin-view {
+      display: none;
+    }
+
+    .admin-view.active {
+      display: block;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9.5px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(20, 27, 45, 0.92);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .new-order-alert {
+      display: none;
+      margin-bottom: 12px;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #dcfce7;
+      font-size: 12.5px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .new-order-alert.show {
+      display: flex;
+    }
+
+    .order-card-item {
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .chat-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .customer-thread-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .customer-pill-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .customer-pill-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .chat-thread-box {
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(9, 13, 24, 0.9);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .chat-bubble.customer {
+      align-self: flex-start;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .chat-bubble.admin {
+      align-self: flex-end;
+      background: rgba(37, 99, 235, 0.35);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .chat-reply-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-reply-form input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="admin-gate-card" id="adminGateCard">
+      <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, orders, and customer chats.</p>
+      <form id="adminGateForm">
+        <div class="field">
+          <label for="adminPassInput">Admin Passcode</label>
+          <input type="password" id="adminPassInput" placeholder="Enter admin passcode" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Unlock Admin Panel</button>
+      </form>
+    </section>
+
+    <section class="admin-panel-wrap" id="adminPanelWrap" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h1 class="section-title">Store Admin</h1>
+        <button type="button" class="btn-outline" id="lockAdminBtn" style="padding:6px 12px; font-size:12px;">Lock</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button type="button" class="admin-tab-btn active" data-view="productsView">Add Product</button>
+        <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
+        <button type="button" class="admin-tab-btn" data-view="chatsView">Chats</button>
+      </div>
+
+      <!-- 1. ADD PRODUCT -->
+      <div class="admin-view active" id="productsView">
+        <form id="addProductForm">
+          <div class="field">
+            <label for="prodName">Product Name</label>
+            <input type="text" id="prodName" placeholder="e.g. Wireless Gaming Headset" required />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="prodCategory">Category</label>
+              <select id="prodCategory">
+                <option value="audio">Audio & Buds</option>
+                <option value="chargers">Chargers & Power</option>
+                <option value="wearables">Smartwatches</option>
+                <option value="gaming">Gaming Gear</option>
+                <option value="accessories">Tech Accessories</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="prodIcon">Emoji / Icon</label>
+              <input type="text" id="prodIcon" value="🎧" maxlength="4" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="prodPrice">Price (৳)</label>
+              <input type="number" id="prodPrice" min="1" placeholder="1990" required />
+            </div>
+            <div class="field">
+              <label for="prodOldPrice">Old Price (৳)</label>
+              <input type="number" id="prodOldPrice" min="0" placeholder="2500" />
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="prodDiscount">Discount Tag</label>
+              <input type="text" id="prodDiscount" placeholder="-20%" />
+            </div>
+            <div class="field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
+              <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
+                <input type="checkbox" id="prodFlashSale" style="width:auto;" />
+                <span>Show in Flash Sale</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prodDesc">Description</label>
+            <textarea id="prodDesc" rows="2" placeholder="Key specs and features..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Publish Product to Store</button>
+        </form>
+      </div>
+
+      <!-- 2. ORDERS & ALERTS -->
+      <div class="admin-view" id="ordersView">
+        <div class="new-order-alert" id="newOrderAlert">
+          <span id="newOrderAlertText">New order received!</span>
+          <button type="button" class="history-remove-btn" id="dismissOrderAlertBtn">Dismiss</button>
+        </div>
+        <div id="adminOrdersList"></div>
+      </div>
+
+      <!-- 3. CUSTOMER CHATS -->
+      <div class="admin-view" id="chatsView">
+        <div class="chat-layout">
+          <div class="customer-thread-list" id="customerThreadList"></div>
+          <div class="chat-thread-box" id="adminChatThreadBox">
+            <div class="meta-row">Select a customer conversation above to view and reply.</div>
+          </div>
+          <form class="chat-reply-form" id="adminReplyForm">
+            <input type="text" id="adminReplyInput" placeholder="Write a message to customer..." required />
+            <button type="submit" class="btn-primary">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=29"></script>
+  <script src="js/firebase-init.js?v=29"></script>
+  <script>
+    const ADMIN_PASSCODE = "ADMIN123";
+    const CATEGORY_LABELS = {
+      audio: "Audio & Buds",
+      chargers: "Chargers & Power",
+      wearables: "Smartwatches",
+      gaming: "Gaming Gear",
+      accessories: "Tech Accessories"
+    };
+
+    let selectedCustomerEmail = "";
+    let allChatMessages = [];
+    let knownOrderIds = new Set();
+    let initialOrdersLoaded = false;
+
+    function playOrderBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          ctx.close();
+        }, 220);
+      } catch {}
+    }
+
+    function initAdminTabs() {
+      const tabBtns = document.querySelectorAll(".admin-tab-btn");
+      const views = document.querySelectorAll(".admin-view");
+      tabBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          tabBtns.forEach((b) => b.classList.remove("active"));
+          views.forEach((v) => v.classList.remove("active"));
+          btn.classList.add("active");
+          const target = document.getElementById(btn.dataset.view);
+          if (target) target.classList.add("active");
+        });
+      });
+    }
+
+    function initAddProductForm() {
+      const form = document.getElementById("addProductForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const catVal = document.getElementById("prodCategory").value;
+        const payload = {
+          name: document.getElementById("prodName").value.trim(),
+          category: catVal,
+          categoryLabel: CATEGORY_LABELS[catVal] || "Tech Accessories",
+          icon: document.getElementById("prodIcon").value.trim() || "🔌",
+          price: Number(document.getElementById("prodPrice").value || 0),
+          oldPrice: Number(document.getElementById("prodOldPrice").value || 0),
+          discount: document.getElementById("prodDiscount").value.trim(),
+          flashSale: document.getElementById("prodFlashSale").checked,
+          desc: document.getElementById("prodDesc").value.trim()
+        };
+
+        try {
+          await addCloudProduct(payload);
+          form.reset();
+          document.getElementById("prodIcon").value = "🔌";
+          showToast("Product published to Firestore.");
+        } catch (err) {
+          showToast("Could not publish product: " + err.message);
+        }
+      });
+    }
+
+    function listenToOrdersLive() {
+      const listEl = document.getElementById("adminOrdersList");
+      const badgeEl = document.getElementById("orderCountBadge");
+      const alertBox = document.getElementById("newOrderAlert");
+      const alertText = document.getElementById("newOrderAlertText");
+
+      document.getElementById("dismissOrderAlertBtn").addEventListener("click", () => {
+        alertBox.classList.remove("show");
+      });
+
+      if (!firebaseReady || !db) {
+        listEl.innerHTML = '<div class="meta-row">Firestore not connected.</div>';
+        return;
+      }
+
+      db.collection("orders")
+        .orderBy("createdAtMs", "desc")
+        .onSnapshot((snap) => {
+          const orders = snap.docs.map((d) => d.data());
+          badgeEl.textContent = String(orders.length);
+
+          if (initialOrdersLoaded) {
+            snap.docChanges().forEach((change) => {
+              if (change.type === "added") {
+                const newOrd = change.doc.data();
+                if (!knownOrderIds.has(newOrd.orderId)) {
+                  alertText.textContent =
+                    "New Order " + newOrd.orderId + " (" + formatPrice(newOrd.totalAmount) + ") from " + (newOrd.recipientName || "Customer");
+                  alertBox.classList.add("show");
+                  playOrderBeep();
+                }
+              }
+            });
+          }
+
+          knownOrderIds = new Set(orders.map((o) => o.orderId));
+          initialOrdersLoaded = true;
+
+          if (orders.length === 0) {
+            listEl.innerHTML = '<div class="meta-row">No orders placed yet.</div>';
+            return;
+          }
+
+          listEl.innerHTML = "";
+          orders.forEach((ord) => {
+            const card = document.createElement("div");
+            card.className = "order-card-item";
+            const statusNow = ord.deliveryStatus || ord.status || "Order in Review";
+            card.innerHTML =
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
+                '<strong style="font-size:13.5px;">' + escapeHtml(ord.orderId) + " • " + formatPrice(ord.totalAmount || 0) + "</strong>" +
+                '<span class="flash-badge">' + escapeHtml(statusNow) + "</span>" +
+              "</div>" +
+              '<div class="meta-row" style="font-size:12px;">Customer: ' + escapeHtml(ord.recipientName) + " (" + escapeHtml(ord.recipientPhone) + ")</div>" +
+              '<div class="meta-row" style="font-size:12px;">Address: ' + escapeHtml(ord.deliveryPlace) + " (" + escapeHtml(ord.deliveryZone || "") + ")</div>" +
+              '<div class="meta-row" style="font-size:12px;">Payment: ' + escapeHtml(ord.paymentMethod) + (ord.trxId ? " • TrxID: " + escapeHtml(ord.trxId) : "") + "</div>" +
+              '<div style="margin-top:8px; display:flex; gap:8px; align-items:center;">' +
+                '<select class="status-select" style="padding:6px 10px; border-radius:8px; background:var(--surface); color:var(--text); border:1px solid var(--border); font-size:12px;">' +
+                  '<option value="Order in Review"' + (statusNow === "Order in Review" ? " selected" : "") + ">Order in Review</option>" +
+                  '<option value="Confirmed"' + (statusNow === "Confirmed" ? " selected" : "") + ">Confirmed</option>" +
+                  '<option value="Shipped"' + (statusNow === "Shipped" ? " selected" : "") + ">Shipped</option>" +
+                  '<option value="Delivery Confirmed"' + (statusNow === "Delivery Confirmed" ? " selected" : "") + ">Delivery Confirmed</option>" +
+                "</select>" +
+              "</div>";
+
+            card.querySelector(".status-select").addEventListener("change", async (ev) => {
+              const nextStatus = ev.target.value;
+              await db.collection("orders").doc(String(ord.orderId)).update({
+                status: nextStatus,
+                deliveryStatus: nextStatus,
+                updatedAtMs: Date.now()
+              });
+              showToast("Order " + ord.orderId + " updated to " + nextStatus);
+            });
+
+            listEl.appendChild(card);
+          });
+        });
+    }
+
+    function renderAdminChatThreads() {
+      const pillsEl = document.getElementById("customerThreadList");
+      const boxEl = document.getElementById("adminChatThreadBox");
+
+      const map = new Map();
+      allChatMessages.forEach((m) => {
+        if (!m.customerEmail) return;
+        if (!map.has(m.customerEmail)) {
+          map.set(m.customerEmail, {
+            email: m.customerEmail,
+            name: m.customerName || m.customerEmail,
+            messages: []
+          });
+        }
+        map.get(m.customerEmail).messages.push(m);
+      });
+
+      const customers = Array.from(map.values());
+      pillsEl.innerHTML = "";
+
+      if (customers.length === 0) {
+        pillsEl.innerHTML = '<span class="meta-row">No customer chats yet.</span>';
+        boxEl.innerHTML = '<div class="meta-row">When a customer sends a message, it appears here.</div>';
+        return;
+      }
+
+      if (!selectedCustomerEmail || !map.has(selectedCustomerEmail)) {
+        selectedCustomerEmail = customers[0].email;
+      }
+
+      customers.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "customer-pill-btn" + (c.email === selectedCustomerEmail ? " active" : "");
+        btn.textContent = c.name + " (" + c.email + ")";
+        btn.addEventListener("click", () => {
+          selectedCustomerEmail = c.email;
+          renderAdminChatThreads();
+        });
+        pillsEl.appendChild(btn);
+      });
+
+      const activeThread = map.get(selectedCustomerEmail);
+      boxEl.innerHTML = "";
+      activeThread.messages.forEach((msg) => {
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble " + (msg.sender === "admin" ? "admin" : "customer");
+        bubble.innerHTML =
+          "<div>" + escapeHtml(msg.message) + "</div>" +
+          '<div class="meta-row" style="font-size:10.5px; margin-top:3px;">' +
+            escapeHtml(msg.sender === "admin" ? "Admin" : activeThread.name) + " • " + escapeHtml(msg.createdAt || "") +
+          "</div>";
+        boxEl.appendChild(bubble);
+      });
+      boxEl.scrollTop = boxEl.scrollHeight;
+    }
+
+    function listenToChatsLive() {
+      if (!firebaseReady || !db) return;
+      db.collection("chats")
+        .orderBy("createdAtMs", "asc")
+        .onSnapshot((snap) => {
+          allChatMessages = snap.docs.map((d) => d.data());
+          renderAdminChatThreads();
+        });
+
+      document.getElementById("adminReplyForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const input = document.getElementById("adminReplyInput");
+        const text = input.value.trim();
+        if (!text || !selectedCustomerEmail) return;
+        await sendCloudChatMessage({
+          customerEmail: selectedCustomerEmail,
+          customerName: selectedCustomerEmail,
+          sender: "admin",
+          message: text
+        });
+        input.value = "";
+      });
+    }
+
+    function unlockAdminDashboard() {
+      document.getElementById("adminGateCard").style.display = "none";
+      document.getElementById("adminPanelWrap").style.display = "block";
+      initAdminTabs();
+      initAddProductForm();
+      listenToOrdersLive();
+      listenToChatsLive();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (sessionStorage.getItem("anAdminUnlocked") === "true") {
+        unlockAdminDashboard();
+      }
+
+      document.getElementById("adminGateForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const code = document.getElementById("adminPassInput").value.trim();
+        if (code === ADMIN_PASSCODE) {
+          sessionStorage.setItem("anAdminUnlocked", "true");
+          unlockAdminDashboard();
+        } else {
+          showToast("Incorrect admin passcode.");
+        }
+      });
+
+      document.getElementById("lockAdminBtn").addEventListener("click", () => {
+        sessionStorage.removeItem("anAdminUnlocked");
+        window.location.reload();
+      });
+    });
+  </script>
+</body>
+</html>
