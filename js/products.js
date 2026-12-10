@@ -219,8 +219,8 @@ function isUserAuthenticated() {
 
 function getProfileDeliveryInfo() {
   const session = getActiveSession();
+  const users = getRegisteredUsers();
   let detailsAll = {};
-  let users = getRegisteredUsers();
 
   try {
     detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
@@ -231,35 +231,38 @@ function getProfileDeliveryInfo() {
   const activeEmail = (session && session.email ? session.email : "").toLowerCase();
   const matchedUser = activeEmail
     ? users.find((u) => u && (u.email || "").toLowerCase() === activeEmail)
-    : users[0] || null;
+    : null;
 
-  const lookupEmail = activeEmail || (matchedUser && matchedUser.email ? matchedUser.email.toLowerCase() : "");
-  const savedDetails = (lookupEmail && detailsAll[lookupEmail]) || {};
+  const savedDetails = (activeEmail && detailsAll[activeEmail]) || {};
 
-  const name =
+  const rawName =
     (session && session.name) ||
     (matchedUser && matchedUser.name) ||
     savedDetails.name ||
-    "Customer";
+    "";
 
-  const phone =
+  const rawPhone =
     (session && session.phone) ||
     (matchedUser && matchedUser.phone) ||
     savedDetails.phone ||
-    "Not added yet";
+    "";
 
-  const address =
+  const rawAddress =
     (session && session.address) ||
     (matchedUser && matchedUser.address) ||
     savedDetails.address ||
-    localStorage.getItem("anProfileAddress") ||
-    "Not added yet";
+    "";
+
+  const cleanName = String(rawName).trim();
+  const cleanPhone = String(rawPhone).trim();
+  const cleanAddress = String(rawAddress).trim();
 
   return {
-    name: String(name).trim() || "Customer",
-    phone: String(phone).trim() || "Not added yet",
-    address: String(address).trim() || "Not added yet",
-    email: lookupEmail
+    name: cleanName || "Not set",
+    phone: cleanPhone || "Not set",
+    address: cleanAddress || "Not set",
+    email: activeEmail,
+    hasCompleteDeliveryInfo: Boolean(cleanName && cleanPhone && cleanAddress)
   };
 }
 
@@ -379,7 +382,6 @@ function upgradeHeaderBranding() {
   leftSlot.appendChild(menuBtn);
   leftSlot.appendChild(dropdown);
 
-  // Non-clickable brand name (cannot be tapped)
   const brandLabel = document.createElement("div");
   brandLabel.className = "brand-center brand-non-interactive";
   brandLabel.setAttribute("aria-label", "AN ELECTRONICS");
@@ -500,7 +502,7 @@ function renderRecentOrderBox(containerId = "recentOrderBox") {
         '<span class="flash-badge">' + escapeHtml(latest.deliveryStatus || latest.status || "Confirmed") + "</span>" +
       "</div>" +
       '<div class="meta-row" style="font-size:12px;">Delivery Place: ' + escapeHtml(latest.deliveryPlace) + "</div>" +
-      '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + escapeHtml(latest.paymentMethod) + " • " + escapeHtml(latest.createdAt || "") + "</div>" +
+      '<div class="meta-row" style="font-size:12px; margin-top:2px;">Total Payable: ' + formatPrice(latest.totalAmount || 0) + " • " + escapeHtml(latest.paymentMethod) + "</div>" +
     "</div>";
 }
 
@@ -512,3 +514,4 @@ document.addEventListener("DOMContentLoaded", () => {
   initSearchForms();
   renderRecentOrderBox("recentOrderBox");
 });
+                          
