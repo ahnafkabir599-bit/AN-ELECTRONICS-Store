@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shopping Cart — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=24" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
   <style>
     .cart-item-card {
       display: flex;
@@ -95,53 +95,19 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=24"></script>
+  <script src="js/products.js?v=25"></script>
   <script>
-    function readCartSafe() {
-      if (typeof getCart === "function") return getCart();
-      try {
-        return JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
-      } catch {
-        return [];
-      }
-    }
-
-    function writeCartSafe(items) {
-      if (typeof saveCart === "function") {
-        saveCart(items);
-      } else {
-        localStorage.setItem("anElectronicsCart", JSON.stringify(items));
-        if (typeof updateCartBadge === "function") updateCartBadge(true);
-      }
-    }
-
-    function priceTextSafe(val) {
-      return typeof formatPrice === "function"
-        ? formatPrice(val)
-        : "৳" + Number(val || 0).toLocaleString();
-    }
-
-    function checkAuthSafe() {
-      if (typeof isUserAuthenticated === "function") return isUserAuthenticated();
-      try {
-        const s = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-        return Boolean(s && (s.email || s.loggedIn === true || s.registered === true));
-      } catch {
-        return false;
-      }
-    }
-
     function renderCartPage() {
       const container = document.getElementById("cartItemsContainer");
       const subtotalEl = document.getElementById("cartSubtotal");
       const placeOrderBtn = document.getElementById("placeOrderBtn");
-      const cart = readCartSafe();
+      const cart = getCart();
 
       container.innerHTML = "";
       if (!Array.isArray(cart) || cart.length === 0) {
         container.innerHTML =
           '<p class="meta-row" style="font-size:13px; padding:10px 0;">Your cart is currently empty.</p>';
-        subtotalEl.textContent = priceTextSafe(0);
+        subtotalEl.textContent = formatPrice(0);
         placeOrderBtn.disabled = true;
         placeOrderBtn.style.opacity = "0.55";
         return;
@@ -160,10 +126,10 @@
         row.className = "cart-item-card";
         row.innerHTML =
           '<div class="cart-item-left">' +
-            '<div class="cart-item-emoji">' + (item.icon || "📦") + "</div>" +
+            '<div class="cart-item-emoji">' + escapeHtml(item.icon || "📦") + "</div>" +
             '<div style="min-width:0;">' +
-              '<div style="font-size:13.5px; font-weight:800; color:var(--text);">' + item.name + "</div>" +
-              '<div class="meta-row">' + priceTextSafe(price) + " each</div>" +
+              '<div style="font-size:13.5px; font-weight:800; color:var(--text);">' + escapeHtml(item.name) + "</div>" +
+              '<div class="meta-row">' + formatPrice(price) + " each</div>" +
             "</div>" +
           "</div>" +
           '<div class="cart-qty-controls">' +
@@ -173,25 +139,25 @@
           "</div>";
 
         row.querySelector(".dec-btn").addEventListener("click", () => {
-          const updated = readCartSafe()
+          const updated = getCart()
             .map((c) => (c.id === item.id ? { ...c, qty: Number(c.qty || 1) - 1 } : c))
             .filter((c) => c.qty > 0);
-          writeCartSafe(updated);
+          saveCart(updated);
           renderCartPage();
         });
 
         row.querySelector(".inc-btn").addEventListener("click", () => {
-          const updated = readCartSafe().map((c) =>
+          const updated = getCart().map((c) =>
             c.id === item.id ? { ...c, qty: Number(c.qty || 1) + 1 } : c
           );
-          writeCartSafe(updated);
+          saveCart(updated);
           renderCartPage();
         });
 
         container.appendChild(row);
       });
 
-      subtotalEl.textContent = priceTextSafe(subtotal);
+      subtotalEl.textContent = formatPrice(subtotal);
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -199,14 +165,14 @@
 
       const placeOrderBtn = document.getElementById("placeOrderBtn");
       placeOrderBtn.addEventListener("click", () => {
-        if (readCartSafe().length === 0) {
-          if (typeof showToast === "function") showToast("Your cart is empty");
+        if (getCart().length === 0) {
+          showToast("Your cart is empty.");
           return;
         }
 
-        if (!checkAuthSafe()) {
+        if (!isUserAuthenticated()) {
           sessionStorage.setItem("anReturnAfterAuth", "order-checkout.html");
-          window.location.href = "signup-account.html";
+          window.location.href = "login.html";
           return;
         }
 
