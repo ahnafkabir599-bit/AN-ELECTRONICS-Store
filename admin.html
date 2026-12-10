@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=31" />
+  <link rel="stylesheet" href="css/style.css?v=33" />
   <style>
     .admin-gate-card,
     .admin-panel-wrap {
@@ -79,6 +79,30 @@
       outline: none;
     }
 
+    .photo-preview-box {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      align-items: center;
+      gap: 12px;
+    }
+
+    .photo-preview-box.has-photo {
+      display: flex;
+    }
+
+    .photo-preview-img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
     .cloud-product-list {
       margin-top: 20px;
       padding-top: 16px;
@@ -97,6 +121,15 @@
       border-radius: 12px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
+    }
+
+    .cloud-row-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
 
     .delete-prod-btn {
@@ -274,8 +307,26 @@
               </select>
             </div>
             <div class="field">
-              <label for="prodIcon">Emoji / Icon</label>
+              <label for="prodIcon">Fallback Emoji / Icon</label>
               <input type="text" id="prodIcon" value="🎧" maxlength="4" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prodPhotoFile">Upload Photo from Device</label>
+            <input type="file" id="prodPhotoFile" accept="image/*" />
+          </div>
+
+          <div class="field">
+            <label for="prodPhotoUrl">Or Paste Photo Image URL</label>
+            <input type="url" id="prodPhotoUrl" placeholder="https://example.com/product-photo.jpg" />
+          </div>
+
+          <div class="photo-preview-box" id="photoPreviewBox">
+            <img id="photoPreviewImg" class="photo-preview-img" alt="Product preview" />
+            <div>
+              <div style="font-size:12.5px; font-weight:700;">Photo Ready</div>
+              <button type="button" class="delete-prod-btn" id="clearPhotoBtn" style="margin-top:6px;">Remove Photo</button>
             </div>
           </div>
 
@@ -343,8 +394,8 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=31"></script>
-  <script src="js/firebase-init.js?v=31"></script>
+  <script src="js/products.js?v=33"></script>
+  <script src="js/firebase-init.js?v=33"></script>
   <script>
     const ADMIN_PASSCODE = "ADMIN123";
     const CATEGORY_LABELS = {
@@ -359,6 +410,38 @@
     let allChatMessages = [];
     let knownOrderIds = new Set();
     let initialOrdersLoaded = false;
+    let uploadedPhotoDataUrl = "";
+
+    function compressImageFileToDataUrl(file, maxSize = 640, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSize || height > maxSize) {
+              if (width > height) {
+                height = Math.round((height * maxSize) / width);
+                width = maxSize;
+              } else {
+                width = Math.round((width * maxSize) / height);
+                height = maxSize;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
     function playOrderBeep() {
       try {
@@ -408,10 +491,18 @@
       items.forEach((prod) => {
         const row = document.createElement("div");
         row.className = "cloud-product-row";
+
+        const thumbHtml = prod.imageUrl
+          ? '<img src="' + escapeHtml(prod.imageUrl) + '" alt="' + escapeHtml(prod.name) + '" class="cloud-row-thumb" />'
+          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:20px;">' + escapeHtml(prod.icon || "🔌") + "</div>";
+
         row.innerHTML =
-          "<div>" +
-            '<div style="font-size:13px; font-weight:700;">' + escapeHtml(prod.icon || "🔌") + " " + escapeHtml(prod.name) + "</div>" +
-            '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + escapeHtml(prod.categoryLabel || "") + "</div>" +
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+            thumbHtml +
+            "<div style=\"min-width:0;\">" +
+              '<div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(prod.name) + "</div>" +
+              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + escapeHtml(prod.categoryLabel || "") + "</div>" +
+            "</div>" +
           "</div>";
 
         const delBtn = document.createElement("button");
@@ -436,14 +527,63 @@
 
     function initAddProductForm() {
       const form = document.getElementById("addProductForm");
+      const fileInput = document.getElementById("prodPhotoFile");
+      const urlInput = document.getElementById("prodPhotoUrl");
+      const previewBox = document.getElementById("photoPreviewBox");
+      const previewImg = document.getElementById("photoPreviewImg");
+      const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+
+      function updatePhotoPreview(src) {
+        const cleanSrc = String(src || "").trim();
+        if (cleanSrc) {
+          previewImg.src = cleanSrc;
+          previewBox.classList.add("has-photo");
+        } else {
+          previewImg.removeAttribute("src");
+          previewBox.classList.remove("has-photo");
+        }
+      }
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        try {
+          uploadedPhotoDataUrl = await compressImageFileToDataUrl(file);
+          urlInput.value = "";
+          updatePhotoPreview(uploadedPhotoDataUrl);
+        } catch {
+          showToast("Could not read image file.");
+        }
+      });
+
+      urlInput.addEventListener("input", () => {
+        if (urlInput.value.trim()) {
+          uploadedPhotoDataUrl = "";
+          fileInput.value = "";
+          updatePhotoPreview(urlInput.value.trim());
+        } else if (!uploadedPhotoDataUrl) {
+          updatePhotoPreview("");
+        }
+      });
+
+      clearPhotoBtn.addEventListener("click", () => {
+        uploadedPhotoDataUrl = "";
+        fileInput.value = "";
+        urlInput.value = "";
+        updatePhotoPreview("");
+      });
+
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const catVal = document.getElementById("prodCategory").value;
+        const finalPhoto = uploadedPhotoDataUrl || urlInput.value.trim();
+
         const payload = {
           name: document.getElementById("prodName").value.trim(),
           category: catVal,
           categoryLabel: CATEGORY_LABELS[catVal] || "Tech Accessories",
           icon: document.getElementById("prodIcon").value.trim() || "🔌",
+          imageUrl: finalPhoto,
           price: Number(document.getElementById("prodPrice").value || 0),
           oldPrice: Number(document.getElementById("prodOldPrice").value || 0),
           discount: document.getElementById("prodDiscount").value.trim(),
@@ -454,7 +594,9 @@
         try {
           await addCloudProduct(payload);
           form.reset();
+          uploadedPhotoDataUrl = "";
           document.getElementById("prodIcon").value = "🔌";
+          updatePhotoPreview("");
           showToast("Product published to Firestore.");
           refreshCloudProductManageList();
         } catch (err) {
