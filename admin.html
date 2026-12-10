@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=33" />
+  <link rel="stylesheet" href="css/style.css?v=34" />
   <style>
     .admin-gate-card,
     .admin-panel-wrap {
@@ -67,8 +67,7 @@
     }
 
     .field input,
-    .field select,
-    .field textarea {
+    .field select {
       width: 100%;
       padding: 9.5px 12px;
       border-radius: 10px;
@@ -79,28 +78,82 @@
       outline: none;
     }
 
-    .photo-preview-box {
+    /* Fixed-resize (non-draggable) auto-expanding description box capped at 200 words */
+    .desc-fixed-textarea {
+      width: 100%;
+      min-height: 76px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(20, 27, 45, 0.92);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      resize: none;
+      overflow-y: hidden;
+      field-sizing: content;
+      display: block;
+    }
+
+    .desc-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 5px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .photo-gallery-preview {
       display: none;
       margin-bottom: 12px;
       padding: 10px;
       border-radius: 12px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      align-items: center;
-      gap: 12px;
     }
 
-    .photo-preview-box.has-photo {
-      display: flex;
+    .photo-gallery-preview.has-photos {
+      display: block;
     }
 
-    .photo-preview-img {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 10px;
+    .photo-thumbs-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .photo-thumb-item {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
       border: 1px solid rgba(56, 189, 248, 0.35);
-      flex-shrink: 0;
+      aspect-ratio: 1 / 1;
+    }
+
+    .photo-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-remove-mini {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
     }
 
     .cloud-product-list {
@@ -132,13 +185,34 @@
       flex-shrink: 0;
     }
 
+    .row-action-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .edit-prod-btn {
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .edit-prod-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
     .delete-prod-btn {
       border: 1px solid rgba(248, 113, 113, 0.45);
       background: rgba(239, 68, 68, 0.16);
       color: #fecaca;
       font-size: 12px;
       font-weight: 700;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
       flex-shrink: 0;
@@ -287,47 +361,30 @@
         <button type="button" class="admin-tab-btn" data-view="chatsView">Chats</button>
       </div>
 
-      <!-- 1. ADD & DELETE PRODUCTS -->
+      <!-- 1. ADD, EDIT & DELETE PRODUCTS -->
       <div class="admin-view active" id="productsView">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <strong id="productFormHeading" style="font-size:14px;">Add New Product</strong>
+          <button type="button" class="btn-outline" id="cancelEditBtn" style="display:none; padding:5px 10px; font-size:11.5px;">Cancel Edit</button>
+        </div>
+
         <form id="addProductForm">
           <div class="field">
             <label for="prodName">Product Name</label>
             <input type="text" id="prodName" placeholder="e.g. Wireless Gaming Headset" required />
           </div>
 
-          <div class="form-row-2">
-            <div class="field">
-              <label for="prodCategory">Category</label>
-              <select id="prodCategory">
-                <option value="audio">Audio & Buds</option>
-                <option value="chargers">Chargers & Power</option>
-                <option value="wearables">Smartwatches</option>
-                <option value="gaming">Gaming Gear</option>
-                <option value="accessories">Tech Accessories</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="prodIcon">Fallback Emoji / Icon</label>
-              <input type="text" id="prodIcon" value="🎧" maxlength="4" />
-            </div>
-          </div>
-
           <div class="field">
-            <label for="prodPhotoFile">Upload Photo from Device</label>
-            <input type="file" id="prodPhotoFile" accept="image/*" />
+            <label for="prodPhotoFile">Upload Photos (Up to 10 images)</label>
+            <input type="file" id="prodPhotoFile" accept="image/*" multiple />
           </div>
 
-          <div class="field">
-            <label for="prodPhotoUrl">Or Paste Photo Image URL</label>
-            <input type="url" id="prodPhotoUrl" placeholder="https://example.com/product-photo.jpg" />
-          </div>
-
-          <div class="photo-preview-box" id="photoPreviewBox">
-            <img id="photoPreviewImg" class="photo-preview-img" alt="Product preview" />
-            <div>
-              <div style="font-size:12.5px; font-weight:700;">Photo Ready</div>
-              <button type="button" class="delete-prod-btn" id="clearPhotoBtn" style="margin-top:6px;">Remove Photo</button>
+          <div class="photo-gallery-preview" id="photoPreviewBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span style="font-size:12px; font-weight:700;" id="photoCountLabel">0 / 10 photos selected</span>
+              <button type="button" class="delete-prod-btn" id="clearAllPhotosBtn">Clear Photos</button>
             </div>
+            <div class="photo-thumbs-grid" id="photoThumbsGrid"></div>
           </div>
 
           <div class="form-row-2">
@@ -341,25 +398,20 @@
             </div>
           </div>
 
-          <div class="form-row-2">
-            <div class="field">
-              <label for="prodDiscount">Discount Tag</label>
-              <input type="text" id="prodDiscount" placeholder="-20%" />
-            </div>
-            <div class="field" style="display:flex; align-items:flex-end; padding-bottom:6px;">
-              <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer;">
-                <input type="checkbox" id="prodFlashSale" style="width:auto;" />
-                <span>Show in Flash Sale</span>
-              </label>
-            </div>
-          </div>
-
           <div class="field">
-            <label for="prodDesc">Description</label>
-            <textarea id="prodDesc" rows="2" placeholder="Key specs and features..."></textarea>
+            <label for="prodDesc">Description (Max 200 words)</label>
+            <textarea
+              id="prodDesc"
+              class="desc-fixed-textarea"
+              placeholder="Key specs and features..."
+            ></textarea>
+            <div class="desc-meta-row">
+              <span>Auto-expands with words (non-draggable)</span>
+              <span id="descWordCount">0 / 200 words</span>
+            </div>
           </div>
 
-          <button type="submit" class="btn-primary" style="width:100%;">Publish Product to Store</button>
+          <button type="submit" class="btn-primary" id="submitProductBtn" style="width:100%;">Publish Product to Store</button>
         </form>
 
         <div class="cloud-product-list" id="cloudProductManageList">
@@ -394,25 +446,68 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=33"></script>
-  <script src="js/firebase-init.js?v=33"></script>
+  <script src="js/products.js?v=34"></script>
+  <script src="js/firebase-init.js?v=34"></script>
   <script>
     const ADMIN_PASSCODE = "ADMIN123";
-    const CATEGORY_LABELS = {
-      audio: "Audio & Buds",
-      chargers: "Chargers & Power",
-      wearables: "Smartwatches",
-      gaming: "Gaming Gear",
-      accessories: "Tech Accessories"
-    };
+    const MAX_PHOTOS = 10;
+    const MAX_DESC_WORDS = 200;
 
     let selectedCustomerEmail = "";
     let allChatMessages = [];
     let knownOrderIds = new Set();
     let initialOrdersLoaded = false;
-    let uploadedPhotoDataUrl = "";
+    let selectedPhotos = [];
+    let editingDocId = "";
+    let loadedCloudProducts = [];
 
-    function compressImageFileToDataUrl(file, maxSize = 640, quality = 0.72) {
+    function countWords(text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return 0;
+      return trimmed.split(/\s+/).length;
+    }
+
+    function clampToMaxWords(text, maxWords = MAX_DESC_WORDS) {
+      const str = String(text || "");
+      const matches = str.match(/\S+/g) || [];
+      if (matches.length <= maxWords) {
+        return { text: str, count: matches.length, clamped: false };
+      }
+      // Keep text up to the end of the maxWords-th word token
+      const wordRegex = /\S+/g;
+      let match;
+      let idx = 0;
+      let cutIndex = str.length;
+      while ((match = wordRegex.exec(str)) !== null) {
+        idx += 1;
+        if (idx === maxWords) {
+          cutIndex = match.index + match[0].length;
+          break;
+        }
+      }
+      return { text: str.slice(0, cutIndex), count: maxWords, clamped: true };
+    }
+
+    function autoGrowDescriptionBox() {
+      const textarea = document.getElementById("prodDesc");
+      const counter = document.getElementById("descWordCount");
+      if (!textarea) return;
+
+      const result = clampToMaxWords(textarea.value, MAX_DESC_WORDS);
+      if (result.clamped) {
+        textarea.value = result.text;
+        showToast("Maximum 200 words allowed in description.");
+      }
+
+      textarea.style.height = "auto";
+      textarea.style.height = Math.max(76, textarea.scrollHeight) + "px";
+
+      if (counter) {
+        counter.textContent = result.count + " / " + MAX_DESC_WORDS + " words";
+      }
+    }
+
+    function compressImageFileToDataUrl(file, maxSize = 600, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -477,33 +572,126 @@
       });
     }
 
+    function renderSelectedPhotosPreview() {
+      const box = document.getElementById("photoPreviewBox");
+      const grid = document.getElementById("photoThumbsGrid");
+      const label = document.getElementById("photoCountLabel");
+      if (!box || !grid || !label) return;
+
+      grid.innerHTML = "";
+      label.textContent = selectedPhotos.length + " / " + MAX_PHOTOS + " photos selected";
+
+      if (selectedPhotos.length === 0) {
+        box.classList.remove("has-photos");
+        return;
+      }
+
+      box.classList.add("has-photos");
+      selectedPhotos.forEach((src, index) => {
+        const item = document.createElement("div");
+        item.className = "photo-thumb-item";
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Photo " + (index + 1);
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "thumb-remove-mini";
+        rmBtn.textContent = "×";
+        rmBtn.title = "Remove photo";
+        rmBtn.addEventListener("click", () => {
+          selectedPhotos.splice(index, 1);
+          renderSelectedPhotosPreview();
+        });
+
+        item.appendChild(img);
+        item.appendChild(rmBtn);
+        grid.appendChild(item);
+      });
+    }
+
+    function resetProductFormState() {
+      const form = document.getElementById("addProductForm");
+      const heading = document.getElementById("productFormHeading");
+      const submitBtn = document.getElementById("submitProductBtn");
+      const cancelBtn = document.getElementById("cancelEditBtn");
+
+      editingDocId = "";
+      selectedPhotos = [];
+      if (form) form.reset();
+      if (heading) heading.textContent = "Add New Product";
+      if (submitBtn) submitBtn.textContent = "Publish Product to Store";
+      if (cancelBtn) cancelBtn.style.display = "none";
+
+      renderSelectedPhotosPreview();
+      autoGrowDescriptionBox();
+    }
+
+    function startEditingProduct(prod) {
+      editingDocId = prod.docId || "";
+      selectedPhotos = Array.isArray(prod.images)
+        ? prod.images.slice(0, MAX_PHOTOS)
+        : prod.imageUrl
+          ? [prod.imageUrl]
+          : [];
+
+      document.getElementById("prodName").value = prod.name || "";
+      document.getElementById("prodPrice").value = prod.price || "";
+      document.getElementById("prodOldPrice").value = prod.oldPrice || "";
+      document.getElementById("prodDesc").value = prod.desc || "";
+      document.getElementById("prodPhotoFile").value = "";
+
+      document.getElementById("productFormHeading").textContent = "Editing: " + (prod.name || "Product");
+      document.getElementById("submitProductBtn").textContent = "Save Product Changes";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+
+      renderSelectedPhotosPreview();
+      autoGrowDescriptionBox();
+      document.getElementById("productFormHeading").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     async function refreshCloudProductManageList() {
       const wrap = document.getElementById("cloudProductManageList");
       if (!wrap) return;
 
       const items = await fetchCloudProducts();
-      if (!Array.isArray(items) || items.length === 0) {
+      loadedCloudProducts = Array.isArray(items) ? items : [];
+
+      if (loadedCloudProducts.length === 0) {
         wrap.innerHTML = '<div class="meta-row">No custom cloud products added yet.</div>';
         return;
       }
 
       wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Added Cloud Products</div>';
-      items.forEach((prod) => {
+      loadedCloudProducts.forEach((prod) => {
         const row = document.createElement("div");
         row.className = "cloud-product-row";
 
-        const thumbHtml = prod.imageUrl
-          ? '<img src="' + escapeHtml(prod.imageUrl) + '" alt="' + escapeHtml(prod.name) + '" class="cloud-row-thumb" />'
-          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:20px;">' + escapeHtml(prod.icon || "🔌") + "</div>";
+        const firstPhoto = (Array.isArray(prod.images) && prod.images[0]) || prod.imageUrl || "";
+        const thumbHtml = firstPhoto
+          ? '<img src="' + escapeHtml(firstPhoto) + '" alt="' + escapeHtml(prod.name) + '" class="cloud-row-thumb" />'
+          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">No Img</div>';
+
+        const photoCount = Array.isArray(prod.images) ? prod.images.length : firstPhoto ? 1 : 0;
 
         row.innerHTML =
           '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
             thumbHtml +
-            "<div style=\"min-width:0;\">" +
+            '<div style="min-width:0;">' +
               '<div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(prod.name) + "</div>" +
-              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + escapeHtml(prod.categoryLabel || "") + "</div>" +
+              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + photoCount + " photo(s)</div>" +
             "</div>" +
           "</div>";
+
+        const actions = document.createElement("div");
+        actions.className = "row-action-btns";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "edit-prod-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => startEditingProduct(prod));
 
         const delBtn = document.createElement("button");
         delBtn.type = "button";
@@ -513,6 +701,9 @@
           if (!prod.docId) return;
           try {
             await db.collection("products").doc(prod.docId).delete();
+            if (editingDocId === prod.docId) {
+              resetProductFormState();
+            }
             showToast("Deleted " + prod.name);
             refreshCloudProductManageList();
           } catch (err) {
@@ -520,7 +711,9 @@
           }
         });
 
-        row.appendChild(delBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
         wrap.appendChild(row);
       });
     }
@@ -528,82 +721,84 @@
     function initAddProductForm() {
       const form = document.getElementById("addProductForm");
       const fileInput = document.getElementById("prodPhotoFile");
-      const urlInput = document.getElementById("prodPhotoUrl");
-      const previewBox = document.getElementById("photoPreviewBox");
-      const previewImg = document.getElementById("photoPreviewImg");
-      const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+      const clearAllPhotosBtn = document.getElementById("clearAllPhotosBtn");
+      const cancelEditBtn = document.getElementById("cancelEditBtn");
+      const descInput = document.getElementById("prodDesc");
 
-      function updatePhotoPreview(src) {
-        const cleanSrc = String(src || "").trim();
-        if (cleanSrc) {
-          previewImg.src = cleanSrc;
-          previewBox.classList.add("has-photo");
-        } else {
-          previewImg.removeAttribute("src");
-          previewBox.classList.remove("has-photo");
+      descInput.addEventListener("input", autoGrowDescriptionBox);
+      descInput.addEventListener("keydown", (e) => {
+        const words = countWords(descInput.value);
+        if (words >= MAX_DESC_WORDS && e.key === " ") {
+          e.preventDefault();
+          showToast("Maximum 200 words allowed in description.");
         }
-      }
+      });
 
       fileInput.addEventListener("change", async () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        try {
-          uploadedPhotoDataUrl = await compressImageFileToDataUrl(file);
-          urlInput.value = "";
-          updatePhotoPreview(uploadedPhotoDataUrl);
-        } catch {
-          showToast("Could not read image file.");
-        }
-      });
+        const files = Array.from(fileInput.files || []);
+        if (files.length === 0) return;
 
-      urlInput.addEventListener("input", () => {
-        if (urlInput.value.trim()) {
-          uploadedPhotoDataUrl = "";
+        const remainingSlots = MAX_PHOTOS - selectedPhotos.length;
+        if (remainingSlots <= 0) {
+          showToast("You can upload up to 10 photos per product.");
           fileInput.value = "";
-          updatePhotoPreview(urlInput.value.trim());
-        } else if (!uploadedPhotoDataUrl) {
-          updatePhotoPreview("");
+          return;
         }
+
+        const filesToProcess = files.slice(0, remainingSlots);
+        if (files.length > remainingSlots) {
+          showToast("Only " + remainingSlots + " more photo(s) added (max 10).");
+        }
+
+        for (const file of filesToProcess) {
+          try {
+            const dataUrl = await compressImageFileToDataUrl(file);
+            selectedPhotos.push(dataUrl);
+          } catch {
+            showToast("Could not read one of the selected images.");
+          }
+        }
+
+        fileInput.value = "";
+        renderSelectedPhotosPreview();
       });
 
-      clearPhotoBtn.addEventListener("click", () => {
-        uploadedPhotoDataUrl = "";
+      clearAllPhotosBtn.addEventListener("click", () => {
+        selectedPhotos = [];
         fileInput.value = "";
-        urlInput.value = "";
-        updatePhotoPreview("");
+        renderSelectedPhotosPreview();
       });
+
+      cancelEditBtn.addEventListener("click", resetProductFormState);
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const catVal = document.getElementById("prodCategory").value;
-        const finalPhoto = uploadedPhotoDataUrl || urlInput.value.trim();
+        const clampedDesc = clampToMaxWords(descInput.value, MAX_DESC_WORDS).text.trim();
 
         const payload = {
           name: document.getElementById("prodName").value.trim(),
-          category: catVal,
-          categoryLabel: CATEGORY_LABELS[catVal] || "Tech Accessories",
-          icon: document.getElementById("prodIcon").value.trim() || "🔌",
-          imageUrl: finalPhoto,
+          images: selectedPhotos.slice(0, MAX_PHOTOS),
           price: Number(document.getElementById("prodPrice").value || 0),
           oldPrice: Number(document.getElementById("prodOldPrice").value || 0),
-          discount: document.getElementById("prodDiscount").value.trim(),
-          flashSale: document.getElementById("prodFlashSale").checked,
-          desc: document.getElementById("prodDesc").value.trim()
+          desc: clampedDesc
         };
 
         try {
-          await addCloudProduct(payload);
-          form.reset();
-          uploadedPhotoDataUrl = "";
-          document.getElementById("prodIcon").value = "🔌";
-          updatePhotoPreview("");
-          showToast("Product published to Firestore.");
+          if (editingDocId) {
+            await updateCloudProduct(editingDocId, payload);
+            showToast("Product updated in Firestore.");
+          } else {
+            await addCloudProduct(payload);
+            showToast("Product published to Firestore.");
+          }
+          resetProductFormState();
           refreshCloudProductManageList();
         } catch (err) {
-          showToast("Could not publish product: " + err.message);
+          showToast("Could not save product: " + err.message);
         }
       });
 
+      autoGrowDescriptionBox();
       refreshCloudProductManageList();
     }
 
