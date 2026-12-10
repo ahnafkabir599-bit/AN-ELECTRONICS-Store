@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Product View — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=14" />
+  <style>
+    .item-view-card {
+      position: relative;
+      overflow: hidden;
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: pageFadeIn 1.1s var(--ease-silk) both;
+    }
+
+    .item-view-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .item-view-grid {
+        grid-template-columns: 280px 1fr;
+      }
+    }
+
+    .item-view-art {
+      height: 210px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 75%, rgba(56, 189, 248, 0.26), rgba(11, 16, 28, 0.96));
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 74px;
+      animation: softFade 1.05s var(--ease-silk) both;
+    }
+
+    .item-view-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      animation: softFade 1.15s var(--ease-silk) both;
+    }
+  </style>
+</head>
+<body class="product-single-mode">
+  <script>
+    document.documentElement.classList.add("product-single-mode");
+  </script>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form>
+          <input type="search" name="q" id="lockedItemSearch" disabled aria-disabled="true" placeholder="Search disabled on product view" />
+          <button type="submit" disabled aria-disabled="true">Search</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="itemViewMain"></main>
+
+  <script src="js/products.js?v=14"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = Number(params.get("id") || 1);
+      const chosenQuery = params.get("query") || "";
+      const searchInput = document.getElementById("lockedItemSearch");
+      if (searchInput && chosenQuery) {
+        searchInput.value = chosenQuery;
+      }
+
+      const product = ELECTRONICS_PRODUCTS.find((p) => p.id === id) || ELECTRONICS_PRODUCTS[0];
+      const main = document.getElementById("itemViewMain");
+
+      main.innerHTML =
+        '<section class="item-view-card">' +
+          '<div class="item-view-grid">' +
+            '<div class="item-view-art"><span>' + product.icon + "</span></div>" +
+            "<div>" +
+              '<span class="flash-badge">' + product.categoryLabel + "</span>" +
+              '<h1 style="font-size:22px; font-weight:900; margin:8px 0 6px;">' + product.name + "</h1>" +
+              '<div class="price-row" style="margin-bottom:8px;">' +
+                '<span class="price-now" style="font-size:19px;">' + formatPrice(product.price) + "</span>" +
+                '<span class="price-old">' + formatPrice(product.oldPrice) + "</span>" +
+                '<span class="meta-row">' + product.discount + "</span>" +
+              "</div>" +
+              '<div class="meta-row" style="margin-bottom:10px; font-size:12px;">' + product.rating + " • " + product.sold + "</div>" +
+              '<p style="font-size:13.5px; color:#cbd5e1; line-height:1.55;">' + product.desc + "</p>" +
+              '<div class="item-view-btns">' +
+                '<button type="button" class="btn-primary" id="itemAddBtn">Add to Cart</button>' +
+                '<a href="index.html" class="btn-outline">Back to Home</a>' +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+        "</section>";
+
+      document.getElementById("itemAddBtn").addEventListener("click", () => {
+        addToCart(product.id, 1);
+      });
+    });
+  </script>
+</body>
+</html>
