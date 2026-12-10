@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=29" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
     .wallet-choice-row {
       display: grid;
@@ -22,20 +22,15 @@
       font-size: 13.5px;
       font-weight: 800;
       cursor: pointer;
-      transition: border-color 0.16s ease, background 0.16s ease;
     }
 
     .wallet-choice-btn.active {
       border-color: var(--accent);
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(56, 189, 248, 0.25));
-      color: #fff;
+      background: rgba(56, 189, 248, 0.22);
     }
 
-    .verify-form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 14px;
+    .verify-field {
+      margin-top: 12px;
     }
 
     .verify-field label {
@@ -54,24 +49,6 @@
       background: var(--surface-elevated);
       color: var(--text);
       font-size: 13.5px;
-      outline: none;
-    }
-
-    .verify-input:focus {
-      border-color: var(--accent);
-    }
-
-    .review-status-banner {
-      display: none;
-      margin-top: 16px;
-      padding: 14px;
-      border-radius: 14px;
-      background: rgba(14, 19, 31, 0.98);
-      border: 1px solid rgba(56, 189, 248, 0.5);
-    }
-
-    .review-status-banner.show {
-      display: block;
     }
   </style>
 </head>
@@ -87,19 +64,18 @@
   <main class="container">
     <section class="section">
       <div class="section-header">
-        <h1 class="section-title">Wallet Verification</h1>
-        <span class="flash-badge">No Extra Charge</span>
+        <h1 class="section-title">bKash / Nagad Payment</h1>
+        <span class="flash-badge">Pending Review</span>
       </div>
 
-      <div class="meta-row" style="font-size:12.5px; margin-bottom:6px;">Select Account Type</div>
       <div class="wallet-choice-row" id="walletChoiceRow">
         <button type="button" class="wallet-choice-btn active" data-wallet="bKash">bKash</button>
         <button type="button" class="wallet-choice-btn" data-wallet="Nagad">Nagad</button>
       </div>
 
-      <form class="verify-form-stack" id="walletVerifyForm">
+      <form id="walletVerifyForm">
         <div class="verify-field">
-          <label for="walletAccountNumber">Account Number</label>
+          <label for="walletAccountNumber">Sender Account Number</label>
           <input type="tel" id="walletAccountNumber" class="verify-input" placeholder="01XXXXXXXXX" required />
         </div>
 
@@ -113,43 +89,17 @@
           <input type="text" id="walletTrxId" class="verify-input" placeholder="e.g. 9XK4L2M8P1" required />
         </div>
 
-        <button type="submit" class="btn-primary" id="confirmPaymentBtn">Confirm Payment</button>
+        <button type="submit" class="btn-primary" style="width:100%; margin-top:14px;">Submit Payment for Review</button>
       </form>
-
-      <div class="review-status-banner" id="reviewStatusBanner">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-          <strong style="font-size:13.5px; color:var(--text);">Order Details & Status</strong>
-          <span class="flash-badge" id="liveWorkflowBadge">Order in Review</span>
-        </div>
-        <div class="meta-row" id="liveWorkflowText" style="font-size:12.5px; color:#cbd5e1;"></div>
-      </div>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=29"></script>
-  <script src="js/firebase-init.js?v=29"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
   <script>
-    function pushOrderNotification(title, message) {
-      try {
-        const list = JSON.parse(localStorage.getItem("anElectronicsNotifications") || "[]");
-        list.unshift({
-          id: "NTF-" + Date.now(),
-          title,
-          message,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-        localStorage.setItem("anElectronicsNotifications", JSON.stringify(list));
-      } catch {}
-    }
-
     document.addEventListener("DOMContentLoaded", () => {
-      if (!isUserAuthenticated()) {
-        window.location.replace("login.html");
-        return;
-      }
-
       let draft = null;
       try {
         draft = JSON.parse(sessionStorage.getItem("anPendingWalletOrder") || "null");
@@ -160,96 +110,43 @@
         return;
       }
 
-      const subtotal = (draft.items || []).reduce(
-        (sum, it) => sum + Number(it.price || 0) * Number(it.qty || 1),
-        0
-      );
-      const totalPayable = Number(draft.totalAmount || subtotal + Number(draft.deliveryCharge || 0));
-
-      const amountInput = document.getElementById("walletAmountInput");
-      amountInput.value = String(totalPayable);
+      document.getElementById("walletAmountInput").value = String(draft.totalAmount || 0);
 
       let selectedWallet = "bKash";
-      const walletBtns = Array.from(document.querySelectorAll(".wallet-choice-btn"));
-      walletBtns.forEach((b) => {
+      const btns = Array.from(document.querySelectorAll(".wallet-choice-btn"));
+      btns.forEach((b) => {
         b.addEventListener("click", () => {
-          walletBtns.forEach((x) => x.classList.remove("active"));
+          btns.forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
           selectedWallet = b.dataset.wallet;
         });
       });
 
-      const form = document.getElementById("walletVerifyForm");
-      const banner = document.getElementById("reviewStatusBanner");
-      const badge = document.getElementById("liveWorkflowBadge");
-      const textEl = document.getElementById("liveWorkflowText");
-
-      form.addEventListener("submit", async (e) => {
+      document.getElementById("walletVerifyForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         const accountNumber = document.getElementById("walletAccountNumber").value.trim();
         const trxId = document.getElementById("walletTrxId").value.trim();
         if (!accountNumber || !trxId) return;
 
-        const reviewOrder = {
+        const pendingOrder = {
           ...draft,
-          totalAmount: totalPayable,
           paymentMethod: selectedWallet,
-          walletType: selectedWallet,
           walletAccount: accountNumber,
-          paidAmount: totalPayable,
           trxId,
+          stage: "pending",
           status: "Order in Review",
-          deliveryStatus: "Pending Delivery Confirmation"
+          deliveryStatus: "Waiting for Payment Verification"
         };
 
-        try {
-          const existing = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-          const filtered = existing.filter((o) => o.orderId !== reviewOrder.orderId);
-          filtered.unshift(reviewOrder);
-          localStorage.setItem("anElectronicsOrders", JSON.stringify(filtered));
-          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(reviewOrder));
-        } catch {}
+        await saveCloudOrder(pendingOrder);
+        await decrementProductQuantities(draft.items || []);
 
-        await saveCloudOrder(reviewOrder);
-
-        pushOrderNotification(
-          "Payment Under Review (" + reviewOrder.orderId + ")",
-          selectedWallet + " (" + formatPrice(totalPayable) + ") TrxID " + trxId + " submitted."
-        );
-
-        banner.classList.add("show");
-        badge.textContent = "Order in Review";
-        textEl.textContent =
-          "Order " + reviewOrder.orderId + " (" + selectedWallet + " • TrxID: " + trxId + ") is in review. Confirming...";
-
+        sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(pendingOrder));
+        sessionStorage.removeItem("anPendingWalletOrder");
         localStorage.removeItem("anElectronicsCart");
         updateCartBadge(false);
 
-        setTimeout(async () => {
-          const confirmedOrder = {
-            ...reviewOrder,
-            status: "Delivery Confirmed",
-            deliveryStatus: "Delivery Confirmed"
-          };
-
-          try {
-            const existing = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-            const updated = existing.map((o) => (o.orderId === confirmedOrder.orderId ? confirmedOrder : o));
-            localStorage.setItem("anElectronicsOrders", JSON.stringify(updated));
-            sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(confirmedOrder));
-            sessionStorage.removeItem("anPendingWalletOrder");
-          } catch {}
-
-          await saveCloudOrder(confirmedOrder);
-
-          pushOrderNotification(
-            "Delivery Confirmed (" + confirmedOrder.orderId + ")",
-            "Order confirmed for " + confirmedOrder.deliveryPlace + "."
-          );
-
-          badge.textContent = "Delivery Confirmed";
-          window.location.href = "order-confirmed.html";
-        }, 1200);
+        window.location.href = "order-confirmed.html";
       });
     });
   </script>
