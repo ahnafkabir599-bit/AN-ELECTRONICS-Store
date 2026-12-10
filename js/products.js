@@ -174,8 +174,7 @@ function showToast(message) {
   document.body.appendChild(toast);
 
   setTimeout(() => {
-    toast.classList.add("toast-hide");
-    setTimeout(() => toast.remove(), 180);
+    toast.remove();
   }, 1700);
 }
 
@@ -328,35 +327,38 @@ function injectScreenPinnedDock() {
   ];
   if (excluded.includes(file)) return;
 
-  const oldLayer = document.querySelector(".screen-dock-layer");
-  if (oldLayer) oldLayer.remove();
-  if (document.querySelector(".bottom-dock-bar")) return;
+  const oldDock = document.querySelector(".site-bottom-dock, .bottom-dock-bar, .screen-dock-layer");
+  if (oldDock) oldDock.remove();
 
-  const nav = document.createElement("nav");
-  nav.className = "bottom-dock-bar";
-  nav.setAttribute("aria-label", "Bottom Navigation");
+  const dock = document.createElement("footer");
+  dock.className = "site-bottom-dock";
+  dock.setAttribute("aria-label", "Bottom Navigation");
 
   const homeActive = file === "" || file === "index.html" ? " active" : "";
   const chatsActive = file === "inbox-chat.html" ? " active" : "";
   const notifActive = file === "alerts-feed.html" ? " active" : "";
   const cartActive = file === "cart.html" ? " active" : "";
 
-  nav.innerHTML =
-    '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
-      '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
-    "</a>" +
-    '<a href="inbox-chat.html" class="dock-item' + chatsActive + '" aria-label="Chats">' +
-      '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
-    "</a>" +
-    '<a href="alerts-feed.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
-      '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-    "</a>" +
-    '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
-      '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
-      '<span class="dock-badge" id="cartCount">0</span>' +
-    "</a>";
+  dock.innerHTML =
+    '<div class="container">' +
+      '<nav class="bottom-dock-inner">' +
+        '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
+          '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
+        "</a>" +
+        '<a href="inbox-chat.html" class="dock-item' + chatsActive + '" aria-label="Chats">' +
+          '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+        "</a>" +
+        '<a href="alerts-feed.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
+          '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+        "</a>" +
+        '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
+          '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
+          '<span class="dock-badge" id="cartCount">0</span>' +
+        "</a>" +
+      "</nav>" +
+    "</div>";
 
-  document.body.appendChild(nav);
+  document.body.appendChild(dock);
 }
 
 function initSearchForms() {
@@ -381,3 +383,4 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge(false);
   initSearchForms();
 });
+    
