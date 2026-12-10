@@ -334,8 +334,8 @@ function injectScreenPinnedDock() {
   layer.setAttribute("aria-label", "Screen Navigation");
 
   const homeActive = file === "" || file === "index.html" ? " active" : "";
-  const chatsActive = file === "chats.html" ? " active" : "";
-  const notifActive = file === "notifications.html" ? " active" : "";
+  const chatsActive = file === "inbox-chat.html" ? " active" : "";
+  const notifActive = file === "alerts-feed.html" ? " active" : "";
   const cartActive = file === "cart.html" ? " active" : "";
 
   layer.innerHTML =
@@ -343,10 +343,10 @@ function injectScreenPinnedDock() {
       '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
         '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
       "</a>" +
-      '<a href="chats.html" class="dock-item' + chatsActive + '" aria-label="Chats">' +
+      '<a href="inbox-chat.html" class="dock-item' + chatsActive + '" aria-label="Chats">' +
         '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
       "</a>" +
-      '<a href="notifications.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
+      '<a href="alerts-feed.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
         '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
       "</a>" +
       '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
@@ -366,6 +366,7 @@ function initSearchForms() {
       if (document.body.classList.contains("product-single-mode")) return;
       const input = form.querySelector("input[name='q']");
       const query = input ? input.value.trim() : "";
+      sessionStorage.setItem("anLastSearchQuery", query);
       const target = query ? "shop.html?q=" + encodeURIComponent(query) : "shop.html";
       window.location.href = target;
     });
@@ -379,4 +380,3 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge(false);
   initSearchForms();
 });
-  
