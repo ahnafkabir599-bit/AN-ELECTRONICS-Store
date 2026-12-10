@@ -113,8 +113,17 @@ const ELECTRONICS_PRODUCTS = [
   }
 ];
 
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function formatPrice(amount) {
-  return "৳" + Number(amount).toLocaleString();
+  return "৳" + Number(amount || 0).toLocaleString();
 }
 
 function getCart() {
@@ -154,7 +163,7 @@ function addToCart(productId, qty = 1) {
 function updateCartBadge(animate = false) {
   const badge = document.getElementById("cartCount");
   if (!badge) return;
-  const total = getCart().reduce((sum, item) => sum + item.qty, 0);
+  const total = getCart().reduce((sum, item) => sum + Number(item.qty || 1), 0);
   badge.textContent = String(total);
 
   if (animate && badge.parentElement) {
@@ -175,7 +184,24 @@ function showToast(message) {
 
   setTimeout(() => {
     toast.remove();
-  }, 1700);
+  }, 1900);
+}
+
+function getRegisteredUsers() {
+  try {
+    const users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]");
+    return Array.isArray(users) ? users : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRegisteredUsers(users) {
+  localStorage.setItem("anRegisteredUsers", JSON.stringify(users));
+}
+
+function hasRegisteredAccount() {
+  return getRegisteredUsers().length > 0;
 }
 
 function getActiveSession() {
@@ -188,127 +214,52 @@ function getActiveSession() {
 
 function isUserAuthenticated() {
   const session = getActiveSession();
-  return Boolean(session && (session.email || session.loggedIn === true || session.registered === true));
+  return Boolean(session && session.loggedIn === true && session.email);
 }
 
 function getProfileDeliveryInfo() {
-  const fallback = {
-    name: "Customer",
-    phone: "+880 1700-000000",
-    address: "Rupganj, Narayanganj, Dhaka Division, Bangladesh"
-  };
-
-  function readJson(key) {
-    try {
-      const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
-      return raw ? JSON.parse(raw) : null;
-    } catch {
-      return null;
-    }
-  }
-
-  function extractAddress(obj) {
-    if (!obj) return "";
-    if (typeof obj === "string") return obj.trim();
-    if (typeof obj !== "object") return "";
-
-    const direct =
-      obj.address ||
-      obj.deliveryAddress ||
-      obj.profileAddress ||
-      obj.userAddress ||
-      obj.location ||
-      obj.streetAddress ||
-      "";
-    if (typeof direct === "string" && direct.trim()) return direct.trim();
-
-    const parts = [
-      obj.house,
-      obj.road,
-      obj.street,
-      obj.area,
-      obj.thana,
-      obj.upazila,
-      obj.city,
-      obj.district,
-      obj.division,
-      obj.country
-    ]
-      .filter((v) => typeof v === "string" && v.trim())
-      .map((v) => v.trim());
-
-    return parts.join(", ");
-  }
-
-  const candidateKeys = [
-    "anStoreProfile",
-    "anProfile",
-    "anUserProfile",
-    "anStoreSession",
-    "anUserSession",
-    "anCurrentUser",
-    "anUser",
-    "profileData"
-  ];
-
-  const candidateObjects = candidateKeys.map(readJson).filter(Boolean);
-
-  let users = [];
-  const rawUsers = readJson("anRegisteredUsers") || readJson("anUsers");
-  if (Array.isArray(rawUsers)) users = rawUsers;
-
-  const sessionObj = readJson("anStoreSession") || readJson("anUserSession") || readJson("anCurrentUser");
-  const activeEmail = sessionObj && sessionObj.email ? String(sessionObj.email).toLowerCase() : "";
-  const matchedUser = activeEmail
-    ? users.find((u) => u && u.email && String(u.email).toLowerCase() === activeEmail)
-    : null;
-
-  if (matchedUser) candidateObjects.unshift(matchedUser);
+  const session = getActiveSession();
+  let detailsAll = {};
+  let users = getRegisteredUsers();
 
   try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i) || "";
-      if (/profile|address|user/i.test(k) && !candidateKeys.includes(k)) {
-        const val = localStorage.getItem(k);
-        if (val) {
-          try {
-            candidateObjects.push(JSON.parse(val));
-          } catch {
-            if (/address/i.test(k) && val.trim()) {
-              candidateObjects.push({ address: val.trim() });
-            }
-          }
-        }
-      }
-    }
-  } catch {}
-
-  let resolvedAddress = "";
-  for (const obj of candidateObjects) {
-    const found = extractAddress(obj);
-    if (found) {
-      resolvedAddress = found;
-      break;
-    }
+    detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+  } catch {
+    detailsAll = {};
   }
 
-  let resolvedName = "";
-  let resolvedPhone = "";
-  for (const obj of candidateObjects) {
-    if (typeof obj === "object" && obj) {
-      if (!resolvedName && (obj.name || obj.fullName || obj.username)) {
-        resolvedName = String(obj.name || obj.fullName || obj.username).trim();
-      }
-      if (!resolvedPhone && (obj.phone || obj.mobile || obj.phoneNumber)) {
-        resolvedPhone = String(obj.phone || obj.mobile || obj.phoneNumber).trim();
-      }
-    }
-  }
+  const activeEmail = (session && session.email ? session.email : "").toLowerCase();
+  const matchedUser = activeEmail
+    ? users.find((u) => u && (u.email || "").toLowerCase() === activeEmail)
+    : users[0] || null;
+
+  const lookupEmail = activeEmail || (matchedUser && matchedUser.email ? matchedUser.email.toLowerCase() : "");
+  const savedDetails = (lookupEmail && detailsAll[lookupEmail]) || {};
+
+  const name =
+    (session && session.name) ||
+    (matchedUser && matchedUser.name) ||
+    savedDetails.name ||
+    "Customer";
+
+  const phone =
+    (session && session.phone) ||
+    (matchedUser && matchedUser.phone) ||
+    savedDetails.phone ||
+    "Not added yet";
+
+  const address =
+    (session && session.address) ||
+    (matchedUser && matchedUser.address) ||
+    savedDetails.address ||
+    localStorage.getItem("anProfileAddress") ||
+    "Not added yet";
 
   return {
-    name: resolvedName || fallback.name,
-    phone: resolvedPhone || fallback.phone,
-    address: resolvedAddress || fallback.address
+    name: String(name).trim() || "Customer",
+    phone: String(phone).trim() || "Not added yet",
+    address: String(address).trim() || "Not added yet",
+    email: lookupEmail
   };
 }
 
@@ -317,19 +268,32 @@ function replacePage(url) {
 }
 
 function signOutToLogin() {
-  localStorage.removeItem("anStoreSession");
-  sessionStorage.removeItem("anPendingAuth");
-  sessionStorage.removeItem("anPendingVerification");
-  window.location.replace("signin-account.html");
+  const session = getActiveSession();
+  if (session) {
+    localStorage.setItem(
+      "anStoreSession",
+      JSON.stringify({
+        ...session,
+        loggedIn: false
+      })
+    );
+  } else {
+    localStorage.removeItem("anStoreSession");
+  }
+  window.location.replace("login.html");
 }
 
 function enforceSessionGuard(protectedPage = false) {
-  const hasSession = isUserAuthenticated();
-  if (protectedPage && !hasSession) {
-    window.location.replace("signup-account.html");
+  const authed = isUserAuthenticated();
+  if (protectedPage && !authed) {
+    if (hasRegisteredAccount()) {
+      window.location.replace("login.html");
+    } else {
+      window.location.replace("register.html");
+    }
     return false;
   }
-  return hasSession;
+  return authed;
 }
 
 window.addEventListener("pageshow", () => {
@@ -361,7 +325,8 @@ function upgradeHeaderBranding() {
   if (!mainHeader) return;
 
   const searchForm = mainHeader.querySelector("form.search-box");
-  const loggedIn = isUserAuthenticated();
+  const isSignedIn = isUserAuthenticated();
+  const profileHref = isSignedIn ? "profile.html" : "register.html";
 
   mainHeader.innerHTML = "";
 
@@ -379,16 +344,18 @@ function upgradeHeaderBranding() {
   dropdown.className = "home-nav-dropdown";
   dropdown.setAttribute("role", "menu");
 
-  const items = [
-    { label: "Profile", href: loggedIn ? "profile.html" : "signup-account.html" },
-    { label: "Orders", href: loggedIn ? "orders.html" : "signup-account.html" },
-    { label: "Sign In", href: "signin-account.html" }
+  const menuItems = [
+    { label: "Profile", href: profileHref },
+    { label: "Orders", href: "orders.html" },
+    { label: "Refer and Earn", href: "refer.html" },
+    { label: "Customer Service", href: "customer-service.html" }
   ];
 
-  items.forEach((it) => {
+  menuItems.forEach((it) => {
     const link = document.createElement("a");
     link.href = it.href;
     link.className = "home-nav-item";
+    link.setAttribute("role", "menuitem");
     link.textContent = it.label;
     dropdown.appendChild(link);
   });
@@ -412,9 +379,12 @@ function upgradeHeaderBranding() {
   leftSlot.appendChild(menuBtn);
   leftSlot.appendChild(dropdown);
 
-  const brandLink = document.createElement("a");
-  brandLink.href = "index.html";
-  brandLink.className = "brand-center";
+  // Non-clickable brand name (cannot be tapped)
+  const brandLabel = document.createElement("div");
+  brandLabel.className = "brand-center brand-non-interactive";
+  brandLabel.setAttribute("aria-label", "AN ELECTRONICS");
+  brandLabel.style.pointerEvents = "none";
+  brandLabel.style.userSelect = "none";
 
   const spark = document.createElement("span");
   spark.className = "brand-spark";
@@ -424,14 +394,14 @@ function upgradeHeaderBranding() {
   wordmark.className = "brand-wordmark";
   wordmark.textContent = "AN ELECTRONICS";
 
-  brandLink.appendChild(spark);
-  brandLink.appendChild(wordmark);
+  brandLabel.appendChild(spark);
+  brandLabel.appendChild(wordmark);
 
   const rightSpacer = document.createElement("div");
   rightSpacer.className = "header-right-spacer";
 
   mainHeader.appendChild(leftSlot);
-  mainHeader.appendChild(brandLink);
+  mainHeader.appendChild(brandLabel);
   mainHeader.appendChild(rightSpacer);
 
   if (searchForm) {
@@ -443,6 +413,7 @@ function injectScreenPinnedDock() {
   const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
   const excluded = [
     "profile.html",
+    "edit-profile.html",
     "login.html",
     "register.html",
     "signup-account.html",
@@ -525,11 +496,11 @@ function renderRecentOrderBox(containerId = "recentOrderBox") {
   box.innerHTML =
     '<div style="padding:14px; border-radius:13px; background:var(--surface-elevated); border:1px solid rgba(56,189,248,0.28);">' +
       '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-        '<strong style="font-size:13.5px; color:var(--text);">Recent Order: ' + latest.orderId + "</strong>" +
-        '<span class="flash-badge">' + (latest.deliveryStatus || latest.status || "Confirmed") + "</span>" +
+        '<strong style="font-size:13.5px; color:var(--text);">Recent Order: ' + escapeHtml(latest.orderId) + "</strong>" +
+        '<span class="flash-badge">' + escapeHtml(latest.deliveryStatus || latest.status || "Confirmed") + "</span>" +
       "</div>" +
-      '<div class="meta-row" style="font-size:12px;">Delivery Place: ' + latest.deliveryPlace + "</div>" +
-      '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + latest.paymentMethod + " • " + (latest.createdAt || "") + "</div>" +
+      '<div class="meta-row" style="font-size:12px;">Delivery Place: ' + escapeHtml(latest.deliveryPlace) + "</div>" +
+      '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + escapeHtml(latest.paymentMethod) + " • " + escapeHtml(latest.createdAt || "") + "</div>" +
     "</div>";
 }
 
@@ -541,4 +512,3 @@ document.addEventListener("DOMContentLoaded", () => {
   initSearchForms();
   renderRecentOrderBox("recentOrderBox");
 });
-                          
