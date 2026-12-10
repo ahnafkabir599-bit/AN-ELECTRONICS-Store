@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Product Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=33" />
+  <link rel="stylesheet" href="css/style.css?v=34" />
   <style>
     .detail-card {
       margin-top: 16px;
@@ -17,7 +17,7 @@
 
     .detail-hero-box {
       position: relative;
-      height: 210px;
+      height: 220px;
       border-radius: 14px;
       overflow: hidden;
       background: radial-gradient(circle at top, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.92));
@@ -25,11 +25,41 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 72px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .detail-hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .detail-gallery-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+
+    .detail-thumb-btn {
+      width: 52px;
+      height: 52px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      padding: 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .detail-thumb-btn.active {
+      border-color: var(--accent);
+    }
+
+    .detail-thumb-btn img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -48,6 +78,7 @@
       color: #cbd5e1;
       line-height: 1.55;
       margin: 12px 0 16px;
+      white-space: pre-line;
     }
 
     .qty-stepper-row {
@@ -91,8 +122,8 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=33"></script>
-  <script src="js/firebase-init.js?v=33"></script>
+  <script src="js/products.js?v=34"></script>
+  <script src="js/firebase-init.js?v=34"></script>
   <script>
     async function resolveClickedProduct() {
       const params = new URLSearchParams(window.location.search);
@@ -114,14 +145,12 @@
         if (cloudMatch) return cloudMatch;
       }
 
-      const localMatch = ELECTRONICS_PRODUCTS.find((p) => Number(p.id) === paramId);
-      if (localMatch) return localMatch;
-
-      return ELECTRONICS_PRODUCTS[0] || null;
+      return null;
     }
 
     function addResolvedProductToCart(product, qty) {
       const cart = getCart();
+      const coverSrc = (Array.isArray(product.images) && product.images[0]) || product.imageUrl || "";
       const existing = cart.find(
         (item) =>
           (product.docId && item.docId === product.docId) ||
@@ -136,8 +165,7 @@
           docId: product.docId || "",
           name: product.name,
           price: Number(product.price || 0),
-          icon: product.icon || "🔌",
-          imageUrl: product.imageUrl || "",
+          imageUrl: coverSrc,
           qty
         });
       }
@@ -156,29 +184,43 @@
 
       document.title = (product.name || "Product Details") + " — AN ELECTRONICS";
 
+      const photos = Array.isArray(product.images) && product.images.length > 0
+        ? product.images
+        : product.imageUrl
+          ? [product.imageUrl]
+          : [];
+
+      let activePhotoIdx = 0;
       let qty = 1;
+
       const oldPriceHtml =
         Number(product.oldPrice || 0) > Number(product.price || 0)
           ? '<span class="price-old">' + formatPrice(product.oldPrice) + "</span>"
           : "";
 
-      const badgeHtml = product.discount
-        ? '<span class="discount-tag">' + escapeHtml(product.discount) + "</span>"
+      const heroInnerHtml = photos[0]
+        ? '<img src="' + escapeHtml(photos[0]) + '" alt="' + escapeHtml(product.name) + '" class="detail-hero-img" id="detailHeroImg" />'
+        : '<span class="meta-row">No Photo Available</span>';
+
+      const thumbsHtml = photos.length > 1
+        ? '<div class="detail-gallery-strip" id="detailGalleryStrip">' +
+            photos.map((src, i) =>
+              '<button type="button" class="detail-thumb-btn' + (i === 0 ? " active" : "") + '" data-idx="' + i + '">' +
+                '<img src="' + escapeHtml(src) + '" alt="Thumbnail ' + (i + 1) + '" />' +
+              "</button>"
+            ).join("") +
+          "</div>"
         : "";
 
-      const mediaHtml = product.imageUrl
-        ? '<img src="' + escapeHtml(product.imageUrl) + '" alt="' + escapeHtml(product.name) + '" class="detail-hero-img" id="detailHeroImg" />' + badgeHtml
-        : "<span>" + escapeHtml(product.icon || "🔌") + "</span>" + badgeHtml;
-
       cardEl.innerHTML =
-        '<div class="detail-hero-box" id="detailHeroBox">' + mediaHtml + "</div>" +
-        '<div class="meta-row" style="margin-bottom:4px;">' + escapeHtml(product.categoryLabel || "Electronics") + " • " + escapeHtml(product.rating || "4.8 ★") + " • " + escapeHtml(product.sold || "New") + "</div>" +
+        '<div class="detail-hero-box" id="detailHeroBox">' + heroInnerHtml + "</div>" +
+        thumbsHtml +
         '<h1 class="detail-title">' + escapeHtml(product.name) + "</h1>" +
         '<div class="price-row">' +
           '<span class="price-now" style="font-size:18px;">' + formatPrice(product.price) + "</span>" +
           oldPriceHtml +
         "</div>" +
-        '<p class="detail-desc">' + escapeHtml(product.desc || "Quality electronics product from AN ELECTRONICS.") + "</p>" +
+        '<p class="detail-desc">' + escapeHtml(product.desc || "") + "</p>" +
         '<div class="qty-stepper-row">' +
           '<button type="button" class="qty-box-btn" id="qtyMinusBtn" aria-label="Decrease quantity">−</button>' +
           '<span id="qtyValueText" style="font-size:14px; font-weight:800; min-width:24px; text-align:center;">1</span>' +
@@ -186,14 +228,18 @@
         "</div>" +
         '<button type="button" class="btn-primary" id="detailAddCartBtn" style="width:100%;">Add to Cart</button>';
 
-      const heroImg = document.getElementById("detailHeroImg");
-      const heroBox = document.getElementById("detailHeroBox");
-      if (heroImg && heroBox) {
-        heroImg.addEventListener("error", () => {
-          heroImg.remove();
-          const fallbackSpan = document.createElement("span");
-          fallbackSpan.textContent = product.icon || "🔌";
-          heroBox.prepend(fallbackSpan);
+      if (photos.length > 1) {
+        const heroImg = document.getElementById("detailHeroImg");
+        const thumbBtns = Array.from(document.querySelectorAll("#detailGalleryStrip .detail-thumb-btn"));
+        thumbBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activePhotoIdx = Number(btn.dataset.idx || 0);
+            if (heroImg && photos[activePhotoIdx]) {
+              heroImg.src = photos[activePhotoIdx];
+            }
+            thumbBtns.forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+          });
         });
       }
 
