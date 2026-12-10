@@ -376,11 +376,43 @@ function initSearchForms() {
   });
 }
 
+function renderRecentOrderBox(containerId = "recentOrderBox") {
+  const file = (window.location.pathname.split("/").pop() || "").toLowerCase();
+  if (file !== "orders.html") return;
+
+  const box = document.getElementById(containerId);
+  if (!box) return;
+
+  let orders = [];
+  try {
+    orders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
+  } catch {
+    orders = [];
+  }
+
+  if (!Array.isArray(orders) || orders.length === 0) {
+    box.innerHTML =
+      '<div class="meta-row" style="font-size:12.5px;">No recent orders yet.</div>';
+    return;
+  }
+
+  const latest = orders[0];
+  box.innerHTML =
+    '<div style="padding:14px; border-radius:13px; background:var(--surface-elevated); border:1px solid rgba(56,189,248,0.28);">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
+        '<strong style="font-size:13.5px; color:var(--text);">Recent Order: ' + latest.orderId + "</strong>" +
+        '<span class="flash-badge">' + (latest.status || "Confirmed") + "</span>" +
+      "</div>" +
+      '<div class="meta-row" style="font-size:12px;">Delivery Place: ' + latest.deliveryPlace + "</div>" +
+      '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + latest.paymentMethod + " • " + (latest.createdAt || "") + "</div>" +
+    "</div>";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   injectAmbientSparks();
   upgradeHeaderBranding();
   injectScreenPinnedDock();
   updateCartBadge(false);
   initSearchForms();
+  renderRecentOrderBox("recentOrderBox");
 });
-    
