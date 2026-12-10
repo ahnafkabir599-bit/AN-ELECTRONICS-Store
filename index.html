@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=28" />
+  <link rel="stylesheet" href="css/style.css?v=29" />
   <style>
     .search-history-block {
       display: none;
@@ -220,10 +220,14 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=28"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=29"></script>
+  <script src="js/firebase-init.js?v=29"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
+    let activeStoreProducts = ELECTRONICS_PRODUCTS.slice();
 
     function getSearchHistory() {
       try {
@@ -283,7 +287,7 @@
       thumb.className = "product-thumb";
 
       const emojiSpan = document.createElement("span");
-      emojiSpan.textContent = item.icon;
+      emojiSpan.textContent = item.icon || "🔌";
       thumb.appendChild(emojiSpan);
 
       if (item.discount) {
@@ -308,16 +312,18 @@
       nowSpan.className = "price-now";
       nowSpan.textContent = formatPrice(item.price);
 
-      const oldSpan = document.createElement("span");
-      oldSpan.className = "price-old";
-      oldSpan.textContent = formatPrice(item.oldPrice);
-
       priceRow.appendChild(nowSpan);
-      priceRow.appendChild(oldSpan);
+
+      if (Number(item.oldPrice || 0) > Number(item.price || 0)) {
+        const oldSpan = document.createElement("span");
+        oldSpan.className = "price-old";
+        oldSpan.textContent = formatPrice(item.oldPrice);
+        priceRow.appendChild(oldSpan);
+      }
 
       const meta = document.createElement("div");
       meta.className = "meta-row";
-      meta.textContent = item.rating + " • " + item.sold;
+      meta.textContent = (item.rating || "4.8 ★") + " • " + (item.sold || "New");
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -333,6 +339,21 @@
       card.appendChild(thumb);
       card.appendChild(body);
       return card;
+    }
+
+    function renderHomeGrids(productsList) {
+      const flashGrid = document.getElementById("flashGrid");
+      const trendingGrid = document.getElementById("trendingGrid");
+      flashGrid.innerHTML = "";
+      trendingGrid.innerHTML = "";
+
+      productsList.filter((p) => p.flashSale).forEach((item, idx) => {
+        flashGrid.appendChild(buildProductCard(item, idx));
+      });
+
+      productsList.forEach((item, idx) => {
+        trendingGrid.appendChild(buildProductCard(item, idx));
+      });
     }
 
     function startFlashCountdown() {
@@ -426,13 +447,13 @@
       function renderRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
         const matches = q
-          ? ELECTRONICS_PRODUCTS.filter(
+          ? activeStoreProducts.filter(
               (p) =>
                 p.name.toLowerCase().includes(q) ||
                 p.categoryLabel.toLowerCase().includes(q) ||
-                p.desc.toLowerCase().includes(q)
+                (p.desc || "").toLowerCase().includes(q)
             )
-          : ELECTRONICS_PRODUCTS.slice(0, 5);
+          : activeStoreProducts.slice(0, 5);
 
         suggestTitle.textContent = q ? 'Recommendations for "' + rawQuery.trim() + '"' : "Popular Recommendations";
         suggestList.innerHTML = "";
@@ -448,10 +469,10 @@
           row.className = "suggest-item";
           row.innerHTML =
             '<div class="suggest-left">' +
-              '<span style="font-size:20px;">' + escapeHtml(item.icon) + "</span>" +
+              '<span style="font-size:20px;">' + escapeHtml(item.icon || "🔌") + "</span>" +
               "<div>" +
                 '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
-                '<div class="suggest-cat">' + escapeHtml(item.categoryLabel) + " • " + escapeHtml(item.rating) + "</div>" +
+                '<div class="suggest-cat">' + escapeHtml(item.categoryLabel) + " • " + escapeHtml(item.rating || "4.8 ★") + "</div>" +
               "</div>" +
             "</div>" +
             '<div class="suggest-price">' + formatPrice(item.price) + "</div>";
@@ -512,23 +533,18 @@
       });
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       resetHomeSearchBar();
-
-      const flashGrid = document.getElementById("flashGrid");
-      const trendingGrid = document.getElementById("trendingGrid");
-
-      ELECTRONICS_PRODUCTS.filter((p) => p.flashSale).forEach((item, idx) => {
-        flashGrid.appendChild(buildProductCard(item, idx));
-      });
-
-      ELECTRONICS_PRODUCTS.forEach((item, idx) => {
-        trendingGrid.appendChild(buildProductCard(item, idx));
-      });
-
+      renderHomeGrids(activeStoreProducts);
       startFlashCountdown();
       initHomeSearchFocus();
       resetHomeSearchBar();
+
+      const cloudProducts = await fetchCloudProducts();
+      if (Array.isArray(cloudProducts) && cloudProducts.length > 0) {
+        activeStoreProducts = [...cloudProducts, ...ELECTRONICS_PRODUCTS];
+        renderHomeGrids(activeStoreProducts);
+      }
     });
 
     window.addEventListener("pageshow", () => {
