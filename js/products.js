@@ -175,7 +175,7 @@ function showToast(message) {
 
   setTimeout(() => {
     toast.classList.add("toast-hide");
-    setTimeout(() => toast.remove(), 240);
+    setTimeout(() => toast.remove(), 260);
   }, 1900);
 }
 
@@ -242,7 +242,6 @@ function upgradeHeaderBranding() {
 
   mainHeader.innerHTML = "";
 
-  // Left: Three-Line Hamburger Menu Button (Profile, Orders, Refer and Earn - No Emojis)
   const leftSlot = document.createElement("div");
   leftSlot.className = "header-left-slot";
 
@@ -290,7 +289,6 @@ function upgradeHeaderBranding() {
   leftSlot.appendChild(menuBtn);
   leftSlot.appendChild(dropdown);
 
-  // Center: AN ELECTRONICS Logo
   const brandLink = document.createElement("a");
   brandLink.href = "index.html";
   brandLink.className = "brand-center";
@@ -306,7 +304,6 @@ function upgradeHeaderBranding() {
   brandLink.appendChild(spark);
   brandLink.appendChild(wordmark);
 
-  // Right Spacer (Cart removed from upper right corner)
   const rightSpacer = document.createElement("div");
   rightSpacer.className = "header-right-spacer";
 
@@ -319,85 +316,46 @@ function upgradeHeaderBranding() {
   }
 }
 
-function injectBottomDock() {
+function injectScreenPinnedDock() {
   const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  const authPages = ["login.html", "register.html", "verify-gmail.html", "account-verified.html", "signed-in.html"];
-  if (authPages.includes(file)) return;
-  if (document.querySelector(".bottom-dock-bar")) return;
+  const excluded = [
+    "profile.html",
+    "login.html",
+    "register.html",
+    "verify-gmail.html",
+    "account-verified.html",
+    "signed-in.html"
+  ];
+  if (excluded.includes(file)) return;
+  if (document.querySelector(".screen-dock-layer")) return;
 
-  const dock = document.createElement("nav");
-  dock.className = "bottom-dock-bar";
-  dock.setAttribute("aria-label", "Bottom Navigation");
+  const layer = document.createElement("div");
+  layer.className = "screen-dock-layer";
+  layer.setAttribute("aria-label", "Screen Navigation");
 
   const homeActive = file === "" || file === "index.html" ? " active" : "";
+  const chatsActive = file === "chats.html" ? " active" : "";
+  const notifActive = file === "notifications.html" ? " active" : "";
   const cartActive = file === "cart.html" ? " active" : "";
 
-  dock.innerHTML =
-    '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
-      '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
-    "</a>" +
-    '<button type="button" class="dock-item" id="dockChatsBtn" aria-label="Chats">' +
-      '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
-    "</button>" +
-    '<button type="button" class="dock-item" id="dockNotifBtn" aria-label="Notifications">' +
-      '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-    "</button>" +
-    '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
-      '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
-      '<span class="dock-badge" id="cartCount">0</span>' +
-    "</a>";
+  layer.innerHTML =
+    '<nav class="bottom-dock-bar">' +
+      '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
+        '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
+      "</a>" +
+      '<a href="chats.html" class="dock-item' + chatsActive + '" aria-label="Chats">' +
+        '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
+      "</a>" +
+      '<a href="notifications.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
+        '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+      "</a>" +
+      '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
+        '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
+        '<span class="dock-badge" id="cartCount">0</span>' +
+      "</a>" +
+    "</nav>";
 
-  const backdrop = document.createElement("div");
-  backdrop.className = "dock-sheet-backdrop";
-  backdrop.innerHTML = '<div class="dock-sheet" id="dockSheetContent"></div>';
-
-  backdrop.addEventListener("click", (e) => {
-    if (e.target === backdrop) {
-      backdrop.classList.remove("open");
-    }
-  });
-
-  document.body.appendChild(backdrop);
-  document.body.appendChild(dock);
-
-  const sheetContent = document.getElementById("dockSheetContent");
-
-  document.getElementById("dockChatsBtn").addEventListener("click", () => {
-    sheetContent.innerHTML =
-      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-        '<strong style="font-size:14px;">Support Chat</strong>' +
-        '<span class="flash-badge">Online</span>' +
-      "</div>" +
-      '<p class="meta-row" style="font-size:12.5px; margin-bottom:10px;">Need help choosing chargers, earbuds, or tracking an order?</p>' +
-      '<div style="display:flex; gap:8px;">' +
-        '<input type="text" id="quickChatInput" placeholder="Write a message..." style="flex:1; padding:8px 11px; border-radius:10px; border:1px solid var(--border); background:var(--surface-elevated); color:var(--text); font-size:12.5px; outline:none;" />' +
-        '<button type="button" id="quickChatSend" class="btn-primary" style="padding:8px 14px; font-size:12px;">Send</button>' +
-      "</div>";
-    backdrop.classList.add("open");
-
-    document.getElementById("quickChatSend").addEventListener("click", () => {
-      const inp = document.getElementById("quickChatInput");
-      if (!inp.value.trim()) return;
-      inp.value = "";
-      backdrop.classList.remove("open");
-      showToast("Message sent to AN ELECTRONICS support");
-    });
-  });
-
-  document.getElementById("dockNotifBtn").addEventListener("click", () => {
-    sheetContent.innerHTML =
-      '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">' +
-        '<strong style="font-size:14px;">Notifications</strong>' +
-        '<span class="meta-row">Latest</span>' +
-      "</div>" +
-      '<div style="padding:9px 11px; border-radius:10px; background:var(--surface-elevated); border:1px solid var(--border); margin-bottom:8px; font-size:12px;">' +
-        '<strong style="color:var(--accent);">Flash Tech Drop</strong><div class="meta-row" style="margin-top:2px;">Up to 31% off ANC Earbuds & GaN Chargers today.</div>' +
-      "</div>" +
-      '<div style="padding:9px 11px; border-radius:10px; background:var(--surface-elevated); border:1px solid var(--border); font-size:12px;">' +
-        '<strong>Fast Dispatch Active</strong><div class="meta-row" style="margin-top:2px;">Orders placed before 5 PM ship same day.</div>' +
-      "</div>";
-    backdrop.classList.add("open");
-  });
+  document.body.appendChild(layer);
 }
 
 function initSearchForms() {
@@ -405,6 +363,7 @@ function initSearchForms() {
   forms.forEach((form) => {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      if (document.body.classList.contains("product-single-mode")) return;
       const input = form.querySelector("input[name='q']");
       const query = input ? input.value.trim() : "";
       const target = query ? "shop.html?q=" + encodeURIComponent(query) : "shop.html";
@@ -416,8 +375,8 @@ function initSearchForms() {
 document.addEventListener("DOMContentLoaded", () => {
   injectAmbientSparks();
   upgradeHeaderBranding();
-  injectBottomDock();
+  injectScreenPinnedDock();
   updateCartBadge(false);
   initSearchForms();
 });
-    
+  
