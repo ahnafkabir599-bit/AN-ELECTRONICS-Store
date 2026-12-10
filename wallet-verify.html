@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=26" />
+  <link rel="stylesheet" href="css/style.css?v=29" />
   <style>
     .wallet-choice-row {
       display: grid;
@@ -126,7 +126,10 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=26"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=29"></script>
+  <script src="js/firebase-init.js?v=29"></script>
   <script>
     function pushOrderNotification(title, message) {
       try {
@@ -181,7 +184,7 @@
       const badge = document.getElementById("liveWorkflowBadge");
       const textEl = document.getElementById("liveWorkflowText");
 
-      form.addEventListener("submit", (e) => {
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const accountNumber = document.getElementById("walletAccountNumber").value.trim();
         const trxId = document.getElementById("walletTrxId").value.trim();
@@ -207,6 +210,8 @@
           sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(reviewOrder));
         } catch {}
 
+        await saveCloudOrder(reviewOrder);
+
         pushOrderNotification(
           "Payment Under Review (" + reviewOrder.orderId + ")",
           selectedWallet + " (" + formatPrice(totalPayable) + ") TrxID " + trxId + " submitted."
@@ -220,7 +225,7 @@
         localStorage.removeItem("anElectronicsCart");
         updateCartBadge(false);
 
-        setTimeout(() => {
+        setTimeout(async () => {
           const confirmedOrder = {
             ...reviewOrder,
             status: "Delivery Confirmed",
@@ -234,6 +239,8 @@
             sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(confirmedOrder));
             sessionStorage.removeItem("anPendingWalletOrder");
           } catch {}
+
+          await saveCloudOrder(confirmedOrder);
 
           pushOrderNotification(
             "Delivery Confirmed (" + confirmedOrder.orderId + ")",
