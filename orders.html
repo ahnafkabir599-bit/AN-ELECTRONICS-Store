@@ -4,14 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=20" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
-    .order-history-card {
-      padding: 14px;
-      border-radius: 13px;
+    .orders-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-top: 14px;
+    }
+
+    .orders-menu-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 15px 14px;
+      border-radius: 14px;
       background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      margin-bottom: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      color: var(--text);
+      text-decoration: none;
+      min-height: 86px;
+    }
+
+    .orders-menu-card:hover {
+      border-color: var(--accent);
+    }
+
+    .orders-menu-title {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .orders-menu-count {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 6px;
     }
   </style>
 </head>
@@ -27,57 +55,62 @@
   <main class="container">
     <section class="section">
       <div class="section-header">
-        <h1 class="section-title">Recent Order</h1>
-        <span class="flash-badge">Orders Only</span>
+        <h1 class="section-title">Orders</h1>
+        <a href="index.html" class="view-all">← Home</a>
       </div>
-      <div id="recentOrderBox"></div>
-    </section>
 
-    <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">All Orders</h2>
-        <a href="index.html" class="view-all">Shop More →</a>
+      <div class="orders-menu-grid">
+        <a href="orders-pending.html" class="orders-menu-card">
+          <span class="orders-menu-title">Pending</span>
+          <span class="orders-menu-count" id="pendingCountText">0 item(s)</span>
+        </a>
+
+        <a href="orders-to-ship.html" class="orders-menu-card">
+          <span class="orders-menu-title">To Ship</span>
+          <span class="orders-menu-count" id="toShipCountText">0 item(s)</span>
+        </a>
+
+        <a href="orders-review.html" class="orders-menu-card">
+          <span class="orders-menu-title">Write Review</span>
+          <span class="orders-menu-count" id="reviewCountText">0 item(s)</span>
+        </a>
+
+        <a href="orders-wishlist.html" class="orders-menu-card">
+          <span class="orders-menu-title">Wishlist</span>
+          <span class="orders-menu-count" id="wishlistCountText">0 item(s)</span>
+        </a>
+
+        <a href="orders-return-cancel.html" class="orders-menu-card">
+          <span class="orders-menu-title">Return / Cancellation</span>
+          <span class="orders-menu-count">Request →</span>
+        </a>
+
+        <a href="orders-recent.html" class="orders-menu-card">
+          <span class="orders-menu-title">Recent Orders</span>
+          <span class="orders-menu-count" id="recentCountText">0 completed</span>
+        </a>
       </div>
-      <div id="allOrdersList"></div>
     </section>
   </main>
 
-  <script src="js/products.js?v=20"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      renderRecentOrderBox("recentOrderBox");
+    document.addEventListener("DOMContentLoaded", async () => {
+      const orders = await fetchCustomerOrders();
+      const wishlist = await fetchUserWishlist();
 
-      const listEl = document.getElementById("allOrdersList");
-      let orders = [];
-      try {
-        orders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-      } catch {
-        orders = [];
-      }
+      const pendingCount = orders.filter((o) => o.stage === "pending").length;
+      const toShipCount = orders.filter((o) => o.stage === "to_ship").length;
+      const deliveredCount = orders.filter((o) => o.stage === "delivered").length;
 
-      if (!Array.isArray(orders) || orders.length === 0) {
-        listEl.innerHTML = '<div class="meta-row" style="font-size:13px;">You have no placed orders yet.</div>';
-        return;
-      }
-
-      listEl.innerHTML = "";
-      orders.forEach((ord) => {
-        const itemsSummary = (ord.items || [])
-          .map((i) => i.name + " ×" + i.qty)
-          .join(", ");
-
-        const card = document.createElement("div");
-        card.className = "order-history-card";
-        card.innerHTML =
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-            '<strong style="font-size:13.5px; color:var(--text);">' + ord.orderId + "</strong>" +
-            '<span class="flash-badge">' + (ord.status || "Confirmed") + "</span>" +
-          "</div>" +
-          '<div class="meta-row" style="font-size:12px; margin-top:6px;">Items: ' + itemsSummary + "</div>" +
-          '<div class="meta-row" style="font-size:12px; margin-top:2px;">Delivery: ' + ord.deliveryPlace + "</div>" +
-          '<div class="meta-row" style="font-size:12px; margin-top:2px;">Payment: ' + ord.paymentMethod + " • " + (ord.createdAt || "") + "</div>";
-        listEl.appendChild(card);
-      });
+      document.getElementById("pendingCountText").textContent = pendingCount + " order(s)";
+      document.getElementById("toShipCountText").textContent = toShipCount + " order(s)";
+      document.getElementById("reviewCountText").textContent = deliveredCount + " order(s)";
+      document.getElementById("wishlistCountText").textContent = wishlist.length + " product(s)";
+      document.getElementById("recentCountText").textContent = deliveredCount + " completed";
     });
   </script>
 </body>
