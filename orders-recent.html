@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Recent Orders — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=35" />
+  <style>
+    .recent-order-card {
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .recent-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 7px;
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.85);
+      cursor: pointer;
+    }
+
+    .recent-item-img {
+      width: 42px;
+      height: 42px;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Recent Completed Orders</h1>
+        <a href="orders.html" class="view-all">← Orders</a>
+      </div>
+      <div id="recentCompletedList"><div class="meta-row">Loading completed orders...</div></div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const listEl = document.getElementById("recentCompletedList");
+      const orders = await fetchCustomerOrders();
+      const completed = orders
+        .filter((o) => o.stage === "delivered")
+        .sort((a, b) => Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0));
+
+      if (completed.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No completed orders yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      completed.forEach((ord) => {
+        const card = document.createElement("div");
+        card.className = "recent-order-card";
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            "<strong>Order " + escapeHtml(ord.orderId) + "</strong>" +
+            '<span class="flash-badge">Completed</span>' +
+          "</div>" +
+          '<div class="meta-row" style="font-size:12px; margin-top:4px;">Date: ' + escapeHtml(ord.createdAt || "") + " • " + escapeHtml(ord.paymentMethod) + " • Total: " + formatPrice(ord.totalAmount || 0) + "</div>";
+
+        (ord.items || []).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "recent-item-row";
+          const imgHtml = item.imageUrl
+            ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="recent-item-img" />'
+            : '<div class="recent-item-img" style="display:flex; align-items:center; justify-content:center; font-size:10px;">1:1</div>';
+          row.innerHTML =
+            imgHtml +
+            "<div>" +
+              '<div style="font-size:13px; font-weight:700;">' + escapeHtml(item.name) + "</div>" +
+              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(item.price) + " × " + Number(item.qty || 1) + "</div>" +
+            "</div>";
+          row.addEventListener("click", () => openProductDetailsPage(item));
+          card.appendChild(row);
+        });
+
+        listEl.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>
