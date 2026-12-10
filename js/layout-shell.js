@@ -1,6 +1,10 @@
 (function () {
   const isAdminPage = /(?:^|\/)admin\.html(?:$|\?)/i.test(window.location.pathname);
 
+  // Optional: set to your backend AI endpoint (e.g. "/api/ai-chat") for live LLM responses.
+  // Leaves empty by default so it uses instant local store/order/review assistance out of the box.
+  const AI_CHAT_ENDPOINT = "";
+
   const SVG_ICONS = {
     menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
@@ -10,6 +14,23 @@
     notifications: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
     cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
   };
+
+  const aiMessages = [
+    {
+      role: "assistant",
+      text: "Hi! I'm the AN ELECTRONICS AI Assistant. Ask me about products, orders, delivery, or reviews."
+    }
+  ];
+  let isAiThinking = false;
+
+  function escapeText(str) {
+    if (typeof window.escapeHtml === "function") return window.escapeHtml(str);
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function injectGlobalShellStyles() {
     if (document.getElementById("anGlobalShellStyles")) return;
@@ -177,6 +198,9 @@
         height: 100%;
         color: #94a3b8;
         text-decoration: none;
+        background: transparent;
+        border: none;
+        cursor: pointer;
         font-size: 11px;
         font-weight: 700;
       }
@@ -184,6 +208,12 @@
       .an-bottom-link.active,
       .an-bottom-link:hover {
         color: #7dd3fc;
+      }
+
+      .an-bottom-label-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
       }
 
       .an-bottom-icon {
@@ -297,6 +327,190 @@
     badge.textContent = String(total);
   }
 
+  function renderAiMessages() {
+    const box = document.getElementById("anAiChatMessages");
+    if (!box) return;
+
+    const itemsHtml = aiMessages.map((msg) => {
+      const cls = msg.role === "user" ? "user" : "bot";
+      return '<div class="ai-msg ' + cls + '">' + escapeText(msg.text) + "</div>";
+    });
+
+    if (isAiThinking) {
+      itemsHtml.push(
+        '<div class="ai-msg bot"><span class="ai-typing-dots"><span></span><span></span><span></span></span></div>'
+      );
+    }
+
+    box.innerHTML = itemsHtml.join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function generateStoreReply(promptText) {
+    const q = String(promptText || "").toLowerCase();
+
+    if (q.includes("order") || q.includes("track") || q.includes("deliver")) {
+      if (typeof window.fetchCustomerOrders === "function") {
+        try {
+          const orders = await window.fetchCustomerOrders();
+          if (Array.isArray(orders) && orders.length > 0) {
+            const latest = orders[0];
+            return (
+              "You have " +
+              orders.length +
+              " order(s). Latest order (" +
+              (latest.orderId || "N/A") +
+              ") status: " +
+              (latest.stage || "processing") +
+              ". Open Orders from the menu for full tracking."
+            );
+          }
+        } catch {}
+      }
+      return "You can track your orders and delivery status on the Orders page from the top-left menu.";
+    }
+
+    if (q.includes("review") || q.includes("rating") || q.includes("star")) {
+      return "Once an order is delivered, open Write Review to rate your product. Items already reviewed are marked Reviewed so duplicates aren't submitted.";
+    }
+
+    if (q.includes("support") || q.includes("human") || q.includes("service") || q.includes("contact")) {
+      return "For direct support or complaints, you can also visit Customer Service or Contact Us from the top-left menu.";
+    }
+
+    if (q.includes("product") || q.includes("price") || q.includes("buy") || q.includes("electronics")) {
+      if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length > 0) {
+        const names = window.PRODUCTS.slice(0, 4).map((p) => p && p.name).filter(Boolean);
+        if (names.length > 0) {
+          return "Featured items include " + names.join(", ") + ". Tap any product card to view details or add to your cart.";
+        }
+      }
+      return "Browse available electronics, prices, and flash deals right from the Home catalog.";
+    }
+
+    return "I can help with order status, product reviews, store items, or point you to Customer Service. What would you like to know?";
+  }
+
+  async function handleAiSend(text) {
+    const clean = String(text || "").trim();
+    if (!clean || isAiThinking) return;
+
+    aiMessages.push({ role: "user", text: clean });
+    isAiThinking = true;
+    renderAiMessages();
+
+    const sendBtn = document.getElementById("anAiChatSendBtn");
+    if (sendBtn) sendBtn.disabled = true;
+
+    try {
+      let reply = "";
+      if (AI_CHAT_ENDPOINT) {
+        const res = await fetch(AI_CHAT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: aiMessages })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        reply = (data && (data.reply || data.message)) || "";
+      }
+
+      if (!reply) {
+        reply = await generateStoreReply(clean);
+      }
+
+      aiMessages.push({ role: "assistant", text: reply });
+    } catch {
+      const fallback = await generateStoreReply(clean);
+      aiMessages.push({ role: "assistant", text: fallback });
+    } finally {
+      isAiThinking = false;
+      if (sendBtn) sendBtn.disabled = false;
+      renderAiMessages();
+    }
+  }
+
+  function openAiChatDrawer() {
+    const backdrop = document.getElementById("anAiChatBackdrop");
+    const chatBtn = document.getElementById("anBottomChatBtn");
+    if (!backdrop) return;
+    backdrop.classList.add("open");
+    backdrop.setAttribute("aria-hidden", "false");
+    if (chatBtn) chatBtn.classList.add("active");
+    renderAiMessages();
+    const input = document.getElementById("anAiChatInput");
+    if (input) setTimeout(() => input.focus(), 50);
+  }
+
+  function closeAiChatDrawer() {
+    const backdrop = document.getElementById("anAiChatBackdrop");
+    const chatBtn = document.getElementById("anBottomChatBtn");
+    if (!backdrop) return;
+    backdrop.classList.remove("open");
+    backdrop.setAttribute("aria-hidden", "true");
+    if (chatBtn && getActiveBottomTab() !== "chats") {
+      chatBtn.classList.remove("active");
+    }
+  }
+
+  function mountAiChatDrawer() {
+    if (document.getElementById("anAiChatBackdrop")) return;
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "ai-chat-backdrop";
+    backdrop.id = "anAiChatBackdrop";
+    backdrop.setAttribute("aria-hidden", "true");
+
+    backdrop.innerHTML =
+      '<div class="ai-chat-sheet" role="dialog" aria-modal="true" aria-label="AN ELECTRONICS AI Assistant">' +
+        '<div class="ai-chat-header">' +
+          '<div class="ai-chat-title-wrap">' +
+            '<span class="ai-status-dot"></span>' +
+            "<div>" +
+              '<div class="ai-chat-title">AN ELECTRONICS AI <span class="ai-dock-pill">AI</span></div>' +
+              '<div class="ai-chat-sub">Store, Orders &amp; Review Helper</div>' +
+            "</div>" +
+          "</div>" +
+          '<button type="button" class="ai-chat-close" id="anAiChatCloseBtn">Close</button>' +
+        "</div>" +
+        '<div class="ai-quick-prompts">' +
+          '<button type="button" class="ai-quick-btn" data-prompt="Where can I track my orders?">Track Orders</button>' +
+          '<button type="button" class="ai-quick-btn" data-prompt="How do I write a product review?">Reviews</button>' +
+          '<button type="button" class="ai-quick-btn" data-prompt="What products do you have?">Products</button>' +
+          '<button type="button" class="ai-quick-btn" data-prompt="How do I contact customer service?">Support</button>' +
+        "</div>" +
+        '<div class="ai-chat-messages" id="anAiChatMessages"></div>' +
+        '<form class="ai-chat-input-bar" id="anAiChatForm">' +
+          '<input type="text" class="ai-chat-input" id="anAiChatInput" placeholder="Ask AI about products, orders, reviews..." autocomplete="off" required />' +
+          '<button type="submit" class="ai-chat-send" id="anAiChatSendBtn">Send</button>' +
+        "</form>" +
+      "</div>";
+
+    document.body.appendChild(backdrop);
+
+    document.getElementById("anAiChatCloseBtn")?.addEventListener("click", closeAiChatDrawer);
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeAiChatDrawer();
+    });
+
+    backdrop.querySelectorAll(".ai-quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-prompt");
+        if (q) handleAiSend(q);
+      });
+    });
+
+    document.getElementById("anAiChatForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("anAiChatInput");
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      handleAiSend(val);
+    });
+  }
+
   function mountUnifiedShell() {
     injectGlobalShellStyles();
 
@@ -330,7 +544,7 @@
 
     document.body.prepend(header);
 
-    // 2. Slide-out Drawer & Fixed Bottom Bar (Customer pages only)
+    // 2. Slide-out Drawer, AI Chat Drawer & Fixed Bottom Bar (Customer pages only)
     if (!isAdminPage) {
       const backdrop = document.createElement("div");
       backdrop.className = "an-drawer-backdrop";
@@ -369,6 +583,8 @@
       if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
       backdrop.addEventListener("click", closeDrawer);
 
+      mountAiChatDrawer();
+
       const activeTab = getActiveBottomTab();
       const nav = document.createElement("nav");
       nav.className = "an-fixed-bottom-nav";
@@ -378,10 +594,10 @@
           '<span class="an-bottom-icon">' + SVG_ICONS.home + "</span>" +
           "<span>Home</span>" +
         "</a>" +
-        '<a href="customer-service.html" class="an-bottom-link' + (activeTab === "chats" ? " active" : "") + '">' +
+        '<button type="button" id="anBottomChatBtn" class="an-bottom-link ai-chat-trigger' + (activeTab === "chats" ? " active" : "") + '" aria-label="Open AI Chats">' +
           '<span class="an-bottom-icon">' + SVG_ICONS.chats + "</span>" +
-          "<span>Chats</span>" +
-        "</a>" +
+          '<span class="an-bottom-label-row"><span>Chats</span><span class="ai-dock-pill">AI</span></span>' +
+        "</button>" +
         '<a href="notifications.html" class="an-bottom-link' + (activeTab === "notifications" ? " active" : "") + '">' +
           '<span class="an-bottom-icon">' + SVG_ICONS.notifications + "</span>" +
           "<span>Notifications</span>" +
@@ -393,11 +609,14 @@
         "</a>";
 
       document.body.appendChild(nav);
+      document.getElementById("anBottomChatBtn")?.addEventListener("click", openAiChatDrawer);
       updateShellCartBadge();
     }
   }
 
   window.updateShellCartBadge = updateShellCartBadge;
+  window.openAnAiChat = openAiChatDrawer;
+  window.closeAnAiChat = closeAiChatDrawer;
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountUnifiedShell);
@@ -408,4 +627,3 @@
   window.addEventListener("pageshow", updateShellCartBadge);
   window.addEventListener("storage", updateShellCartBadge);
 })();
-          
