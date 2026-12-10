@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sign In — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=23" />
+  <style>
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .auth-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .auth-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .auth-input:focus {
+      border-color: var(--accent);
+    }
+
+    .auth-footer-links {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Sign In</h1>
+        <span class="flash-badge" id="signinStatusBadge">Account</span>
+      </div>
+
+      <form class="auth-form" id="signinForm">
+        <div class="auth-field">
+          <label for="loginEmail">Email Address</label>
+          <input type="email" id="loginEmail" class="auth-input" placeholder="you@example.com" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" class="auth-input" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn-primary">Sign In</button>
+      </form>
+
+      <div class="auth-footer-links">
+        <a href="forgot-password-lookup.html" class="view-all">Forgot Password?</a>
+        <a href="signup-account.html" class="view-all">Create Account →</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=23"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const badge = document.getElementById("signinStatusBadge");
+      const resetDone = sessionStorage.getItem("anPasswordResetSuccess");
+      if (resetDone) {
+        badge.textContent = "Password Updated";
+        sessionStorage.removeItem("anPasswordResetSuccess");
+      }
+
+      document.getElementById("signinForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+        if (!email || !password) return;
+
+        let users = [];
+        let profile = null;
+        try { users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]"); } catch {}
+        try { profile = JSON.parse(localStorage.getItem("anStoreProfile") || "null"); } catch {}
+
+        const matched = users.find((u) => (u.email || "").toLowerCase() === email.toLowerCase());
+        const name = (matched && matched.name) || (profile && profile.name) || "Customer";
+        const address =
+          (matched && matched.address) ||
+          (profile && profile.address) ||
+          localStorage.getItem("anProfileAddress") ||
+          "Rupganj, Narayanganj, Dhaka Division, Bangladesh";
+
+        localStorage.setItem("anStoreProfile", JSON.stringify({ name, email, address }));
+        localStorage.setItem("anProfileAddress", address);
+        localStorage.setItem("anStoreSession", JSON.stringify({ name, email, address, loggedIn: true, registered: true }));
+
+        sessionStorage.setItem("anSignedUpToast", "Successfully signed up & signed in");
+        const nextPage = sessionStorage.getItem("anReturnAfterAuth") || "order-checkout.html";
+        sessionStorage.removeItem("anReturnAfterAuth");
+        window.location.href = nextPage;
+      });
+    });
+  </script>
+</body>
+</html>
