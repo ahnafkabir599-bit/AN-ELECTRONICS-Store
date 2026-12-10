@@ -10,8 +10,8 @@
   --indigo: #6366f1;
   --border: rgba(96, 165, 250, 0.16);
   --radius: 16px;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
-  --shadow-glow: 0 10px 32px rgba(59, 130, 246, 0.24);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 10px 28px rgba(59, 130, 246, 0.22);
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -35,12 +35,12 @@ body {
   background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.14), transparent 55%), var(--bg);
   color: var(--text);
   line-height: 1.5;
-  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   min-height: 100dvh;
   position: relative;
   overflow-x: clip;
   max-width: 100%;
-  animation: pageFadeIn 1.05s var(--ease-silk) both;
+  animation: pageFadeIn 0.28s var(--ease-silk) both;
 }
 
 /* Bottom Blue Spark Glow & Moving Spark Line */
@@ -49,16 +49,15 @@ body::before {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: -120px;
-  height: 320px;
+  bottom: -110px;
+  height: 260px;
   background: radial-gradient(
     ellipse at 50% 100%,
-    rgba(56, 189, 248, 0.45) 0%,
-    rgba(59, 130, 246, 0.3) 34%,
-    rgba(99, 102, 241, 0.15) 60%,
-    transparent 80%
+    rgba(56, 189, 248, 0.38) 0%,
+    rgba(59, 130, 246, 0.24) 38%,
+    rgba(99, 102, 241, 0.12) 65%,
+    transparent 82%
   );
-  filter: blur(28px);
   pointer-events: none;
   z-index: 0;
   animation: bottomBlueSpark 6.4s ease-in-out infinite alternate;
@@ -67,25 +66,24 @@ body::before {
 body::after {
   content: "";
   position: fixed;
-  left: 6%;
-  right: 6%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  height: 2.5px;
+  height: 2px;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(56, 189, 248, 0.45),
+    rgba(56, 189, 248, 0.5),
     #60a5fa,
     #a5b4fc,
     #60a5fa,
-    rgba(56, 189, 248, 0.45),
+    rgba(56, 189, 248, 0.5),
     transparent
   );
   background-size: 200% 100%;
   pointer-events: none;
-  z-index: 220;
-  box-shadow: 0 -4px 20px rgba(59, 130, 246, 0.85);
-  animation: sparkLineFlow 4.2s linear infinite;
+  z-index: 230;
+  animation: sparkLineFlow 4.5s linear infinite;
 }
 
 a {
@@ -116,43 +114,41 @@ a {
   position: absolute;
   border-radius: 50%;
   background: radial-gradient(circle, #ffffff 0%, #38bdf8 42%, rgba(59, 130, 246, 0.2) 72%, transparent 100%);
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.9), 0 0 28px rgba(59, 130, 246, 0.55);
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
 }
 
-.sd-1 { width: 8px; height: 8px; left: 14%; bottom: 18%; animation: sparkFloatA 5.8s ease-in-out infinite; }
-.sd-2 { width: 10px; height: 10px; right: 16%; bottom: 26%; animation: sparkFloatB 6.6s ease-in-out infinite; }
-.sd-3 { width: 6px; height: 6px; left: 48%; bottom: 12%; animation: sparkFloatA 5.1s ease-in-out 1.1s infinite; }
-.sd-4 { width: 9px; height: 9px; left: 26%; top: 24%; animation: sparkFloatB 7s ease-in-out 0.6s infinite; }
+.sd-1 { width: 7px; height: 7px; left: 14%; bottom: 18%; animation: sparkFloatA 5.8s ease-in-out infinite; }
+.sd-2 { width: 9px; height: 9px; right: 16%; bottom: 26%; animation: sparkFloatB 6.6s ease-in-out infinite; }
+.sd-3 { width: 6px; height: 6px; left: 48%; bottom: 14%; animation: sparkFloatA 5.1s ease-in-out 1.1s infinite; }
+.sd-4 { width: 8px; height: 8px; left: 26%; top: 24%; animation: sparkFloatB 7s ease-in-out 0.6s infinite; }
 .sd-5 { width: 7px; height: 7px; right: 24%; top: 20%; animation: sparkFloatA 6s ease-in-out 1.5s infinite; }
 
-/* Animations */
+/* Crisp Fast Animations (No Blur) */
 @keyframes pageFadeIn {
   from {
     opacity: 0;
-    filter: blur(7px);
-    transform: translateY(8px);
+    transform: translateY(5px);
   }
   to {
     opacity: 1;
-    filter: blur(0);
     transform: translateY(0);
   }
 }
 
 @keyframes softFade {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes menuReveal {
-  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
+  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes bottomBlueSpark {
-  0% { transform: translateY(14px) scaleX(0.95); opacity: 0.78; }
-  50% { transform: translateY(-6px) scaleX(1.04); opacity: 1; }
-  100% { transform: translateY(8px) scaleX(0.98); opacity: 0.88; }
+  0% { transform: translateY(10px) scaleX(0.96); opacity: 0.75; }
+  50% { transform: translateY(-4px) scaleX(1.03); opacity: 1; }
+  100% { transform: translateY(6px) scaleX(0.98); opacity: 0.85; }
 }
 
 @keyframes sparkLineFlow {
@@ -166,42 +162,42 @@ a {
 }
 
 @keyframes sparkFloatA {
-  0% { transform: translate3d(-14px, 14px, 0) scale(0.8); opacity: 0.25; }
-  50% { transform: translate3d(20px, -20px, 0) scale(1.25); opacity: 0.95; }
-  100% { transform: translate3d(-10px, -32px, 0) scale(0.85); opacity: 0.3; }
+  0% { transform: translate3d(-12px, 12px, 0) scale(0.85); opacity: 0.25; }
+  50% { transform: translate3d(18px, -18px, 0) scale(1.2); opacity: 0.9; }
+  100% { transform: translate3d(-8px, -28px, 0) scale(0.85); opacity: 0.3; }
 }
 
 @keyframes sparkFloatB {
-  0% { transform: translate3d(18px, -10px, 0) scale(1.1); opacity: 0.35; }
-  50% { transform: translate3d(-22px, 16px, 0) scale(0.78); opacity: 0.9; }
-  100% { transform: translate3d(12px, -24px, 0) scale(1.15); opacity: 0.3; }
+  0% { transform: translate3d(16px, -8px, 0) scale(1.05); opacity: 0.35; }
+  50% { transform: translate3d(-20px, 14px, 0) scale(0.8); opacity: 0.85; }
+  100% { transform: translate3d(10px, -22px, 0) scale(1.1); opacity: 0.3; }
 }
 
 @keyframes badgePop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.32); }
+  45% { transform: scale(1.28); }
   100% { transform: scale(1); }
 }
 
 @keyframes pulseBlue {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
-  50% { box-shadow: 0 0 0 6px rgba(56, 189, 248, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
+  50% { box-shadow: 0 0 0 5px rgba(56, 189, 248, 0); }
 }
 
 @keyframes sparkSpin {
   0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(15deg) scale(1.12); }
+  50% { transform: rotate(12deg) scale(1.08); }
   100% { transform: rotate(0deg) scale(1); }
 }
 
 @keyframes toastEnter {
-  from { opacity: 0; transform: translate(-50%, 16px) scale(0.94); }
+  from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
   to { opacity: 1; transform: translate(-50%, 0) scale(1); }
 }
 
 @keyframes toastExit {
   from { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  to { opacity: 0; transform: translate(-50%, 12px) scale(0.95); }
+  to { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
 }
 
 /* Top Header */
@@ -210,11 +206,11 @@ a {
   top: 0;
   z-index: 120;
   width: 100%;
-  background: rgba(7, 9, 14, 0.92);
+  background: rgba(7, 9, 14, 0.94);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 6px 26px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.65);
 }
 
 .main-header {
@@ -247,8 +243,8 @@ a {
   justify-content: center;
   gap: 4px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .hamburger-btn span {
@@ -257,14 +253,13 @@ a {
   height: 1.8px;
   border-radius: 2px;
   background: var(--text);
-  transition: transform 0.25s var(--ease-silk), opacity 0.2s ease, background 0.25s ease;
+  transition: transform 0.2s var(--ease-silk), background 0.2s ease;
 }
 
 .hamburger-btn:hover,
 .hamburger-btn.open {
   border-color: var(--accent);
   background: #1a2540;
-  box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
 }
 
 .hamburger-btn:hover span,
@@ -280,11 +275,11 @@ a {
   width: 176px;
   padding: 6px;
   border-radius: 14px;
-  background: rgba(14, 19, 31, 0.98);
+  background: #0e131f;
   border: 1px solid rgba(56, 189, 248, 0.36);
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), 0 0 24px rgba(59, 130, 246, 0.24);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
   z-index: 210;
-  animation: menuReveal 0.24s var(--ease-silk) both;
+  animation: menuReveal 0.18s var(--ease-silk) both;
 }
 
 .home-nav-dropdown.show {
@@ -299,7 +294,7 @@ a {
   font-size: 12px;
   font-weight: 700;
   color: var(--text);
-  transition: background 0.2s ease, color 0.2s ease, padding-left 0.2s ease;
+  transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
 }
 
 .home-nav-item:hover {
@@ -319,8 +314,7 @@ a {
   border-radius: 999px;
   background: linear-gradient(135deg, rgba(20, 27, 45, 0.96), rgba(15, 23, 42, 0.96));
   border: 1px solid rgba(96, 165, 250, 0.44);
-  box-shadow: 0 0 22px rgba(59, 130, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  transition: box-shadow 0.28s var(--ease-silk), border-color 0.25s ease;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.24);
 }
 
 .brand-spark {
@@ -335,7 +329,6 @@ a {
   color: #fff;
   font-size: 12px;
   font-weight: 900;
-  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75);
   animation: sparkSpin 3.6s ease-in-out infinite;
 }
 
@@ -356,15 +349,18 @@ a {
   width: 38px;
 }
 
-/* Hide Menu & Logo on Single-Product View and Disable Search Bar */
+/* Hide Menu & Logo on Single-Product View and Search Results View */
 body.product-single-mode .header-left-slot,
 body.product-single-mode .brand-center,
-body.product-single-mode .header-right-spacer {
+body.product-single-mode .header-right-spacer,
+body.search-results-mode .header-left-slot,
+body.search-results-mode .brand-center,
+body.search-results-mode .header-right-spacer {
   display: none !important;
 }
 
 body.product-single-mode .search-box {
-  opacity: 0.5;
+  opacity: 0.55;
   pointer-events: none;
 }
 
@@ -378,12 +374,12 @@ body.product-single-mode .search-box {
   overflow: hidden;
   padding: 3px;
   border: 1px solid var(--border);
-  transition: box-shadow 0.3s var(--ease-silk), border-color 0.25s ease;
+  transition: box-shadow 0.2s var(--ease-silk), border-color 0.2s ease;
 }
 
 .search-box:focus-within {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.24), 0 8px 26px rgba(59, 130, 246, 0.26);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22);
 }
 
 .search-box input {
@@ -413,14 +409,13 @@ body.product-single-mode .search-box {
   cursor: pointer;
 }
 
-/* Search Focus Recommendations */
+/* Search Focus Recommendations (Crisp Fade, No Blur) */
 .home-content-wrap {
-  transition: opacity 0.35s var(--ease-silk), filter 0.35s var(--ease-silk);
+  transition: opacity 0.2s var(--ease-silk);
 }
 
 body.search-focus-active .home-content-wrap {
   opacity: 0;
-  filter: blur(6px);
   visibility: hidden;
   pointer-events: none;
   height: 0;
@@ -432,10 +427,10 @@ body.search-focus-active .home-content-wrap {
   margin-top: 12px;
   padding: 12px;
   border-radius: 16px;
-  background: rgba(14, 19, 31, 0.96);
+  background: rgba(14, 19, 31, 0.98);
   border: 1px solid rgba(56, 189, 248, 0.34);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.7), 0 0 26px rgba(59, 130, 246, 0.22);
-  animation: softFade 0.5s var(--ease-silk) both;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+  animation: softFade 0.22s var(--ease-silk) both;
 }
 
 body.search-focus-active .search-suggestions-panel {
@@ -460,7 +455,7 @@ body.search-focus-active .search-suggestions-panel {
   padding: 9px 10px;
   border-radius: 11px;
   border: 1px solid transparent;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .suggest-item:hover {
@@ -496,50 +491,39 @@ body.search-focus-active .search-suggestions-panel {
   flex-shrink: 0;
 }
 
-/* Fixed Viewport Bottom Dock (Pinned to Screen Across Scroll) */
-.screen-dock-layer {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100dvh;
-  pointer-events: none;
-  z-index: 200;
-}
-
+/* Standard Screen-Fitted Bottom Dock */
 .bottom-dock-bar {
-  position: absolute;
-  left: 50%;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  transform: translateX(-50%);
-  width: min(420px, calc(100vw - 24px));
-  height: 56px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: rgba(12, 17, 29, 0.94);
-  border: 1px solid rgba(56, 189, 248, 0.38);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.8), 0 0 26px rgba(59, 130, 246, 0.3);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  padding: 4px clamp(10px, 4vw, 24px) calc(4px + env(safe-area-inset-bottom, 0px));
+  background: rgba(11, 16, 28, 0.96);
+  border-top: 1px solid rgba(56, 189, 248, 0.32);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  pointer-events: auto;
+  z-index: 220;
 }
 
 .dock-item {
   position: relative;
-  height: 44px;
+  height: 46px;
+  width: 100%;
   border: none;
   background: transparent;
   color: var(--muted);
-  border-radius: 999px;
+  border-radius: 12px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color 0.25s ease, background 0.25s ease;
+  transition: color 0.18s ease, background 0.18s ease;
 }
 
 .dock-item svg {
@@ -550,23 +534,17 @@ body.search-focus-active .search-suggestions-panel {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
-  transition: filter 0.25s ease;
 }
 
 .dock-item:hover,
 .dock-item.active {
   color: var(--accent);
-  background: rgba(56, 189, 248, 0.14);
-}
-
-.dock-item:hover svg,
-.dock-item.active svg {
-  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85));
+  background: rgba(56, 189, 248, 0.12);
 }
 
 .dock-badge {
   position: absolute;
-  top: 6px;
+  top: 5px;
   right: calc(50% - 17px);
   min-width: 16px;
   height: 16px;
@@ -579,11 +557,10 @@ body.search-focus-active .search-suggestions-panel {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.75);
 }
 
 .cart-pop {
-  animation: badgePop 0.4s var(--ease-spring);
+  animation: badgePop 0.32s var(--ease-spring);
 }
 
 /* Shared Buttons & Sections */
@@ -597,13 +574,12 @@ body.search-focus-active .search-suggestions-panel {
   font-size: 13.5px;
   cursor: pointer;
   display: inline-block;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.35);
-  transition: box-shadow 0.25s var(--ease-silk), filter 0.2s ease;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+  transition: filter 0.18s ease;
 }
 
 .btn-primary:hover {
   filter: brightness(1.08);
-  box-shadow: 0 8px 24px rgba(56, 189, 248, 0.48);
 }
 
 .btn-outline {
@@ -615,7 +591,7 @@ body.search-focus-active .search-suggestions-panel {
   font-weight: 700;
   font-size: 13.5px;
   display: inline-block;
-  transition: background 0.2s ease, border-color 0.2s ease;
+  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .section {
@@ -628,7 +604,7 @@ body.search-focus-active .search-suggestions-panel {
   padding: clamp(14px, 3vw, 20px);
   box-shadow: var(--shadow);
   min-width: 0;
-  animation: pageFadeIn 1.1s var(--ease-silk) both;
+  animation: pageFadeIn 0.28s var(--ease-silk) both;
 }
 
 .section::after {
@@ -638,7 +614,7 @@ body.search-focus-active .search-suggestions-panel {
   left: 0;
   width: 40%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.06), transparent);
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.05), transparent);
   pointer-events: none;
   animation: auraSweep 7.2s ease-in-out infinite;
 }
@@ -697,13 +673,12 @@ body.search-focus-active .search-suggestions-panel {
   text-align: center;
   background: var(--surface-elevated);
   min-width: 0;
-  transition: border-color 0.22s ease, box-shadow 0.28s var(--ease-silk), background 0.22s ease;
+  transition: border-color 0.18s ease, background 0.18s ease;
 }
 
 .cat-card:hover {
   border-color: var(--accent);
   background: #1a243b;
-  box-shadow: 0 8px 22px rgba(56, 189, 248, 0.24);
 }
 
 .cat-icon {
@@ -738,13 +713,13 @@ body.search-focus-active .search-suggestions-panel {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  transition: box-shadow 0.3s var(--ease-silk), border-color 0.25s ease;
-  animation: softFade 0.95s var(--ease-silk) both;
+  transition: border-color 0.18s ease, background 0.18s ease;
+  animation: softFade 0.24s var(--ease-silk) both;
 }
 
 .product-card:hover {
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), 0 0 22px rgba(59, 130, 246, 0.26);
-  border-color: rgba(56, 189, 248, 0.55);
+  background: #19233a;
+  border-color: rgba(56, 189, 248, 0.5);
 }
 
 .product-thumb {
@@ -827,11 +802,11 @@ body.search-focus-active .search-suggestions-panel {
 .site-footer {
   position: relative;
   z-index: 2;
-  margin-top: 28px;
+  margin-top: 24px;
   background: #05070b;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  padding: 24px 0 calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 22px 0 calc(24px + env(safe-area-inset-bottom, 0px));
   font-size: 12.5px;
 }
 
@@ -855,13 +830,13 @@ body.search-focus-active .search-suggestions-panel {
 
 .toast {
   position: fixed;
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(68px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: fit-content;
   max-width: calc(100vw - 24px);
   text-align: center;
-  background: rgba(14, 19, 31, 0.97);
+  background: #0e131f;
   color: var(--text);
   border: 1px solid rgba(56, 189, 248, 0.55);
   padding: 9px 16px;
@@ -869,11 +844,11 @@ body.search-focus-active .search-suggestions-panel {
   font-size: 12px;
   font-weight: 700;
   z-index: 1200;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 20px rgba(56, 189, 248, 0.4);
-  animation: toastEnter 0.36s var(--ease-silk) both;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+  animation: toastEnter 0.2s var(--ease-silk) both;
 }
 
 .toast.toast-hide {
-  animation: toastExit 0.26s var(--ease-silk) forwards;
-      }
-    
+  animation: toastExit 0.18s var(--ease-silk) forwards;
+    }
+  
