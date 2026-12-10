@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -21,13 +21,11 @@
   </header>
 
   <main class="container">
-    <!-- Live Recommendations Shown When Search Bar Is Active -->
     <section class="search-suggestions-panel" id="searchSuggestionsPanel" aria-label="Search Recommendations">
       <div class="suggest-header" id="suggestHeaderTitle">Popular Recommendations</div>
       <div id="suggestList"></div>
     </section>
 
-    <!-- Main Home Content (Fades Out While Typing/Searching, Restores When Tapping Outside) -->
     <div class="home-content-wrap" id="homeContentWrap">
       <section class="section">
         <div class="section-header">
@@ -106,12 +104,12 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=12"></script>
+  <script src="js/products.js?v=13"></script>
   <script>
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
-      card.style.animationDelay = Math.min(idx * 0.04, 0.36) + "s";
+      card.style.animationDelay = Math.min(idx * 0.05, 0.45) + "s";
 
       const thumb = document.createElement("a");
       thumb.href = "product.html?id=" + encodeURIComponent(item.id);
@@ -221,7 +219,7 @@
 
         matches.forEach((item) => {
           const row = document.createElement("a");
-          row.href = "product.html?id=" + encodeURIComponent(item.id);
+          row.href = "product.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
           row.className = "suggest-item";
           row.innerHTML =
             '<div class="suggest-left">' +
@@ -232,6 +230,16 @@
               "</div>" +
             "</div>" +
             '<div class="suggest-price">' + formatPrice(item.price) + "</div>";
+
+          row.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            searchInput.value = item.name;
+            suggestTitle.textContent = 'Selected: "' + item.name + '"';
+            setTimeout(() => {
+              window.location.href = row.href;
+            }, 220);
+          });
+
           suggestList.appendChild(row);
         });
       }
