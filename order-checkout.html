@@ -4,26 +4,43 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=23" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
   <style>
+    .checkout-font {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
     .locked-address-box {
-      padding: 14px;
+      padding: 15px 16px;
       border-radius: 13px;
       background: var(--surface-elevated);
       border: 1px solid rgba(56, 189, 248, 0.25);
       user-select: none;
     }
 
-    .locked-address-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 4px;
+    .checkout-detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.12);
     }
 
-    .locked-address-text {
-      font-size: 12.5px;
+    .checkout-detail-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .checkout-detail-label {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--muted);
+    }
+
+    .checkout-detail-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
       line-height: 1.5;
     }
 
@@ -61,13 +78,13 @@
     }
 
     .payment-name {
-      font-size: 13.5px;
-      font-weight: 800;
+      font-size: 14px;
+      font-weight: 700;
     }
 
     .payment-extra {
-      font-size: 11.5px;
-      font-weight: 700;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--accent);
       white-space: nowrap;
     }
@@ -80,7 +97,6 @@
       background: rgba(14, 19, 31, 0.98);
       border: 1px solid rgba(56, 189, 248, 0.5);
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
-      animation: softFade 0.2s ease both;
     }
 
     .confirm-popup-box.show {
@@ -88,7 +104,7 @@
     }
   </style>
 </head>
-<body>
+<body class="checkout-font">
   <header class="site-header">
     <div class="container">
       <div class="main-header">
@@ -100,8 +116,8 @@
   <main class="container">
     <section class="section">
       <div class="section-header">
-        <h1 class="section-title">Delivery Address</h1>
-        <span class="flash-badge">Read Only</span>
+        <h1 class="section-title">Delivery Details</h1>
+        <a href="edit-profile.html" class="view-all">Update Profile</a>
       </div>
       <div class="locked-address-box" id="lockedAddressBox" aria-readonly="true"></div>
     </section>
@@ -129,13 +145,13 @@
       </div>
 
       <div class="confirm-popup-box" id="confirmPopupBox" role="region" aria-label="Order Confirmation">
-        <div class="meta-row" id="selectedMethodNote" style="margin-bottom:10px; font-size:12.5px; color:var(--text);"></div>
+        <div class="meta-row" id="selectedMethodNote" style="margin-bottom:10px; font-size:13px; color:var(--text);"></div>
         <button type="button" class="btn-primary" id="confirmOrderBtn" style="width:100%;">Confirm Order</button>
       </div>
     </section>
   </main>
 
-  <script src="js/products.js?v=23"></script>
+  <script src="js/products.js?v=25"></script>
   <script>
     function pushOrderNotification(title, message) {
       try {
@@ -153,15 +169,25 @@
     document.addEventListener("DOMContentLoaded", () => {
       if (!isUserAuthenticated()) {
         sessionStorage.setItem("anReturnAfterAuth", "order-checkout.html");
-        window.location.replace("signup-account.html");
+        window.location.replace("login.html");
         return;
       }
 
-      const addr = getProfileDeliveryInfo();
+      const profileInfo = getProfileDeliveryInfo();
       const addrBox = document.getElementById("lockedAddressBox");
       addrBox.innerHTML =
-        '<div class="locked-address-title">' + addr.name + " • " + addr.phone + "</div>" +
-        '<div class="locked-address-text">' + addr.address + "</div>";
+        '<div class="checkout-detail-row">' +
+          '<span class="checkout-detail-label">Recipient Name</span>' +
+          '<span class="checkout-detail-value">' + escapeHtml(profileInfo.name) + "</span>" +
+        "</div>" +
+        '<div class="checkout-detail-row">' +
+          '<span class="checkout-detail-label">Phone Number</span>' +
+          '<span class="checkout-detail-value">' + escapeHtml(profileInfo.phone) + "</span>" +
+        "</div>" +
+        '<div class="checkout-detail-row">' +
+          '<span class="checkout-detail-label">Delivery Address</span>' +
+          '<span class="checkout-detail-value">' + escapeHtml(profileInfo.address) + "</span>" +
+        "</div>";
 
       const buttons = Array.from(document.querySelectorAll(".payment-option-btn"));
       const popup = document.getElementById("confirmPopupBox");
@@ -180,7 +206,7 @@
             extraCharge: Number(btn.dataset.extra || 0)
           };
 
-          methodNote.textContent = "Selected payment: " + chosenPayment.method;
+          methodNote.textContent = "Selected payment method: " + chosenPayment.method;
           popup.classList.add("show");
         });
       });
@@ -196,9 +222,9 @@
         const draftOrder = {
           orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
           createdAt: new Date().toLocaleString(),
-          deliveryPlace: addr.address,
-          recipientName: addr.name,
-          recipientPhone: addr.phone,
+          deliveryPlace: profileInfo.address,
+          recipientName: profileInfo.name,
+          recipientPhone: profileInfo.phone,
           paymentMethod: chosenPayment.method,
           extraCharge: chosenPayment.extraCharge,
           estimatedDelivery: "2–4 business days",
