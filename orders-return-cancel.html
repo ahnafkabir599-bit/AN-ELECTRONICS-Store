@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Return / Cancellation — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=35" />
+  <style>
+    .rc-card {
+      padding: 16px;
+      border-radius: 15px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .rc-field {
+      margin-bottom: 12px;
+    }
+
+    .rc-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .rc-field select,
+    .rc-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">Request To</h1>
+        <a href="orders.html" class="view-all">← Orders</a>
+      </div>
+
+      <form class="rc-card" id="returnCancelForm">
+        <div class="rc-field">
+          <label for="rcTypeSelect">1. Request Type</label>
+          <select id="rcTypeSelect" required>
+            <option value="Return/Refund">Return / Refund</option>
+            <option value="Cancellation">Cancellation</option>
+          </select>
+        </div>
+
+        <div class="rc-field">
+          <label for="rcOrderNumberInput">2. Order Number</label>
+          <input type="text" id="rcOrderNumberInput" placeholder="e.g. ANE-123456" required />
+        </div>
+
+        <div class="rc-field">
+          <label for="rcReasonInput">Reason (Optional)</label>
+          <input type="text" id="rcReasonInput" placeholder="Reason for return/refund or cancellation" />
+        </div>
+
+        <button type="submit" class="btn-primary" style="width:100%;">Confirm Request</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("returnCancelForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const requestType = document.getElementById("rcTypeSelect").value;
+        const orderNumber = document.getElementById("rcOrderNumberInput").value.trim();
+        const reason = document.getElementById("rcReasonInput").value.trim();
+
+        try {
+          await submitReturnCancelRequest({ requestType, orderNumber, reason });
+          e.target.reset();
+          showToast(requestType + " request sent to Admin.");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
