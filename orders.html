@@ -2,27 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=13" />
   <style>
-    @keyframes logoBounce {
-      0%, 100% {
-        transform: translateY(0) scale(1);
-      }
-      50% {
-        transform: translateY(-4px) scale(1.14);
-      }
-    }
-
     .orders-shell {
-      margin-top: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
       padding: 18px;
       box-shadow: var(--shadow), var(--shadow-glow);
-      animation: floatUpSmooth 0.45s var(--ease-silk) both;
+      animation: pageFadeIn 1.05s var(--ease-silk) both;
     }
 
     .order-tabs-grid {
@@ -45,18 +36,17 @@
       justify-content: center;
       gap: 6px;
       padding: 14px 10px;
-      border-radius: 14px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
-      transition: transform 0.28s var(--ease-spring), border-color 0.22s ease, box-shadow 0.28s var(--ease-silk), background 0.22s ease;
+      transition: border-color 0.22s ease, box-shadow 0.28s var(--ease-silk), background 0.22s ease;
     }
 
     .order-stage-btn:hover {
-      transform: translateY(-4px);
       border-color: var(--accent);
       box-shadow: 0 8px 22px rgba(56, 189, 248, 0.22);
     }
@@ -67,14 +57,18 @@
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.32);
     }
 
-    .stage-anim-logo {
-      font-size: 24px;
-      display: inline-block;
-      animation: logoBounce 2.6s ease-in-out infinite;
+    .stage-line-mark {
+      width: 24px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.45);
+      transition: background 0.25s ease, box-shadow 0.25s ease, width 0.25s ease;
     }
 
-    .order-stage-btn.active .stage-anim-logo {
-      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.75));
+    .order-stage-btn.active .stage-line-mark {
+      width: 34px;
+      background: var(--accent);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
     }
 
     .order-card-box {
@@ -83,33 +77,41 @@
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       margin-bottom: 10px;
-      animation: floatUpSmooth 0.35s var(--ease-silk) both;
+      animation: softFade 0.9s var(--ease-silk) both;
     }
   </style>
 </head>
 <body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
   <main class="container">
     <section class="orders-shell">
       <div class="section-header">
         <h1 class="section-title">My Orders</h1>
-        <a href="profile.html" class="view-all">← Back to Profile</a>
+        <a href="profile.html" class="view-all">Back to Profile</a>
       </div>
 
       <div class="order-tabs-grid" id="stageTabs">
         <button type="button" class="order-stage-btn active" data-stage="to-pay">
-          <span class="stage-anim-logo">💳</span>
+          <span class="stage-line-mark"></span>
           <span>To Pay</span>
         </button>
         <button type="button" class="order-stage-btn" data-stage="to-ship">
-          <span class="stage-anim-logo">📦</span>
+          <span class="stage-line-mark"></span>
           <span>To Ship</span>
         </button>
         <button type="button" class="order-stage-btn" data-stage="to-receive">
-          <span class="stage-anim-logo">🚚</span>
+          <span class="stage-line-mark"></span>
           <span>To Receive</span>
         </button>
         <button type="button" class="order-stage-btn" data-stage="return-cancel">
-          <span class="stage-anim-logo">↩️</span>
+          <span class="stage-line-mark"></span>
           <span>Return / Cancellation</span>
         </button>
       </div>
@@ -118,7 +120,7 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=4"></script>
+  <script src="js/products.js?v=13"></script>
   <script>
     const STAGE_LABELS = {
       "to-pay": "To Pay",
