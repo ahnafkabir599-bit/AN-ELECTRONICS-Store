@@ -32,26 +32,57 @@ function stableNumericIdFromDocId(docId) {
   return hash + 10000;
 }
 
+function normalizeProductImages(data) {
+  const arr = Array.isArray(data && data.images)
+    ? data.images.filter((u) => typeof u === "string" && u.trim()).slice(0, 10)
+    : [];
+  if (arr.length === 0 && data && typeof data.imageUrl === "string" && data.imageUrl.trim()) {
+    arr.push(data.imageUrl.trim());
+  }
+  return arr;
+}
+
 async function addCloudProduct(productData) {
   if (!firebaseReady || !db) {
     throw new Error("Firestore is not initialized.");
   }
+  const images = Array.isArray(productData.images)
+    ? productData.images.filter(Boolean).slice(0, 10)
+    : [];
+  const priceNum = Number(productData.price || 0);
+  const oldPriceNum = Number(productData.oldPrice || 0);
+
   const docRef = await db.collection("products").add({
     name: String(productData.name || "").trim(),
-    category: String(productData.category || "accessories").trim(),
-    categoryLabel: String(productData.categoryLabel || "Tech Accessories").trim(),
-    icon: String(productData.icon || "🔌").trim(),
-    imageUrl: String(productData.imageUrl || "").trim(),
-    price: Number(productData.price || 0),
-    oldPrice: Number(productData.oldPrice || productData.price || 0),
-    discount: String(productData.discount || "").trim(),
-    rating: String(productData.rating || "4.8 ★").trim(),
-    sold: String(productData.sold || "New").trim(),
-    flashSale: Boolean(productData.flashSale),
+    images,
+    imageUrl: images[0] || "",
+    price: priceNum,
+    oldPrice: oldPriceNum,
     desc: String(productData.desc || "").trim(),
     createdAtMs: Date.now()
   });
   return docRef.id;
+}
+
+async function updateCloudProduct(docId, productData) {
+  if (!firebaseReady || !db || !docId) {
+    throw new Error("Firestore or product ID is missing.");
+  }
+  const images = Array.isArray(productData.images)
+    ? productData.images.filter(Boolean).slice(0, 10)
+    : [];
+  const priceNum = Number(productData.price || 0);
+  const oldPriceNum = Number(productData.oldPrice || 0);
+
+  await db.collection("products").doc(String(docId)).update({
+    name: String(productData.name || "").trim(),
+    images,
+    imageUrl: images[0] || "",
+    price: priceNum,
+    oldPrice: oldPriceNum,
+    desc: String(productData.desc || "").trim(),
+    updatedAtMs: Date.now()
+  });
 }
 
 async function fetchCloudProducts() {
@@ -61,20 +92,15 @@ async function fetchCloudProducts() {
     if (snap.empty) return [];
     return snap.docs.map((doc) => {
       const data = doc.data() || {};
+      const images = normalizeProductImages(data);
       return {
         id: Number(data.numericId || stableNumericIdFromDocId(doc.id)),
         docId: doc.id,
         name: data.name || "Product",
-        category: data.category || "accessories",
-        categoryLabel: data.categoryLabel || "Tech Accessories",
-        icon: data.icon || "🔌",
-        imageUrl: data.imageUrl || "",
+        images,
+        imageUrl: images[0] || "",
         price: Number(data.price || 0),
-        oldPrice: Number(data.oldPrice || data.price || 0),
-        discount: data.discount || "",
-        rating: data.rating || "4.8 ★",
-        sold: data.sold || "New",
-        flashSale: Boolean(data.flashSale),
+        oldPrice: Number(data.oldPrice || 0),
         desc: data.desc || ""
       };
     });
