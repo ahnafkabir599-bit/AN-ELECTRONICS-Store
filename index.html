@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=32" />
+  <link rel="stylesheet" href="css/style.css?v=33" />
   <style>
     .search-history-block {
       display: none;
@@ -100,6 +100,22 @@
     .history-remove-btn:hover {
       background: rgba(239, 68, 68, 0.25);
       border-color: rgba(248, 113, 113, 0.65);
+    }
+
+    .product-thumb img.product-card-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .suggest-photo-thumb {
+      width: 34px;
+      height: 34px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -222,8 +238,8 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=32"></script>
-  <script src="js/firebase-init.js?v=32"></script>
+  <script src="js/products.js?v=33"></script>
+  <script src="js/firebase-init.js?v=33"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
@@ -299,9 +315,23 @@
       thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
       thumb.className = "product-thumb";
 
-      const emojiSpan = document.createElement("span");
-      emojiSpan.textContent = item.icon || "🔌";
-      thumb.appendChild(emojiSpan);
+      if (item.imageUrl) {
+        const img = document.createElement("img");
+        img.src = item.imageUrl;
+        img.alt = item.name || "Product";
+        img.className = "product-card-photo";
+        img.addEventListener("error", () => {
+          img.remove();
+          const emojiFallback = document.createElement("span");
+          emojiFallback.textContent = item.icon || "🔌";
+          thumb.prepend(emojiFallback);
+        });
+        thumb.appendChild(img);
+      } else {
+        const emojiSpan = document.createElement("span");
+        emojiSpan.textContent = item.icon || "🔌";
+        thumb.appendChild(emojiSpan);
+      }
 
       if (item.discount) {
         const badge = document.createElement("span");
@@ -365,6 +395,7 @@
             name: item.name,
             price: Number(item.price || 0),
             icon: item.icon || "🔌",
+            imageUrl: item.imageUrl || "",
             qty: 1
           });
         }
@@ -518,9 +549,14 @@
           const row = document.createElement("a");
           row.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
           row.className = "suggest-item";
+
+          const visualHtml = item.imageUrl
+            ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="suggest-photo-thumb" />'
+            : '<span style="font-size:20px;">' + escapeHtml(item.icon || "🔌") + "</span>";
+
           row.innerHTML =
             '<div class="suggest-left">' +
-              '<span style="font-size:20px;">' + escapeHtml(item.icon || "🔌") + "</span>" +
+              visualHtml +
               "<div>" +
                 '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
                 '<div class="suggest-cat">' + escapeHtml(item.categoryLabel) + " • " + escapeHtml(item.rating || "4.8 ★") + "</div>" +
