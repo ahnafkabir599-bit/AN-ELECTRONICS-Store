@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>To Ship — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=35" />
+  <style>
+    .order-box {
+      padding: 13px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .clickable-item-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      margin-top: 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      cursor: pointer;
+    }
+
+    .item-mini-img {
+      width: 44px;
+      height: 44px;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="section">
+      <div class="section-header">
+        <h1 class="section-title">To Ship</h1>
+        <a href="orders.html" class="view-all">← Orders</a>
+      </div>
+      <div id="toShipOrdersList"><div class="meta-row">Loading confirmed orders...</div></div>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const listEl = document.getElementById("toShipOrdersList");
+      const orders = await fetchCustomerOrders();
+      const toShip = orders.filter((o) => o.stage === "to_ship");
+
+      if (toShip.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No orders ready to ship right now.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      toShip.forEach((ord) => {
+        const box = document.createElement("div");
+        box.className = "order-box";
+        box.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            "<strong>Order " + escapeHtml(ord.orderId) + "</strong>" +
+            '<span class="flash-badge">To Ship</span>' +
+          "</div>" +
+          '<div class="meta-row" style="font-size:12px; margin-top:4px;">' + escapeHtml(ord.paymentMethod) + " • Total: " + formatPrice(ord.totalAmount || 0) + " • " + escapeHtml(ord.deliveryPlace || "") + "</div>";
+
+        (ord.items || []).forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "clickable-item-row";
+          const imgHtml = item.imageUrl
+            ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="item-mini-img" />'
+            : '<div class="item-mini-img" style="display:flex; align-items:center; justify-content:center; font-size:10px;">1:1</div>';
+          row.innerHTML =
+            imgHtml +
+            "<div>" +
+              '<div style="font-size:13px; font-weight:700;">' + escapeHtml(item.name) + "</div>" +
+              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(item.price) + " × " + Number(item.qty || 1) + " • Tap to view product</div>" +
+            "</div>";
+          row.addEventListener("click", () => openProductDetailsPage(item));
+          box.appendChild(row);
+        });
+
+        listEl.appendChild(box);
+      });
+    });
+  </script>
+</body>
+</html>
