@@ -4,40 +4,100 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
+    @keyframes adminPanelReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes adminBorderFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    @keyframes tabFadeSlide {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .admin-gate-card,
     .admin-panel-wrap {
+      position: relative;
       margin-top: 8px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      border: 1px solid rgba(56, 189, 248, 0.34);
       border-radius: 18px;
       padding: 18px 16px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), var(--shadow-glow);
+      overflow: hidden;
+      animation: adminPanelReveal 0.45s var(--ease-silk) both;
+    }
+
+    .admin-panel-wrap::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, #38bdf8, transparent);
+      background-size: 200% 100%;
+      animation: adminBorderFlow 4.2s linear infinite;
     }
 
     .admin-tabs {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 7px;
       margin: 14px 0 18px;
     }
 
+    @media (max-width: 480px) {
+      .admin-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     .admin-tab-btn {
       padding: 9px 6px;
-      border-radius: 10px;
+      border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--muted);
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .admin-tab-btn:hover {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .admin-tab-btn:active {
+      transform: scale(0.97);
     }
 
     .admin-tab-btn.active {
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.16);
-      color: var(--text);
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(56, 189, 248, 0.18));
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
     }
 
     .admin-view {
@@ -46,6 +106,7 @@
 
     .admin-view.active {
       display: block;
+      animation: tabFadeSlide 0.28s var(--ease-silk) both;
     }
 
     .form-row-2 {
@@ -76,6 +137,13 @@
       color: var(--text);
       font-size: 13px;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
     }
 
     .desc-fixed-textarea {
@@ -186,6 +254,13 @@
       border-radius: 12px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .cloud-product-row:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #182238;
+      transform: translateY(-2px);
     }
 
     .cloud-row-thumb {
@@ -196,6 +271,27 @@
       object-fit: cover;
       border: 1px solid var(--border);
       flex-shrink: 0;
+    }
+
+    .contact-icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-settings-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(20, 27, 45, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      margin-bottom: 14px;
     }
 
     .row-action-btns {
@@ -215,6 +311,13 @@
       padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s var(--ease-spring);
+    }
+
+    .edit-prod-btn:hover,
+    .confirm-action-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      transform: translateY(-1px);
     }
 
     .order-move-btn {
@@ -246,6 +349,11 @@
       border-radius: 9px;
       cursor: pointer;
       flex-shrink: 0;
+      transition: background 0.18s ease;
+    }
+
+    .delete-prod-btn:hover {
+      background: rgba(239, 68, 68, 0.28);
     }
 
     .new-order-alert {
@@ -273,6 +381,12 @@
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       margin-bottom: 10px;
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease;
+    }
+
+    .order-card-item:hover {
+      border-color: rgba(56, 189, 248, 0.42);
+      transform: translateY(-2px);
     }
 
     .chat-layout {
@@ -357,7 +471,7 @@
   <main class="container">
     <section class="admin-gate-card" id="adminGateCard">
       <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
-      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, notice board, payments, orders, wishlists, and requests.</p>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, notice board, payments, orders, wishlists, requests, and contacts.</p>
       <form id="adminGateForm">
         <div class="field">
           <label for="adminPassInput">Admin Passcode</label>
@@ -381,6 +495,7 @@
         <button type="button" class="admin-tab-btn" data-view="wishlistView">Wishlist (<span id="wishCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="rcView">R/C (<span id="rcCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="chatsView">Chats</button>
+        <button type="button" class="admin-tab-btn" data-view="contactsView">Contacts (<span id="contactsCountBadge">0</span>)</button>
       </div>
 
       <!-- 1. PRODUCTS -->
@@ -442,7 +557,7 @@
         </div>
       </div>
 
-      <!-- 2. N BOARD (NOTICE BOARD MANAGER - UNLIMITED NOTICES) -->
+      <!-- 2. N BOARD -->
       <div class="admin-view" id="nBoardView">
         <strong style="font-size:14px; display:block; margin-bottom:8px;">Add Notice to Home Page Notice Board</strong>
         <form id="addNoticeForm">
@@ -511,18 +626,125 @@
           </form>
         </div>
       </div>
+
+      <!-- 8. CONTACTS MANAGER -->
+      <div class="admin-view" id="contactsView">
+        <div class="contact-settings-card">
+          <strong style="font-size:14px; display:block; margin-bottom:4px;">Primary Gmail Address</strong>
+          <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Controls the Gmail contact shown on the Contact Us page.</p>
+          <form id="adminGmailForm">
+            <div class="field">
+              <label for="adminGmailInput">Store Gmail Address</label>
+              <input type="email" id="adminGmailInput" placeholder="e.g. anelectronics.support@gmail.com" />
+            </div>
+            <button type="submit" class="btn-primary" style="width:100%;">Save Gmail Address</button>
+          </form>
+        </div>
+
+        <div class="contact-settings-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <strong id="contactChannelHeading" style="font-size:14px;">Add Social Media / Phone Contact</strong>
+            <button type="button" class="btn-outline" id="cancelContactEditBtn" style="display:none; padding:4px 9px; font-size:11px;">Cancel</button>
+          </div>
+          <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Only added channels appear as clickable icon buttons on Contact Us. If none are added, no extra icons appear.</p>
+
+          <form id="adminContactChannelForm">
+            <div class="field">
+              <label for="contactPlatformSelect">Choose Platform / Contact Type</label>
+              <select id="contactPlatformSelect">
+                <option value="whatsapp">WhatsApp</option>
+                <option value="phone">Phone Number</option>
+                <option value="facebook">Facebook Page / ID</option>
+                <option value="instagram">Instagram</option>
+                <option value="telegram">Telegram</option>
+                <option value="youtube">YouTube</option>
+                <option value="tiktok">TikTok</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="contactValueInput" id="contactValueLabel">WhatsApp Number</label>
+              <input type="tel" id="contactValueInput" placeholder="e.g. +88017XXXXXXXX" required />
+            </div>
+
+            <div class="field">
+              <label for="contactLabelInput">Display Label (Optional)</label>
+              <input type="text" id="contactLabelInput" placeholder="e.g. Chat on WhatsApp" />
+            </div>
+
+            <button type="submit" class="btn-primary" id="saveContactChannelBtn" style="width:100%;">Add Contact Button</button>
+          </form>
+        </div>
+
+        <div class="cloud-product-list" id="adminContactsManageList" style="margin-top:12px;">
+          <div class="meta-row">Loading contact channels...</div>
+        </div>
+      </div>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
     const ADMIN_PASSCODE = "ANADMIN2026";
     const MAX_PHOTOS = 10;
     const MAX_DESC_WORDS = 200;
+    const CONTACTS_LOCAL_KEY = "anStoreContactSettings";
+
+    const PLATFORM_META = {
+      whatsapp: {
+        name: "WhatsApp",
+        inputType: "tel",
+        label: "WhatsApp Phone Number",
+        placeholder: "e.g. +88017XXXXXXXX",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>'
+      },
+      phone: {
+        name: "Phone Call",
+        inputType: "tel",
+        label: "Phone Number",
+        placeholder: "e.g. 017XXXXXXXX",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+      },
+      facebook: {
+        name: "Facebook",
+        inputType: "text",
+        label: "Facebook Page Link or ID",
+        placeholder: "e.g. https://facebook.com/yourpage or page username",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>'
+      },
+      instagram: {
+        name: "Instagram",
+        inputType: "text",
+        label: "Instagram Profile Link or Username",
+        placeholder: "e.g. https://instagram.com/yourhandle or @yourhandle",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>'
+      },
+      telegram: {
+        name: "Telegram",
+        inputType: "text",
+        label: "Telegram Link or Username",
+        placeholder: "e.g. https://t.me/yourchannel or @username",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>'
+      },
+      youtube: {
+        name: "YouTube",
+        inputType: "text",
+        label: "YouTube Channel Link",
+        placeholder: "e.g. https://youtube.com/@yourchannel",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>'
+      },
+      tiktok: {
+        name: "TikTok",
+        inputType: "text",
+        label: "TikTok Profile Link or Username",
+        placeholder: "e.g. https://tiktok.com/@yourhandle or @yourhandle",
+        svg: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
+      }
+    };
 
     let selectedCustomerEmail = "";
     let allChatMessages = [];
@@ -531,6 +753,12 @@
     let selectedPhotos = [];
     let editingDocId = "";
     let pendingNoticeImage = "";
+
+    let storeContactSettings = {
+      gmail: "",
+      channels: []
+    };
+    let editingChannelId = "";
 
     function countWords(text) {
       const trimmed = String(text || "").trim();
@@ -632,6 +860,210 @@
           const target = document.getElementById(btn.dataset.view);
           if (target) target.classList.add("active");
         });
+      });
+    }
+
+    /* ---------- CONTACTS MANAGER ---------- */
+    function normalizeContactUrl(platform, rawVal) {
+      const val = String(rawVal || "").trim();
+      if (!val) return "";
+      if (platform === "whatsapp") {
+        let digits = val.replace(/\D/g, "");
+        if (digits.startsWith("01") && digits.length === 11) {
+          digits = "88" + digits;
+        }
+        return "https://wa.me/" + digits;
+      }
+      if (platform === "phone") {
+        const cleanPhone = val.replace(/[^\d+]/g, "");
+        return "tel:" + cleanPhone;
+      }
+      if (/^https?:\/\//i.test(val)) return val;
+      const handle = val.replace(/^@+/, "");
+      if (platform === "facebook") return "https://www.facebook.com/" + handle;
+      if (platform === "instagram") return "https://www.instagram.com/" + handle;
+      if (platform === "telegram") return "https://t.me/" + handle;
+      if (platform === "youtube") return "https://www.youtube.com/@" + handle;
+      if (platform === "tiktok") return "https://www.tiktok.com/@" + handle;
+      return "https://" + val;
+    }
+
+    async function loadStoreContactSettings() {
+      try {
+        const local = JSON.parse(localStorage.getItem(CONTACTS_LOCAL_KEY) || "null");
+        if (local && typeof local === "object") {
+          storeContactSettings = {
+            gmail: local.gmail || "",
+            channels: Array.isArray(local.channels) ? local.channels : []
+          };
+        }
+      } catch {}
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          const docSnap = await db.collection("storeSettings").doc("contacts").get();
+          if (docSnap.exists) {
+            const data = docSnap.data() || {};
+            storeContactSettings = {
+              gmail: data.gmail || "",
+              channels: Array.isArray(data.channels) ? data.channels : []
+            };
+            localStorage.setItem(CONTACTS_LOCAL_KEY, JSON.stringify(storeContactSettings));
+          }
+        } catch {}
+      }
+    }
+
+    async function persistStoreContactSettings() {
+      const payload = {
+        gmail: storeContactSettings.gmail || "",
+        channels: Array.isArray(storeContactSettings.channels) ? storeContactSettings.channels : [],
+        updatedAtMs: Date.now()
+      };
+      localStorage.setItem(CONTACTS_LOCAL_KEY, JSON.stringify(payload));
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        await db.collection("storeSettings").doc("contacts").set(payload, { merge: true });
+      }
+    }
+
+    function updateContactPlatformInputUi() {
+      const select = document.getElementById("contactPlatformSelect");
+      const labelEl = document.getElementById("contactValueLabel");
+      const inputEl = document.getElementById("contactValueInput");
+      if (!select || !labelEl || !inputEl) return;
+
+      const meta = PLATFORM_META[select.value] || PLATFORM_META.whatsapp;
+      labelEl.textContent = meta.label;
+      inputEl.type = meta.inputType;
+      inputEl.placeholder = meta.placeholder;
+    }
+
+    function resetContactChannelForm() {
+      editingChannelId = "";
+      document.getElementById("adminContactChannelForm").reset();
+      document.getElementById("contactChannelHeading").textContent = "Add Social Media / Phone Contact";
+      document.getElementById("saveContactChannelBtn").textContent = "Add Contact Button";
+      document.getElementById("cancelContactEditBtn").style.display = "none";
+      updateContactPlatformInputUi();
+    }
+
+    function renderManagedContactsList() {
+      const wrap = document.getElementById("adminContactsManageList");
+      const badge = document.getElementById("contactsCountBadge");
+      const channels = storeContactSettings.channels || [];
+      if (badge) badge.textContent = String(channels.length);
+
+      if (channels.length === 0) {
+        wrap.innerHTML = '<div class="meta-row">No social or phone contact buttons added yet. Only Gmail will show on Contact Us.</div>';
+        return;
+      }
+
+      wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Active Contact Buttons (' + channels.length + ")</div>";
+      channels.forEach((ch) => {
+        const meta = PLATFORM_META[ch.platform] || PLATFORM_META.whatsapp;
+        const row = document.createElement("div");
+        row.className = "cloud-product-row";
+
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+            '<span class="contact-icon-badge">' + meta.svg + "</span>" +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:13px; font-weight:800; color:var(--text);">' + escapeHtml(ch.label || meta.name) + "</div>" +
+              '<div class="meta-row" style="font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(ch.value) + "</div>" +
+            "</div>" +
+          "</div>";
+
+        const actions = document.createElement("div");
+        actions.className = "row-action-btns";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "edit-prod-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", () => {
+          editingChannelId = ch.id;
+          document.getElementById("contactPlatformSelect").value = ch.platform;
+          updateContactPlatformInputUi();
+          document.getElementById("contactValueInput").value = ch.value || "";
+          document.getElementById("contactLabelInput").value = ch.label || "";
+          document.getElementById("contactChannelHeading").textContent = "Editing: " + (ch.label || meta.name);
+          document.getElementById("saveContactChannelBtn").textContent = "Save Changes";
+          document.getElementById("cancelContactEditBtn").style.display = "inline-block";
+        });
+    
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-prod-btn";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          storeContactSettings.channels = storeContactSettings.channels.filter((item) => item.id !== ch.id);
+          await persistStoreContactSettings();
+          if (editingChannelId === ch.id) resetContactChannelForm();
+          renderManagedContactsList();
+          showToast("Contact button removed.");
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
+        wrap.appendChild(row);
+      });
+    }
+
+    async function initContactsManager() {
+      await loadStoreContactSettings();
+
+      const gmailInput = document.getElementById("adminGmailInput");
+      if (gmailInput) gmailInput.value = storeContactSettings.gmail || "";
+
+      document.getElementById("contactPlatformSelect").addEventListener("change", updateContactPlatformInputUi);
+      document.getElementById("cancelContactEditBtn").addEventListener("click", resetContactChannelForm);
+      updateContactPlatformInputUi();
+      renderManagedContactsList();
+
+      document.getElementById("adminGmailForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        storeContactSettings.gmail = gmailInput.value.trim();
+        try {
+          await persistStoreContactSettings();
+          showToast(storeContactSettings.gmail ? "Gmail address saved." : "Gmail address cleared.");
+        } catch (err) {
+          showToast("Could not save Gmail: " + err.message);
+        }
+      });
+
+      document.getElementById("adminContactChannelForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const platform = document.getElementById("contactPlatformSelect").value;
+        const rawVal = document.getElementById("contactValueInput").value.trim();
+        const customLabel = document.getElementById("contactLabelInput").value.trim();
+        if (!rawVal) return;
+
+        const meta = PLATFORM_META[platform] || PLATFORM_META.whatsapp;
+        const entry = {
+          id: editingChannelId || ("ch_" + Date.now()),
+          platform,
+          value: rawVal,
+          label: customLabel || meta.name,
+          url: normalizeContactUrl(platform, rawVal)
+        };
+
+        if (editingChannelId) {
+          storeContactSettings.channels = storeContactSettings.channels.map((c) =>
+            c.id === editingChannelId ? entry : c
+          );
+        } else {
+          storeContactSettings.channels.push(entry);
+        }
+
+        try {
+          await persistStoreContactSettings();
+          resetContactChannelForm();
+          renderManagedContactsList();
+          showToast("Contact button updated on Contact Us page.");
+        } catch (err) {
+          showToast("Could not save contact: " + err.message);
+        }
       });
     }
 
@@ -869,7 +1301,7 @@
               '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + stockLabel + "</div>" +
             "</div>" +
           "</div>";
-
+    
         const actions = document.createElement("div");
         actions.className = "row-action-btns";
 
@@ -1268,8 +1700,8 @@
         boxEl.appendChild(bubble);
       });
       boxEl.scrollTop = boxEl.scrollHeight;
-    }
-
+                                       }
+    
     function listenToChatsLive() {
       if (!firebaseReady || !db) return;
       db.collection("chats")
@@ -1300,6 +1732,7 @@
       initAdminTabs();
       initAddProductForm();
       initNBoardManager();
+      initContactsManager();
       listenToOrdersAndBnPayments();
       listenToWishlistsLive();
       listenToReturnCancelRequests();
