@@ -299,7 +299,23 @@ function enforceSessionGuard(protectedPage = false) {
   return authed;
 }
 
+function isHomePage() {
+  const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  return file === "" || file === "index.html";
+}
+
+function clearHomeSearchInput() {
+  if (!isHomePage()) return;
+  sessionStorage.removeItem("anLastSearchQuery");
+  document
+    .querySelectorAll("[data-search-form] input[name='q'], .search-box input[type='search'], .search-box input[type='text']")
+    .forEach((input) => {
+      input.value = "";
+    });
+}
+
 window.addEventListener("pageshow", () => {
+  clearHomeSearchInput();
   const file = (window.location.pathname.split("/").pop() || "").toLowerCase();
   if (file === "profile.html" || file === "edit-profile.html") {
     enforceSessionGuard(true);
@@ -461,6 +477,8 @@ function injectScreenPinnedDock() {
 }
 
 function initSearchForms() {
+  clearHomeSearchInput();
+
   const forms = document.querySelectorAll("[data-search-form]");
   forms.forEach((form) => {
     form.addEventListener("submit", (e) => {
@@ -512,6 +530,6 @@ document.addEventListener("DOMContentLoaded", () => {
   injectScreenPinnedDock();
   updateCartBadge(false);
   initSearchForms();
+  clearHomeSearchInput();
   renderRecentOrderBox("recentOrderBox");
 });
-                          
