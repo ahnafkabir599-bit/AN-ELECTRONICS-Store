@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Gear Details — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=16" />
+  <style>
+    .item-view-card {
+      position: relative;
+      overflow: hidden;
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      border-radius: 20px;
+      padding: 20px 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: pageFadeIn 1.15s var(--ease-silk) both;
+    }
+
+    .item-view-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .item-view-grid {
+        grid-template-columns: 280px 1fr;
+      }
+    }
+
+    .item-view-art {
+      height: 200px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 50% 75%, rgba(56, 189, 248, 0.26), rgba(11, 16, 28, 0.96));
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      animation: softFade 1.05s var(--ease-silk) both;
+    }
+
+    .item-view-btns {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      animation: softFade 1.15s var(--ease-silk) both;
+    }
+
+    .reviews-panel {
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: pageFadeIn 1.2s var(--ease-silk) both;
+    }
+
+    .review-form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .review-row-split {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .review-input,
+    .review-select,
+    .review-textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .review-row-split .review-input,
+    .review-row-split .review-select {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .review-input:focus,
+    .review-select:focus,
+    .review-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .comment-entry {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      animation: softFade 0.95s var(--ease-silk) both;
+    }
+
+    .comment-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .comment-stars {
+      color: var(--accent);
+      font-size: 12px;
+    }
+
+    .comment-body {
+      margin-top: 6px;
+      font-size: 13px;
+      color: #cbd5e1;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body class="product-single-mode">
+  <script>
+    document.documentElement.classList.add("product-single-mode");
+  </script>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="main-header">
+        <a href="index.html" class="brand">AN ELECTRONICS</a>
+
+        <form class="search-box" data-search-form>
+          <input type="search" name="q" id="lockedItemSearch" disabled aria-disabled="true" placeholder="Search disabled on product view" />
+          <button type="submit" disabled aria-disabled="true">Search</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="itemViewMain"></main>
+
+  <script src="js/products.js?v=16"></script>
+  <script>
+    function getSavedReviews(productId) {
+      try {
+        const all = JSON.parse(localStorage.getItem("anProductReviews") || "{}");
+        return Array.isArray(all[productId]) ? all[productId] : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveReview(productId, reviewObj) {
+      try {
+        const all = JSON.parse(localStorage.getItem("anProductReviews") || "{}");
+        const list = Array.isArray(all[productId]) ? all[productId] : [];
+        list.unshift(reviewObj);
+        all[productId] = list;
+        localStorage.setItem("anProductReviews", JSON.stringify(all));
+      } catch {}
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const id = Number(params.get("id") || 1);
+      const chosenQuery = params.get("query") || sessionStorage.getItem("anLastSearchQuery") || "";
+      const searchInput = document.getElementById("lockedItemSearch");
+      if (searchInput && chosenQuery) {
+        searchInput.value = chosenQuery;
+      }
+
+      const product = ELECTRONICS_PRODUCTS.find((p) => p.id === id) || ELECTRONICS_PRODUCTS[0];
+      const main = document.getElementById("itemViewMain");
+
+      main.innerHTML =
+        '<section class="item-view-card">' +
+          '<div class="item-view-grid">' +
+            '<div class="item-view-art"><span>' + product.icon + "</span></div>" +
+            "<div>" +
+              '<span class="flash-badge">' + product.categoryLabel + "</span>" +
+              '<h1 style="font-size:22px; font-weight:900; margin:8px 0 6px;">' + product.name + "</h1>" +
+              '<div class="price-row" style="margin-bottom:8px;">' +
+                '<span class="price-now" style="font-size:19px;">' + formatPrice(product.price) + "</span>" +
+                '<span class="price-old">' + formatPrice(product.oldPrice) + "</span>" +
+                '<span class="meta-row">' + product.discount + "</span>" +
+              "</div>" +
+              '<div class="meta-row" style="margin-bottom:10px; font-size:12px;">' + product.rating + " • " + product.sold + "</div>" +
+              '<p style="font-size:13.5px; color:#cbd5e1; line-height:1.55;">' + product.desc + "</p>" +
+              '<div class="item-view-btns">' +
+                '<button type="button" class="btn-primary" id="itemAddBtn">Add to Cart</button>' +
+                '<a href="index.html" class="btn-outline">Back to Home</a>' +
+              "</div>" +
+            "</div>" +
+          "</div>" +
+        "</section>" +
+        '<section class="reviews-panel">' +
+          '<div class="section-header">' +
+            '<h2 class="section-title">Reviews & Comments</h2>' +
+            '<span class="flash-badge" id="reviewCountBadge">0 Reviews</span>' +
+          "</div>" +
+          '<form class="review-form-box" id="reviewCommentForm">' +
+            '<div class="review-row-split">' +
+              '<input type="text" id="reviewerName" class="review-input" placeholder="Your name" required />' +
+              '<select id="reviewRating" class="review-select">' +
+                '<option value="5 ★">5 Stars</option>' +
+                '<option value="4 ★">4 Stars</option>' +
+                '<option value="3 ★">3 Stars</option>' +
+                '<option value="2 ★">2 Stars</option>' +
+                '<option value="1 ★">1 Star</option>' +
+              "</select>" +
+            "</div>" +
+            '<textarea id="reviewCommentText" class="review-textarea" rows="2" placeholder="Write your review or comment..." required></textarea>' +
+            '<button type="submit" class="btn-primary" style="align-self:flex-start;">Post Comment</button>' +
+          "</form>" +
+          '<div id="reviewsListContainer"></div>' +
+        "</section>";
+
+      document.getElementById("itemAddBtn").addEventListener("click", () => {
+        addToCart(product.id, 1);
+      });
+
+      const listEl = document.getElementById("reviewsListContainer");
+      const countBadge = document.getElementById("reviewCountBadge");
+
+      function renderReviews() {
+        const reviews = getSavedReviews(product.id);
+        countBadge.textContent = reviews.length + (reviews.length === 1 ? " Review" : " Reviews");
+        listEl.innerHTML = "";
+
+        if (reviews.length === 0) {
+          listEl.innerHTML = '<p class="meta-row" style="font-size:12.5px;">No comments yet. Share the first review for this product.</p>';
+          return;
+        }
+
+        reviews.forEach((rev) => {
+          const item = document.createElement("div");
+          item.className = "comment-entry";
+          item.innerHTML =
+            '<div class="comment-top">' +
+              "<span>" + rev.author + "</span>" +
+              '<span class="comment-stars">' + rev.rating + "</span>" +
+            "</div>" +
+            '<div class="comment-body">' + rev.comment + "</div>" +
+            '<div class="meta-row" style="margin-top:5px;">' + rev.date + "</div>";
+          listEl.appendChild(item);
+        });
+      }
+
+      document.getElementById("reviewCommentForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const author = document.getElementById("reviewerName").value.trim();
+        const rating = document.getElementById("reviewRating").value;
+        const comment = document.getElementById("reviewCommentText").value.trim();
+        if (!author || !comment) return;
+
+        saveReview(product.id, {
+          author,
+          rating,
+          comment,
+          date: new Date().toLocaleDateString()
+        });
+
+        document.getElementById("reviewCommentText").value = "";
+        renderReviews();
+        showToast("Comment saved");
+      });
+
+      renderReviews();
+    });
+  </script>
+</body>
+</html>
