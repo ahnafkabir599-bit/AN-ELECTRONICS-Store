@@ -4,16 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=18" />
+  <link rel="stylesheet" href="css/style.css?v=27" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
     <div class="container">
       <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
+        <div class="brand">AN ELECTRONICS</div>
 
         <form class="search-box" data-search-form id="homeSearchForm">
-          <input type="search" name="q" id="homeSearchInput" autocomplete="off" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
+          <input
+            type="search"
+            name="q"
+            id="homeSearchInput"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            value=""
+            placeholder="Search earbuds, chargers, smartwatches..."
+            aria-label="Search electronics"
+          />
           <button type="submit">Search</button>
         </form>
       </div>
@@ -104,8 +115,21 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=18"></script>
+  <script src="js/products.js?v=27"></script>
   <script>
+    function resetHomeSearchBar() {
+      try {
+        sessionStorage.removeItem("anLastSearchQuery");
+      } catch {}
+      const input = document.getElementById("homeSearchInput");
+      const form = document.getElementById("homeSearchForm");
+      if (form) form.reset();
+      if (input) {
+        input.removeAttribute("value");
+        input.value = "";
+      }
+    }
+
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
@@ -197,10 +221,7 @@
       const suggestTitle = document.getElementById("suggestHeaderTitle");
       const footer = document.getElementById("siteFooter");
 
-      const savedQuery = sessionStorage.getItem("anLastSearchQuery") || "";
-      if (savedQuery) {
-        searchInput.value = savedQuery;
-      }
+      resetHomeSearchBar();
 
       function renderRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
@@ -227,22 +248,17 @@
           row.className = "suggest-item";
           row.innerHTML =
             '<div class="suggest-left">' +
-              '<span style="font-size:20px;">' + item.icon + "</span>" +
+              '<span style="font-size:20px;">' + escapeHtml(item.icon) + "</span>" +
               "<div>" +
-                '<div class="suggest-name">' + item.name + "</div>" +
-                '<div class="suggest-cat">' + item.categoryLabel + " • " + item.rating + "</div>" +
+                '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
+                '<div class="suggest-cat">' + escapeHtml(item.categoryLabel) + " • " + escapeHtml(item.rating) + "</div>" +
               "</div>" +
             "</div>" +
             '<div class="suggest-price">' + formatPrice(item.price) + "</div>";
 
           row.addEventListener("click", (ev) => {
             ev.preventDefault();
-            searchInput.value = item.name;
-            sessionStorage.setItem("anLastSearchQuery", item.name);
-            suggestTitle.textContent = 'Selected: "' + item.name + '"';
-            setTimeout(() => {
-              window.location.href = row.href;
-            }, 150);
+            window.location.href = row.href;
           });
 
           suggestList.appendChild(row);
@@ -252,7 +268,7 @@
       function enterSearchFocus() {
         document.body.classList.add("search-focus-active");
         if (footer) footer.style.display = "none";
-        renderRecommendations(searchInput.value);
+        renderRecommendations(searchInput ? searchInput.value : "");
       }
 
       function exitSearchFocus() {
@@ -260,25 +276,28 @@
         if (footer) footer.style.display = "";
       }
 
-      searchInput.addEventListener("focus", enterSearchFocus);
-      searchInput.addEventListener("click", enterSearchFocus);
-      searchInput.addEventListener("input", () => {
-        sessionStorage.setItem("anLastSearchQuery", searchInput.value);
-        if (!document.body.classList.contains("search-focus-active")) {
-          enterSearchFocus();
-        }
-        renderRecommendations(searchInput.value);
-      });
+      if (searchInput) {
+        searchInput.addEventListener("focus", enterSearchFocus);
+        searchInput.addEventListener("click", enterSearchFocus);
+        searchInput.addEventListener("input", () => {
+          if (!document.body.classList.contains("search-focus-active")) {
+            enterSearchFocus();
+          }
+          renderRecommendations(searchInput.value);
+        });
+      }
 
       document.addEventListener("click", (e) => {
         if (!document.body.classList.contains("search-focus-active")) return;
-        if (!searchForm.contains(e.target) && !panel.contains(e.target)) {
+        if (searchForm && panel && !searchForm.contains(e.target) && !panel.contains(e.target)) {
           exitSearchFocus();
         }
       });
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      resetHomeSearchBar();
+
       const flashGrid = document.getElementById("flashGrid");
       const trendingGrid = document.getElementById("trendingGrid");
 
@@ -292,6 +311,15 @@
 
       startFlashCountdown();
       initHomeSearchFocus();
+      resetHomeSearchBar();
+    });
+
+    window.addEventListener("pageshow", () => {
+      resetHomeSearchBar();
+    });
+
+    window.addEventListener("load", () => {
+      resetHomeSearchBar();
     });
   </script>
 </body>
