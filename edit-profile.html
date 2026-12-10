@@ -4,15 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Edit Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
+    @keyframes editCardIn {
+      0% {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     .edit-card {
-      margin-top: 16px;
+      margin-top: 10px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: var(--shadow);
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: editCardIn 0.42s var(--ease-silk) both;
     }
 
     .edit-top-bar {
@@ -21,6 +33,92 @@
       justify-content: space-between;
       margin-bottom: 16px;
       gap: 10px;
+    }
+
+    .avatar-picker-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      border-radius: 15px;
+      background: rgba(20, 27, 45, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+    }
+
+    .avatar-preview-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.28);
+      transition: transform 0.25s var(--ease-spring);
+    }
+
+    .avatar-preview-circle:hover {
+      transform: scale(1.05);
+    }
+
+    .avatar-preview-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-picker-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .avatar-btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-upload-btn {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s var(--ease-spring);
+    }
+
+    .photo-upload-btn:hover {
+      background: rgba(56, 189, 248, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .photo-remove-btn {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-remove-btn:hover {
+      background: rgba(239, 68, 68, 0.22);
     }
 
     .field {
@@ -45,11 +143,13 @@
       color: var(--text);
       font-size: 13.5px;
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .field input:focus,
     .field textarea:focus {
       border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
     }
   </style>
 </head>
@@ -62,6 +162,20 @@
       </div>
 
       <form id="editProfileForm">
+        <!-- Add / Change / Remove Profile Picture -->
+        <div class="avatar-picker-box">
+          <div class="avatar-preview-circle" id="avatarPreviewBox"></div>
+          <div class="avatar-picker-actions">
+            <div style="font-size:13px; font-weight:800; color:var(--text);">Profile Picture</div>
+            <div class="avatar-btn-row">
+              <button type="button" class="photo-upload-btn" id="choosePhotoBtn">Add / Change Photo</button>
+              <button type="button" class="photo-remove-btn" id="removePhotoBtn" style="display:none;">Remove</button>
+            </div>
+            <div class="meta-row" style="font-size:11px;">JPG, PNG or WebP • Auto-resized for fast saving</div>
+            <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+          </div>
+        </div>
+
         <div class="field">
           <label for="editName">Full Name</label>
           <input type="text" id="editName" required />
@@ -82,13 +196,55 @@
           <textarea id="editAddress" rows="3" placeholder="House, road, area, city" required></textarea>
         </div>
 
-        <button type="submit" class="btn-primary" style="width:100%;">Save & Update Profile</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Save &amp; Update Profile</button>
       </form>
     </section>
   </main>
 
-  <script src="js/products.js?v=25"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
+    function loadAvatarMap() {
+      try {
+        return JSON.parse(localStorage.getItem("anProfileAvatars") || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAvatarMap(map) {
+      localStorage.setItem("anProfileAvatars", JSON.stringify(map));
+    }
+
+    function compressImageToDataUrl(file, maxSize, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       if (!enforceSessionGuard(true)) {
         return;
@@ -99,11 +255,50 @@
       const emailInput = document.getElementById("editEmail");
       const phoneInput = document.getElementById("editPhone");
       const addressInput = document.getElementById("editAddress");
+      const previewBox = document.getElementById("avatarPreviewBox");
+      const fileInput = document.getElementById("avatarFileInput");
+      const choosePhotoBtn = document.getElementById("choosePhotoBtn");
+      const removePhotoBtn = document.getElementById("removePhotoBtn");
 
       nameInput.value = info.name === "Customer" ? "" : info.name;
       emailInput.value = info.email || "";
       phoneInput.value = info.phone === "Not added yet" ? "" : info.phone;
       addressInput.value = info.address === "Not added yet" ? "" : info.address;
+
+      const avatarMap = loadAvatarMap();
+      const initialEmailKey = (info.email || "default").toLowerCase();
+      let currentAvatarUrl = avatarMap[initialEmailKey] || "";
+
+      function renderPreview() {
+        const letter = (nameInput.value.trim() || info.name || "U").charAt(0).toUpperCase();
+        if (currentAvatarUrl) {
+          previewBox.innerHTML = '<img src="' + escapeHtml(currentAvatarUrl) + '" alt="Profile Preview" />';
+          removePhotoBtn.style.display = "inline-flex";
+        } else {
+          previewBox.textContent = letter;
+          removePhotoBtn.style.display = "none";
+        }
+      }
+
+      renderPreview();
+      nameInput.addEventListener("input", renderPreview);
+
+      choosePhotoBtn.addEventListener("click", () => fileInput.click());
+
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        compressImageToDataUrl(file, 260, (dataUrl) => {
+          currentAvatarUrl = dataUrl;
+          renderPreview();
+        });
+      });
+
+      removePhotoBtn.addEventListener("click", () => {
+        currentAvatarUrl = "";
+        fileInput.value = "";
+        renderPreview();
+      });
 
       document.getElementById("editProfileForm").addEventListener("submit", (e) => {
         e.preventDefault();
@@ -137,6 +332,17 @@
           delete detailsAll[oldEmail];
         }
         localStorage.setItem("anStoreProfileDetails", JSON.stringify(detailsAll));
+
+        const updatedAvatars = loadAvatarMap();
+        if (currentAvatarUrl) {
+          updatedAvatars[newEmail] = currentAvatarUrl;
+        } else {
+          delete updatedAvatars[newEmail];
+        }
+        if (oldEmail && oldEmail !== newEmail) {
+          delete updatedAvatars[oldEmail];
+        }
+        saveAvatarMap(updatedAvatars);
 
         localStorage.setItem(
           "anStoreSession",
