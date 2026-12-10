@@ -2,25 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Edit Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=12" />
   <style>
     .edit-card {
-      margin-top: 18px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      position: relative;
+      overflow: hidden;
+      margin-top: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: var(--shadow), var(--shadow-glow);
-      animation: floatUpSmooth 0.45s var(--ease-silk) both;
+      box-shadow: var(--shadow), 0 0 32px rgba(59, 130, 246, 0.22);
+      animation: pageFadeIn 0.55s var(--ease-silk) both;
     }
 
     .edit-top-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       gap: 10px;
     }
 
@@ -28,14 +30,14 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
 
     .edit-avatar-circle,
     .edit-avatar-img {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       border: 2px solid rgba(56, 189, 248, 0.65);
     }
@@ -43,7 +45,7 @@
     .edit-avatar-circle {
       background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
       color: #fff;
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -56,25 +58,26 @@
     }
 
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .field label {
       display: block;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
+      color: #cbd5e1;
     }
 
     .field input,
     .field textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9.5px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
 
@@ -90,7 +93,7 @@
     <section class="edit-card">
       <div class="edit-top-bar">
         <h1 class="section-title">Edit Profile</h1>
-        <a href="profile.html" class="view-all">← Back to Profile</a>
+        <button type="button" id="cancelEditBtn" class="view-all" style="background:none; border:none; cursor:pointer;">← Back</button>
       </div>
 
       <form id="editProfileForm">
@@ -98,9 +101,8 @@
           <div class="edit-avatar-circle" id="editInitial">A</div>
           <img id="editPreviewImg" class="edit-avatar-img" alt="Preview" />
           <div>
-            <label for="editPhotoInput" class="btn-outline" style="cursor:pointer;">📷 Edit Photo (Optional)</label>
+            <label for="editPhotoInput" class="btn-outline" style="cursor:pointer; font-size:12px; padding:8px 12px;">Change Photo (Optional)</label>
             <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" />
-            <p class="meta-row" style="margin-top:6px;">Optional — profile image is not required</p>
           </div>
         </div>
 
@@ -124,26 +126,19 @@
           <textarea id="editAddress" rows="3" placeholder="House, road, area, city" required></textarea>
         </div>
 
-        <button type="submit" class="btn-primary" style="width:100%;">Save & Update Card</button>
+        <button type="submit" class="btn-primary" style="width:100%;">Save & Update Profile</button>
       </form>
     </section>
   </main>
 
-  <script src="js/products.js?v=4"></script>
+  <script src="js/products.js?v=12"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      let session = null;
-      try {
-        session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-      } catch {
-        session = null;
-      }
-
-      if (!session || !session.email) {
-        window.location.href = "login.html";
+      if (!enforceSessionGuard(true)) {
         return;
       }
 
+      let session = getActiveSession();
       let allDetails = {};
       let allAvatars = {};
       try {
@@ -182,6 +177,10 @@
 
       renderPreview();
 
+      document.getElementById("cancelEditBtn").addEventListener("click", () => {
+        replacePage("profile.html");
+      });
+
       editPhotoInput.addEventListener("change", (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -202,7 +201,7 @@
         const newPhone = phoneInput.value.trim();
         const newAddress = addressInput.value.trim();
 
-        session = { name: newName, email: newEmail };
+        session = { name: newName, email: newEmail, verified: true };
         localStorage.setItem("anStoreSession", JSON.stringify(session));
 
         allDetails[newEmail] = { phone: newPhone, address: newAddress };
@@ -217,7 +216,7 @@
 
         showToast("Profile updated!");
         setTimeout(() => {
-          window.location.href = "profile.html";
+          replacePage("profile.html");
         }, 450);
       });
     });
