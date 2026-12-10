@@ -31,59 +31,34 @@ html {
   min-height: 100%;
 }
 
+/* IMPORTANT: No transform on body so position: fixed bottom bar stays locked to screen */
 body {
   background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.14), transparent 55%), var(--bg);
   color: var(--text);
   line-height: 1.5;
-  padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   min-height: 100dvh;
   position: relative;
   overflow-x: clip;
   max-width: 100%;
-  animation: pageFadeIn 0.28s var(--ease-silk) both;
 }
 
-/* Bottom Blue Spark Glow & Moving Spark Line */
+/* Bottom Blue Spark Glow */
 body::before {
   content: "";
   position: fixed;
   left: 0;
   right: 0;
   bottom: -110px;
-  height: 260px;
+  height: 240px;
   background: radial-gradient(
     ellipse at 50% 100%,
-    rgba(56, 189, 248, 0.38) 0%,
-    rgba(59, 130, 246, 0.24) 38%,
-    rgba(99, 102, 241, 0.12) 65%,
-    transparent 82%
+    rgba(56, 189, 248, 0.35) 0%,
+    rgba(59, 130, 246, 0.22) 40%,
+    transparent 80%
   );
   pointer-events: none;
   z-index: 0;
-  animation: bottomBlueSpark 6.4s ease-in-out infinite alternate;
-}
-
-body::after {
-  content: "";
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(56, 189, 248, 0.5),
-    #60a5fa,
-    #a5b4fc,
-    #60a5fa,
-    rgba(56, 189, 248, 0.5),
-    transparent
-  );
-  background-size: 200% 100%;
-  pointer-events: none;
-  z-index: 230;
-  animation: sparkLineFlow 4.5s linear infinite;
 }
 
 a {
@@ -123,21 +98,15 @@ a {
 .sd-4 { width: 8px; height: 8px; left: 26%; top: 24%; animation: sparkFloatB 7s ease-in-out 0.6s infinite; }
 .sd-5 { width: 7px; height: 7px; right: 24%; top: 20%; animation: sparkFloatA 6s ease-in-out 1.5s infinite; }
 
-/* Crisp Fast Animations (No Blur) */
+/* Fast Opacity-Only Animations (No Blur, No Body Transform) */
 @keyframes pageFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes softFade {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes menuReveal {
@@ -145,20 +114,9 @@ a {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-@keyframes bottomBlueSpark {
-  0% { transform: translateY(10px) scaleX(0.96); opacity: 0.75; }
-  50% { transform: translateY(-4px) scaleX(1.03); opacity: 1; }
-  100% { transform: translateY(6px) scaleX(0.98); opacity: 0.85; }
-}
-
 @keyframes sparkLineFlow {
   0% { background-position: 0% 50%; }
   100% { background-position: 200% 50%; }
-}
-
-@keyframes auraSweep {
-  0% { transform: translateX(-140%) skewX(-20deg); }
-  100% { transform: translateX(280%) skewX(-20deg); }
 }
 
 @keyframes sparkFloatA {
@@ -188,16 +146,6 @@ a {
   0% { transform: rotate(0deg) scale(1); }
   50% { transform: rotate(12deg) scale(1.08); }
   100% { transform: rotate(0deg) scale(1); }
-}
-
-@keyframes toastEnter {
-  from { opacity: 0; transform: translate(-50%, 10px) scale(0.96); }
-  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
-}
-
-@keyframes toastExit {
-  from { opacity: 1; transform: translate(-50%, 0) scale(1); }
-  to { opacity: 0; transform: translate(-50%, 8px) scale(0.96); }
 }
 
 /* Top Header */
@@ -244,7 +192,6 @@ a {
   gap: 4px;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .hamburger-btn span {
@@ -253,7 +200,6 @@ a {
   height: 1.8px;
   border-radius: 2px;
   background: var(--text);
-  transition: transform 0.2s var(--ease-silk), background 0.2s ease;
 }
 
 .hamburger-btn:hover,
@@ -279,7 +225,7 @@ a {
   border: 1px solid rgba(56, 189, 248, 0.36);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.75);
   z-index: 210;
-  animation: menuReveal 0.18s var(--ease-silk) both;
+  animation: menuReveal 0.16s var(--ease-silk) both;
 }
 
 .home-nav-dropdown.show {
@@ -294,13 +240,11 @@ a {
   font-size: 12px;
   font-weight: 700;
   color: var(--text);
-  transition: background 0.18s ease, color 0.18s ease, padding-left 0.18s ease;
 }
 
 .home-nav-item:hover {
   background: rgba(56, 189, 248, 0.14);
   color: var(--accent);
-  padding-left: 14px;
 }
 
 .brand-center {
@@ -349,7 +293,6 @@ a {
   width: 38px;
 }
 
-/* Hide Menu & Logo on Single-Product View and Search Results View */
 body.product-single-mode .header-left-slot,
 body.product-single-mode .brand-center,
 body.product-single-mode .header-right-spacer,
@@ -374,7 +317,6 @@ body.product-single-mode .search-box {
   overflow: hidden;
   padding: 3px;
   border: 1px solid var(--border);
-  transition: box-shadow 0.2s var(--ease-silk), border-color 0.2s ease;
 }
 
 .search-box:focus-within {
@@ -409,17 +351,9 @@ body.product-single-mode .search-box {
   cursor: pointer;
 }
 
-/* Search Focus Recommendations (Crisp Fade, No Blur) */
-.home-content-wrap {
-  transition: opacity 0.2s var(--ease-silk);
-}
-
+/* Search Focus Recommendations */
 body.search-focus-active .home-content-wrap {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  height: 0;
-  overflow: hidden;
+  display: none;
 }
 
 .search-suggestions-panel {
@@ -430,7 +364,7 @@ body.search-focus-active .home-content-wrap {
   background: rgba(14, 19, 31, 0.98);
   border: 1px solid rgba(56, 189, 248, 0.34);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
-  animation: softFade 0.22s var(--ease-silk) both;
+  animation: softFade 0.18s ease both;
 }
 
 body.search-focus-active .search-suggestions-panel {
@@ -455,7 +389,6 @@ body.search-focus-active .search-suggestions-panel {
   padding: 9px 10px;
   border-radius: 11px;
   border: 1px solid transparent;
-  transition: background 0.16s ease, border-color 0.16s ease;
 }
 
 .suggest-item:hover {
@@ -491,44 +424,72 @@ body.search-focus-active .search-suggestions-panel {
   flex-shrink: 0;
 }
 
-/* Standard Screen-Fitted Bottom Dock */
-.bottom-dock-bar {
+/* Screen-Pinned Bottom Bar (Matches Sticky Top Header Behavior) */
+.site-bottom-dock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
   width: 100%;
-  min-height: calc(56px + env(safe-area-inset-bottom, 0px));
-  padding: 4px clamp(10px, 4vw, 24px) calc(4px + env(safe-area-inset-bottom, 0px));
-  background: rgba(11, 16, 28, 0.96);
-  border-top: 1px solid rgba(56, 189, 248, 0.32);
+  z-index: 250;
+  background: rgba(7, 9, 14, 0.95);
+  border-top: 1px solid var(--border);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65);
+  padding: 8px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.site-bottom-dock::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(56, 189, 248, 0.5),
+    #60a5fa,
+    #a5b4fc,
+    #60a5fa,
+    rgba(56, 189, 248, 0.5),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: sparkLineFlow 4.5s linear infinite;
+}
+
+.bottom-dock-inner {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: center;
-  z-index: 220;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
 }
 
 .dock-item {
   position: relative;
-  height: 46px;
+  height: 40px;
   width: 100%;
   border: none;
   background: transparent;
   color: var(--muted);
-  border-radius: 12px;
+  border-radius: 999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: color 0.18s ease, background 0.18s ease;
+  transition: color 0.16s ease, background 0.16s ease;
 }
 
 .dock-item svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.9;
@@ -538,13 +499,13 @@ body.search-focus-active .search-suggestions-panel {
 
 .dock-item:hover,
 .dock-item.active {
-  color: var(--accent);
-  background: rgba(56, 189, 248, 0.12);
+  color: #fff;
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(56, 189, 248, 0.25));
 }
 
 .dock-badge {
   position: absolute;
-  top: 5px;
+  top: 3px;
   right: calc(50% - 17px);
   min-width: 16px;
   height: 16px;
@@ -563,6 +524,52 @@ body.search-focus-active .search-suggestions-panel {
   animation: badgePop 0.32s var(--ease-spring);
 }
 
+/* Fix Category Filter Pills & Sort Controls Everywhere (Including shop.html) */
+.filter-bar,
+.filter-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.filter-btn,
+.filter-pill,
+.chip-btn {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-elevated) !important;
+  color: var(--text) !important;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-btn.active,
+.filter-pill.active,
+.chip-btn.active {
+  background: linear-gradient(135deg, #2563eb, #38bdf8) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+select,
+.sort-select {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border) !important;
+  background: var(--surface-elevated) !important;
+  color: var(--text) !important;
+  font-size: 12.5px;
+  font-weight: 700;
+  outline: none;
+}
+
+select option {
+  background: #0e131f;
+  color: #f3f6fc;
+}
+
 /* Shared Buttons & Sections */
 .btn-primary {
   background: linear-gradient(135deg, #2563eb, #38bdf8);
@@ -575,11 +582,6 @@ body.search-focus-active .search-suggestions-panel {
   cursor: pointer;
   display: inline-block;
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
-  transition: filter 0.18s ease;
-}
-
-.btn-primary:hover {
-  filter: brightness(1.08);
 }
 
 .btn-outline {
@@ -591,7 +593,6 @@ body.search-focus-active .search-suggestions-panel {
   font-weight: 700;
   font-size: 13.5px;
   display: inline-block;
-  transition: background 0.18s ease, border-color 0.18s ease;
 }
 
 .section {
@@ -604,19 +605,7 @@ body.search-focus-active .search-suggestions-panel {
   padding: clamp(14px, 3vw, 20px);
   box-shadow: var(--shadow);
   min-width: 0;
-  animation: pageFadeIn 0.28s var(--ease-silk) both;
-}
-
-.section::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 40%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.05), transparent);
-  pointer-events: none;
-  animation: auraSweep 7.2s ease-in-out infinite;
+  animation: pageFadeIn 0.2s ease both;
 }
 
 .section-header {
@@ -673,7 +662,6 @@ body.search-focus-active .search-suggestions-panel {
   text-align: center;
   background: var(--surface-elevated);
   min-width: 0;
-  transition: border-color 0.18s ease, background 0.18s ease;
 }
 
 .cat-card:hover {
@@ -713,8 +701,7 @@ body.search-focus-active .search-suggestions-panel {
   flex-direction: column;
   justify-content: space-between;
   min-width: 0;
-  transition: border-color 0.18s ease, background 0.18s ease;
-  animation: softFade 0.24s var(--ease-silk) both;
+  animation: softFade 0.18s ease both;
 }
 
 .product-card:hover {
@@ -806,7 +793,7 @@ body.search-focus-active .search-suggestions-panel {
   background: #05070b;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  padding: 22px 0 calc(24px + env(safe-area-inset-bottom, 0px));
+  padding: 22px 0 36px;
   font-size: 12.5px;
 }
 
@@ -845,10 +832,4 @@ body.search-focus-active .search-suggestions-panel {
   font-weight: 700;
   z-index: 1200;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
-  animation: toastEnter 0.2s var(--ease-silk) both;
 }
-
-.toast.toast-hide {
-  animation: toastExit 0.18s var(--ease-silk) forwards;
-    }
-  
