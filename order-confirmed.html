@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Order Confirmed — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=19" />
+  <title>Order Details — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=22" />
   <style>
     .info-grid-list {
       display: grid;
@@ -60,7 +60,7 @@
 
   <main class="container" id="confirmedMain"></main>
 
-  <script src="js/products.js?v=19"></script>
+  <script src="js/products.js?v=22"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const main = document.getElementById("confirmedMain");
@@ -76,7 +76,7 @@
       if (!order) {
         main.innerHTML =
           '<section class="section">' +
-            '<h1 class="section-title">No Recent Order Found</h1>' +
+            '<h1 class="section-title">No Order Details Found</h1>' +
             '<p class="meta-row" style="margin:8px 0 14px; font-size:13px;">Complete a checkout to view order details here.</p>' +
             '<a href="index.html" class="btn-primary">Continue Shopping</a>' +
           "</section>";
@@ -93,18 +93,22 @@
         )
         .join("");
 
+      const walletMeta = order.trxId
+        ? " • Account: " + order.walletAccount + " • TrxID: " + order.trxId
+        : "";
+
       main.innerHTML =
         '<section class="section">' +
           '<div class="section-header">' +
-            '<h1 class="section-title">Order Confirmed</h1>' +
-            '<span class="flash-badge">' + order.status + "</span>" +
+            '<h1 class="section-title">Order Details</h1>' +
+            '<span class="flash-badge">' + (order.deliveryStatus || order.status || "Delivery Confirmed") + "</span>" +
           "</div>" +
           '<div class="info-grid-list">' +
             '<div class="info-tile"><div class="info-label">Order ID</div><div class="info-val">' + order.orderId + "</div></div>" +
             '<div class="info-tile"><div class="info-label">Delivery Place</div><div class="info-val">' + order.deliveryPlace + "</div></div>" +
             '<div class="info-tile"><div class="info-label">Recipient</div><div class="info-val">' + order.recipientName + " (" + order.recipientPhone + ")</div></div>" +
-            '<div class="info-tile"><div class="info-label">Payment Method</div><div class="info-val">' + order.paymentMethod + (order.extraCharge ? " • Extra Charge: " + formatPrice(order.extraCharge) : " • No Extra Charge") + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Order Time & Delivery Window</div><div class="info-val">' + order.createdAt + " • " + order.estimatedDelivery + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Payment Method</div><div class="info-val">' + order.paymentMethod + (order.extraCharge ? " • Extra Charge: " + formatPrice(order.extraCharge) : " • No Extra Charge") + walletMeta + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Order Time & Delivery Status</div><div class="info-val">' + order.createdAt + " • " + (order.deliveryStatus || order.status) + "</div></div>" +
           "</div>" +
         "</section>" +
         '<section class="section">' +
