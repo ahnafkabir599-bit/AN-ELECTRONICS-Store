@@ -3,50 +3,69 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Order Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=26" />
+  <title>Order Status — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
-    .info-grid-list {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin-top: 10px;
+    .confirmed-card {
+      margin-top: 18px;
+      padding: 20px 16px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: var(--shadow);
     }
 
-    .info-tile {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-    }
-
-    .info-label {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .info-val {
-      font-size: 13.5px;
-      font-weight: 700;
+    .confirmed-title {
+      font-size: 20px;
+      font-weight: 900;
       color: var(--text);
-      margin-top: 3px;
-      line-height: 1.45;
+      margin-bottom: 6px;
     }
 
-    .ordered-item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 11px;
+    .confirmed-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .confirmed-meta-box {
+      padding: 13px 14px;
+      border-radius: 13px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
-      margin-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .confirmed-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.12);
       font-size: 13px;
+    }
+
+    .confirmed-row:last-child {
+      border-bottom: none;
+    }
+
+    .confirmed-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .confirmed-val {
+      color: var(--text);
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .confirmed-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
     }
   </style>
 </head>
@@ -55,81 +74,86 @@
     <div class="container">
       <div class="main-header">
         <a href="index.html" class="brand">AN ELECTRONICS</a>
+        <a href="orders.html" class="view-all">Orders →</a>
       </div>
     </div>
   </header>
 
-  <main class="container" id="confirmedMain"></main>
+  <main class="container">
+    <section class="confirmed-card" id="orderConfirmedCard">
+      <h1 class="confirmed-title" id="orderConfirmHeading">Order Recorded</h1>
+      <p class="confirmed-sub" id="orderConfirmDesc">
+        Your order details have been saved. You can track your order status anytime from Orders.
+      </p>
 
-  <script src="js/products.js?v=26"></script>
+      <div class="confirmed-meta-box" id="orderConfirmDetails">
+        <div class="confirmed-row">
+          <span class="confirmed-label">Order ID</span>
+          <span class="confirmed-val" id="confirmOrderId">—</span>
+        </div>
+        <div class="confirmed-row">
+          <span class="confirmed-label">Stage</span>
+          <span class="confirmed-val" id="confirmOrderStage">—</span>
+        </div>
+        <div class="confirmed-row">
+          <span class="confirmed-label">Payment Method</span>
+          <span class="confirmed-val" id="confirmPaymentMethod">—</span>
+        </div>
+        <div class="confirmed-row">
+          <span class="confirmed-label">Total Payable</span>
+          <span class="confirmed-val" id="confirmTotalAmount" style="color:var(--accent);">৳0</span>
+        </div>
+      </div>
+
+      <div class="confirmed-actions">
+        <a href="orders.html" class="btn-primary" style="text-align:center;">View Orders</a>
+        <a href="index.html" class="btn-outline" style="text-align:center;">Back to Store</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/products.js?v=35"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      const main = document.getElementById("confirmedMain");
-      let order = null;
+      let ord = null;
       try {
-        order = JSON.parse(sessionStorage.getItem("anLatestConfirmedOrder") || "null");
-        if (!order) {
-          const all = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-          order = all[0] || null;
-        }
+        ord = JSON.parse(sessionStorage.getItem("anLatestConfirmedOrder") || "null");
       } catch {}
 
-      if (!order) {
-        main.innerHTML =
-          '<section class="section">' +
-            '<h1 class="section-title">No Order Details Found</h1>' +
-            '<p class="meta-row" style="margin:8px 0 14px; font-size:13px;">Complete a checkout to view order details here.</p>' +
-            '<a href="index.html" class="btn-primary">Continue Shopping</a>' +
-          "</section>";
+      const headingEl = document.getElementById("orderConfirmHeading");
+      const descEl = document.getElementById("orderConfirmDesc");
+      const idEl = document.getElementById("confirmOrderId");
+      const stageEl = document.getElementById("confirmOrderStage");
+      const methodEl = document.getElementById("confirmPaymentMethod");
+      const totalEl = document.getElementById("confirmTotalAmount");
+
+      if (!ord) {
+        headingEl.textContent = "Order Status";
+        descEl.textContent = "No recent checkout session found. Open Orders to check Pending or To Ship items.";
         return;
       }
 
-      const itemsHtml = (order.items || [])
-        .map(
-          (it) =>
-            '<div class="ordered-item-row">' +
-              "<span>" + escapeHtml(it.icon || "📦") + " <strong>" + escapeHtml(it.name) + "</strong> × " + Number(it.qty || 1) + "</span>" +
-              '<span style="color:var(--accent); font-weight:800;">' + formatPrice(Number(it.price || 0) * Number(it.qty || 1)) + "</span>" +
-            "</div>"
-        )
-        .join("");
+      idEl.textContent = ord.orderId || "—";
+      methodEl.textContent = ord.paymentMethod || "—";
+      totalEl.textContent = formatPrice(ord.totalAmount || 0);
 
-      const walletMeta = order.trxId
-        ? " • Account: " + escapeHtml(order.walletAccount) + " • TrxID: " + escapeHtml(order.trxId)
-        : "";
-
-      const deliveryZoneText = order.deliveryZone
-        ? escapeHtml(order.deliveryZone) + " (" + formatPrice(order.deliveryCharge || 0) + ")"
-        : formatPrice(order.deliveryCharge || 0);
-
-      const totalPayable = Number(
-        order.totalAmount ||
-        Number(order.subtotalAmount || 0) + Number(order.deliveryCharge || 0) + Number(order.extraCharge || 0)
-      );
-
-      main.innerHTML =
-        '<section class="section">' +
-          '<div class="section-header">' +
-            '<h1 class="section-title">Order Details</h1>' +
-            '<span class="flash-badge">' + escapeHtml(order.deliveryStatus || order.status || "Delivery Confirmed") + "</span>" +
-          "</div>" +
-          '<div class="info-grid-list">' +
-            '<div class="info-tile"><div class="info-label">Order ID</div><div class="info-val">' + escapeHtml(order.orderId) + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Recipient & Phone</div><div class="info-val">' + escapeHtml(order.recipientName) + " • " + escapeHtml(order.recipientPhone) + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Delivery Address</div><div class="info-val">' + escapeHtml(order.deliveryPlace) + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Delivery Area & Charge</div><div class="info-val">' + deliveryZoneText + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Payment Method</div><div class="info-val">' + escapeHtml(order.paymentMethod) + (order.extraCharge ? " • Extra Charge: " + formatPrice(order.extraCharge) : " • No Extra Charge") + walletMeta + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Total Payable Amount</div><div class="info-val" style="color:var(--accent); font-size:15px;">' + formatPrice(totalPayable) + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Order Time & Status</div><div class="info-val">' + escapeHtml(order.createdAt) + " • " + escapeHtml(order.deliveryStatus || order.status) + "</div></div>" +
-          "</div>" +
-        "</section>" +
-        '<section class="section">' +
-          '<h2 class="section-title" style="margin-bottom:10px;">Ordered Items</h2>' +
-          itemsHtml +
-          '<div style="margin-top:14px;">' +
-            '<a href="index.html" class="btn-primary">Continue Shopping</a>' +
-          "</div>" +
-        "</section>";
+      if (ord.stage === "pending") {
+        headingEl.textContent = "Payment Under Review";
+        stageEl.textContent = "Pending";
+        descEl.textContent =
+          "Your " +
+          (ord.paymentMethod || "bKash / Nagad") +
+          " payment" +
+          (ord.trxId ? " (TrxID: " + ord.trxId + ")" : "") +
+          " is currently in Pending. Once Admin confirms delivery, it moves to To Ship.";
+      } else {
+        headingEl.textContent = "Order Confirmed";
+        stageEl.textContent = "To Ship";
+        descEl.textContent =
+          "Your order (" +
+          (ord.orderId || "") +
+          ") is now in To Ship and queued for delivery.";
+      }
     });
   </script>
 </body>
