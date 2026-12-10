@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shopping Cart — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
     .cart-photo-thumb {
       width: 56px;
@@ -42,19 +42,11 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
     <section class="section">
       <div class="section-header">
         <h1 class="section-title">Your Cart</h1>
-        <a href="index.html" class="view-all">Continue Shopping →</a>
+        <a href="index.html" class="view-all">Continue Shopping</a>
       </div>
 
       <div id="cartItemsList"></div>
@@ -69,13 +61,16 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=35"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
     function renderCartPage() {
       const listEl = document.getElementById("cartItemsList");
       const barEl = document.getElementById("cartCheckoutBar");
       const subEl = document.getElementById("cartSubtotalText");
       const cart = getCart();
+
+      if (window.updateShellCartBadge) window.updateShellCartBadge();
 
       if (!Array.isArray(cart) || cart.length === 0) {
         listEl.innerHTML = '<div class="meta-row">Your cart is empty.</div>';
