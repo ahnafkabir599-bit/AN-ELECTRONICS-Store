@@ -4,146 +4,201 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Contact Us — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
+    @keyframes contactFadeIn {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     .contact-card {
-      margin-top: 8px;
-      padding: 18px 16px;
-      border-radius: 16px;
+      margin-top: 10px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.3);
-      box-shadow: var(--shadow);
+      border-radius: 18px;
+      padding: 18px 16px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+      animation: contactFadeIn 0.4s var(--ease-silk) both;
     }
 
-    .contact-info-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 9px;
-      margin: 12px 0 16px;
+    .gmail-card-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      margin-top: 12px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      transition: border-color 0.2s ease, transform 0.2s var(--ease-spring);
     }
 
-    .contact-info-item {
-      padding: 11px 13px;
+    .gmail-card-box:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .gmail-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .contact-logo-circle {
+      width: 40px;
+      height: 40px;
       border-radius: 11px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-    }
-
-    .contact-info-label {
-      font-size: 11.5px;
-      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
       color: var(--accent);
-      margin-bottom: 2px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .contact-info-val {
-      font-size: 13.5px;
-      font-weight: 700;
-      color: var(--text);
+    .social-icons-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
     }
 
-    .contact-field {
-      margin-bottom: 11px;
-    }
-
-    .contact-field label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 4px;
-    }
-
-    .contact-field input,
-    .contact-field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .social-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 10px 14px;
+      border-radius: 13px;
       background: var(--surface-elevated);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       color: var(--text);
       font-size: 13px;
-      outline: none;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.22s var(--ease-spring), border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .contact-field textarea {
-      min-height: 92px;
-      resize: none;
+    .social-icon-btn:hover {
+      border-color: var(--accent);
+      background: #1a2540;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.22);
+    }
+
+    .social-icon-btn .btn-svg-wrap {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
   <main class="container">
     <section class="contact-card">
-      <div class="section-header" style="margin-bottom:4px;">
+      <div class="section-header" style="margin-bottom:6px;">
         <h1 class="section-title">Contact Us</h1>
-        <a href="index.html" class="view-all">Back to Home</a>
+        <a href="index.html" class="view-all">← Home</a>
       </div>
-      <p class="meta-row" style="font-size:12.5px;">Reach out to AN ELECTRONICS for order support, product inquiries, or business assistance.</p>
+      <p class="meta-row" style="font-size:12.5px;">Reach AN ELECTRONICS directly via email or our official channels below.</p>
 
-      <div class="contact-info-grid">
-        <div class="contact-info-item">
-          <div class="contact-info-label">Store Support Email</div>
-          <div class="contact-info-val">support@anelectronics.store</div>
+      <!-- Gmail Section (Always stays; controlled by Admin) -->
+      <a id="contactGmailLink" href="mailto:anelectronics.support@gmail.com" class="gmail-card-box">
+        <div class="gmail-left">
+          <span class="contact-logo-circle">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </span>
+          <div style="min-width:0;">
+            <div style="font-size:11.5px; font-weight:700; color:var(--accent);">Gmail Support</div>
+            <div id="contactGmailText" style="font-size:13.5px; font-weight:700; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">anelectronics.support@gmail.com</div>
+          </div>
         </div>
-        <div class="contact-info-item">
-          <div class="contact-info-label">Support Hours</div>
-          <div class="contact-info-val">Daily, 10:00 AM – 10:00 PM</div>
-        </div>
-        <div class="contact-info-item">
-          <div class="contact-info-label">Live Order &amp; Product Chat</div>
-          <div class="contact-info-val"><a href="customer-service.html" class="view-all">Open Customer Service Chat</a></div>
-        </div>
-      </div>
+        <span class="view-all" style="font-size:12px;">Email →</span>
+      </a>
 
-      <form id="contactUsForm">
-        <div class="contact-field">
-          <label for="contactNameInput">Your Name</label>
-          <input type="text" id="contactNameInput" placeholder="Enter your name" required />
-        </div>
-        <div class="contact-field">
-          <label for="contactPhoneOrEmail">Phone Number or Email</label>
-          <input type="text" id="contactPhoneOrEmail" placeholder="01XXXXXXXXX or email@example.com" required />
-        </div>
-        <div class="contact-field">
-          <label for="contactMessageInput">Message</label>
-          <textarea id="contactMessageInput" placeholder="Write your message here..." required></textarea>
-        </div>
-        <button type="submit" class="btn-primary" style="width:100%;">Send Message</button>
-      </form>
+      <!-- Dynamic Admin-Controlled Social / Phone Icon Buttons (Hidden when empty) -->
+      <div class="social-icons-grid" id="dynamicContactButtons" style="display:none;"></div>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("contactUsForm").addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const name = document.getElementById("contactNameInput").value.trim();
-        const contact = document.getElementById("contactPhoneOrEmail").value.trim();
-        const message = document.getElementById("contactMessageInput").value.trim();
-        if (!name || !contact || !message) return;
+    const CONTACTS_LOCAL_KEY = "anStoreContactSettings";
+    const DEFAULT_GMAIL = "anelectronics.support@gmail.com";
 
-        try {
-          if (firebaseReady && db) {
-            await db.collection("contactMessages").add({
-              name,
-              contact,
-              message,
-              createdAt: new Date().toLocaleString(),
-              createdAtMs: Date.now()
-            });
-          }
-          e.target.reset();
-          showToast("Message sent! We will get back to you soon.");
-        } catch (err) {
-          showToast("Could not send message: " + err.message);
+    const CONTACT_ICONS = {
+      whatsapp: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+      phone: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+      facebook: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+      instagram: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>',
+      telegram: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+      youtube: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>',
+      tiktok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
+    };
+
+    function renderContactPage(settings) {
+      const gmail = (settings && settings.gmail && settings.gmail.trim()) || DEFAULT_GMAIL;
+      const gmailLink = document.getElementById("contactGmailLink");
+      const gmailText = document.getElementById("contactGmailText");
+      if (gmailLink) gmailLink.href = "mailto:" + gmail;
+      if (gmailText) gmailText.textContent = gmail;
+
+      const wrap = document.getElementById("dynamicContactButtons");
+      const channels = Array.isArray(settings && settings.channels) ? settings.channels : [];
+
+      if (channels.length === 0) {
+        wrap.style.display = "none";
+        wrap.innerHTML = "";
+        return;
+      }
+
+      wrap.style.display = "flex";
+      wrap.innerHTML = "";
+      channels.forEach((ch) => {
+        if (!ch || !ch.url) return;
+        const a = document.createElement("a");
+        a.className = "social-icon-btn";
+        a.href = ch.url;
+        if (!ch.url.startsWith("tel:")) {
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
         }
+
+        const iconSvg = CONTACT_ICONS[ch.platform] || CONTACT_ICONS.whatsapp;
+        a.innerHTML =
+          '<span class="btn-svg-wrap">' + iconSvg + "</span>" +
+          "<span>" + escapeHtml(ch.label || ch.platform) + "</span>";
+        wrap.appendChild(a);
       });
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        const cached = JSON.parse(localStorage.getItem(CONTACTS_LOCAL_KEY) || "null");
+        if (cached) renderContactPage(cached);
+      } catch {}
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        db.collection("storeSettings").doc("contacts").onSnapshot((snap) => {
+          if (snap.exists) {
+            const data = snap.data() || {};
+            localStorage.setItem(CONTACTS_LOCAL_KEY, JSON.stringify(data));
+            renderContactPage(data);
+          }
+        });
+      }
     });
   </script>
 </body>
