@@ -4,18 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Edit Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=12" />
+  <link rel="stylesheet" href="css/style.css?v=25" />
   <style>
     .edit-card {
-      position: relative;
-      overflow: hidden;
       margin-top: 16px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 20px;
       padding: 20px 18px;
-      box-shadow: var(--shadow), 0 0 32px rgba(59, 130, 246, 0.22);
-      animation: pageFadeIn 0.55s var(--ease-silk) both;
+      box-shadow: var(--shadow);
     }
 
     .edit-top-bar {
@@ -24,37 +21,6 @@
       justify-content: space-between;
       margin-bottom: 16px;
       gap: 10px;
-    }
-
-    .avatar-edit-row {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-    }
-
-    .edit-avatar-circle,
-    .edit-avatar-img {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      border: 2px solid rgba(56, 189, 248, 0.65);
-    }
-
-    .edit-avatar-circle {
-      background: linear-gradient(135deg, #2563eb, #38bdf8, #818cf8);
-      color: #fff;
-      font-size: 25px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .edit-avatar-img {
-      object-fit: cover;
-      display: none;
     }
 
     .field {
@@ -72,7 +38,7 @@
     .field input,
     .field textarea {
       width: 100%;
-      padding: 9.5px 12px;
+      padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -84,7 +50,6 @@
     .field input:focus,
     .field textarea:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
   </style>
 </head>
@@ -93,19 +58,10 @@
     <section class="edit-card">
       <div class="edit-top-bar">
         <h1 class="section-title">Edit Profile</h1>
-        <button type="button" id="cancelEditBtn" class="view-all" style="background:none; border:none; cursor:pointer;">← Back</button>
+        <a href="profile.html" class="view-all">← Back to Profile</a>
       </div>
 
       <form id="editProfileForm">
-        <div class="avatar-edit-row">
-          <div class="edit-avatar-circle" id="editInitial">A</div>
-          <img id="editPreviewImg" class="edit-avatar-img" alt="Preview" />
-          <div>
-            <label for="editPhotoInput" class="btn-outline" style="cursor:pointer; font-size:12px; padding:8px 12px;">Change Photo (Optional)</label>
-            <input type="file" id="editPhotoInput" accept="image/*" style="display:none;" />
-          </div>
-        </div>
-
         <div class="field">
           <label for="editName">Full Name</label>
           <input type="text" id="editName" required />
@@ -122,7 +78,7 @@
         </div>
 
         <div class="field">
-          <label for="editAddress">Address</label>
+          <label for="editAddress">Delivery Address</label>
           <textarea id="editAddress" rows="3" placeholder="House, road, area, city" required></textarea>
         </div>
 
@@ -131,93 +87,78 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=12"></script>
+  <script src="js/products.js?v=25"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       if (!enforceSessionGuard(true)) {
         return;
       }
 
-      let session = getActiveSession();
-      let allDetails = {};
-      let allAvatars = {};
-      try {
-        allDetails = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
-        allAvatars = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
-      } catch {}
-
-      const currentDetails = allDetails[session.email] || { phone: "", address: "" };
-      let pendingAvatar = allAvatars[session.email] || "";
-
+      const info = getProfileDeliveryInfo();
       const nameInput = document.getElementById("editName");
       const emailInput = document.getElementById("editEmail");
       const phoneInput = document.getElementById("editPhone");
       const addressInput = document.getElementById("editAddress");
-      const editInitial = document.getElementById("editInitial");
-      const editPreviewImg = document.getElementById("editPreviewImg");
-      const editPhotoInput = document.getElementById("editPhotoInput");
 
-      nameInput.value = session.name || "";
-      emailInput.value = session.email || "";
-      phoneInput.value = currentDetails.phone || "";
-      addressInput.value = currentDetails.address || "";
-      editInitial.textContent = (session.name || "U").trim().charAt(0).toUpperCase();
-
-      function renderPreview() {
-        if (pendingAvatar) {
-          editPreviewImg.src = pendingAvatar;
-          editPreviewImg.style.display = "block";
-          editInitial.style.display = "none";
-        } else {
-          editPreviewImg.removeAttribute("src");
-          editPreviewImg.style.display = "none";
-          editInitial.style.display = "flex";
-        }
-      }
-
-      renderPreview();
-
-      document.getElementById("cancelEditBtn").addEventListener("click", () => {
-        replacePage("profile.html");
-      });
-
-      editPhotoInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          pendingAvatar = String(reader.result || "");
-          renderPreview();
-          showToast("Photo selected");
-        };
-        reader.readAsDataURL(file);
-      });
+      nameInput.value = info.name === "Customer" ? "" : info.name;
+      emailInput.value = info.email || "";
+      phoneInput.value = info.phone === "Not added yet" ? "" : info.phone;
+      addressInput.value = info.address === "Not added yet" ? "" : info.address;
 
       document.getElementById("editProfileForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const oldEmail = session.email;
+        const oldEmail = (info.email || "").toLowerCase();
         const newName = nameInput.value.trim();
         const newEmail = emailInput.value.trim().toLowerCase();
         const newPhone = phoneInput.value.trim();
         const newAddress = addressInput.value.trim();
 
-        session = { name: newName, email: newEmail, verified: true };
-        localStorage.setItem("anStoreSession", JSON.stringify(session));
-
-        allDetails[newEmail] = { phone: newPhone, address: newAddress };
-        if (oldEmail !== newEmail) delete allDetails[oldEmail];
-        localStorage.setItem("anStoreProfileDetails", JSON.stringify(allDetails));
-
-        if (pendingAvatar) {
-          allAvatars[newEmail] = pendingAvatar;
-          if (oldEmail !== newEmail) delete allAvatars[oldEmail];
-          localStorage.setItem("anStoreAvatar", JSON.stringify(allAvatars));
+        const users = getRegisteredUsers();
+        const idx = users.findIndex((u) => (u.email || "").toLowerCase() === oldEmail);
+        if (idx >= 0) {
+          users[idx] = {
+            ...users[idx],
+            name: newName,
+            email: newEmail,
+            phone: newPhone,
+            address: newAddress
+          };
+          saveRegisteredUsers(users);
         }
 
-        showToast("Profile updated!");
+        let detailsAll = {};
+        try {
+          detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        } catch {
+          detailsAll = {};
+        }
+        detailsAll[newEmail] = { name: newName, phone: newPhone, address: newAddress };
+        if (oldEmail && oldEmail !== newEmail) {
+          delete detailsAll[oldEmail];
+        }
+        localStorage.setItem("anStoreProfileDetails", JSON.stringify(detailsAll));
+
+        localStorage.setItem(
+          "anStoreSession",
+          JSON.stringify({
+            name: newName,
+            email: newEmail,
+            phone: newPhone,
+            address: newAddress,
+            loggedIn: true,
+            registered: true
+          })
+        );
+        localStorage.setItem(
+          "anStoreProfile",
+          JSON.stringify({ name: newName, email: newEmail, phone: newPhone, address: newAddress })
+        );
+        localStorage.setItem("anProfileAddress", newAddress);
+
+        showToast("Profile updated.");
         setTimeout(() => {
           replacePage("profile.html");
-        }, 450);
+        }, 350);
       });
     });
   </script>
