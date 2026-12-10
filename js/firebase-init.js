@@ -42,22 +42,46 @@ function normalizeProductImages(data) {
   return arr;
 }
 
+function getCurrentUserIdentity() {
+  try {
+    const auth = JSON.parse(localStorage.getItem("anElectronicsAuth") || "null");
+    if (auth && auth.email) {
+      return {
+        email: String(auth.email).trim().toLowerCase(),
+        name: String(auth.name || auth.email).trim()
+      };
+    }
+  } catch {}
+  return { email: "guest@anelectronics.local", name: "Guest Customer" };
+}
+
+function openProductDetailsPage(item) {
+  try {
+    sessionStorage.setItem("anSelectedProduct", JSON.stringify(item));
+  } catch {}
+  const targetUrl =
+    "gear-details.html?id=" +
+    encodeURIComponent(item.id || 0) +
+    (item.docId ? "&docId=" + encodeURIComponent(item.docId) : "") +
+    "&query=" +
+    encodeURIComponent(item.name || "Product");
+  window.location.href = targetUrl;
+}
+
+/* ---------- PRODUCTS ---------- */
+
 async function addCloudProduct(productData) {
-  if (!firebaseReady || !db) {
-    throw new Error("Firestore is not initialized.");
-  }
+  if (!firebaseReady || !db) throw new Error("Firestore is not initialized.");
   const images = Array.isArray(productData.images)
     ? productData.images.filter(Boolean).slice(0, 10)
     : [];
-  const priceNum = Number(productData.price || 0);
-  const oldPriceNum = Number(productData.oldPrice || 0);
-
   const docRef = await db.collection("products").add({
     name: String(productData.name || "").trim(),
     images,
     imageUrl: images[0] || "",
-    price: priceNum,
-    oldPrice: oldPriceNum,
+    price: Number(productData.price || 0),
+    oldPrice: Number(productData.oldPrice || 0),
+    quantity: Math.max(0, Math.floor(Number(productData.quantity ?? 0))),
     desc: String(productData.desc || "").trim(),
     createdAtMs: Date.now()
   });
@@ -65,28 +89,24 @@ async function addCloudProduct(productData) {
 }
 
 async function updateCloudProduct(docId, productData) {
-  if (!firebaseReady || !db || !docId) {
-    throw new Error("Firestore or product ID is missing.");
-  }
+  if (!firebaseReady || !db || !docId) throw new Error("Product ID missing.");
   const images = Array.isArray(productData.images)
     ? productData.images.filter(Boolean).slice(0, 10)
     : [];
-  const priceNum = Number(productData.price || 0);
-  const oldPriceNum = Number(productData.oldPrice || 0);
-
   await db.collection("products").doc(String(docId)).update({
     name: String(productData.name || "").trim(),
     images,
     imageUrl: images[0] || "",
-    price: priceNum,
-    oldPrice: oldPriceNum,
+    price: Number(productData.price || 0),
+    oldPrice: Number(productData.oldPrice || 0),
+    quantity: Math.max(0, Math.floor(Number(productData.quantity ?? 0))),
     desc: String(productData.desc || "").trim(),
     updatedAtMs: Date.now()
   });
 }
 
 async function fetchCloudProducts() {
-  if (!firebaseReady || !db) return null;
+  if (!firebaseReady || !db) return [];
   try {
     const snap = await db.collection("products").orderBy("createdAtMs", "desc").get();
     if (snap.empty) return [];
@@ -101,32 +121,259 @@ async function fetchCloudProducts() {
         imageUrl: images[0] || "",
         price: Number(data.price || 0),
         oldPrice: Number(data.oldPrice || 0),
+        quantity: Math.max(0, Math.floor(Number(data.quantity ?? 0))),
         desc: data.desc || ""
       };
     });
   } catch (err) {
     console.warn("Failed to load Firestore products:", err);
-    return null;
+    return [];
   }
 }
 
-async function saveCloudOrder(orderObj) {
-  if (!firebaseReady || !db || !orderObj || !orderObj.orderId) return false;
-  try {
-    await db.collection("orders").doc(String(orderObj.orderId)).set(
-      {
-        ...orderObj,
-        createdAtMs: orderObj.createdAtMs || Date.now(),
-        updatedAtMs: Date.now()
-      },
-      { merge: true }
-    );
-    return true;
-  } catch (err) {
-    console.warn("Failed to save order to Firestore:", err);
-    return false;
+async function decrementProductQuantities(items) {
+  if (!firebaseReady || !db || !Array.isArray(items)) return;
+  for (const item of items) {
+    if (!item.docId) continue;
+    try {
+      const ref = db.collection("products").doc(String(item.docId));
+      const snap = await ref.get();
+      if (snap.exists) {
+        const curQty = Math.max(0, Math.floor(Number(snap.data().quantity ?? 0)));
+        const bought = Math.max(1, Math.floor(Number(item.qty || 1)));
+        await ref.update({ quantity: Math.max(0, curQty - bought) });
+      }
+    } catch (err) {
+      console.warn("Stock update warning:", err);
+    }
   }
 }
+
+/* ---------- WISHLIST ---------- */
+
+function getLocalWishlist() {
+  try {
+    const list = JSON.parse(localStorage.getItem("anElectronicsWishlist") || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalWishlist(list) {
+  try {
+    localStorage.setItem("anElectronicsWishlist", JSON.stringify(list));
+  } catch {}
+}
+
+async function addProductToWishlist(product) {
+  const user = getCurrentUserIdentity();
+  const cover = (Array.isArray(product.images) && product.images[0]) || product.imageUrl || "";
+  const entry = {
+    id: product.id || 0,
+    docId: product.docId || "",
+    name: product.name || "Product",
+    price: Number(product.price || 0),
+    oldPrice: Number(product.oldPrice || 0),
+    quantity: Number(product.quantity ?? 0),
+    desc: product.desc || "",
+    images: Array.isArray(product.images) ? product.images : cover ? [cover] : [],
+    imageUrl: cover,
+    customerEmail: user.email,
+    customerName: user.name,
+    addedAtMs: Date.now()
+  };
+
+  const local = getLocalWishlist().filter(
+    (w) => !(w.docId && entry.docId && w.docId === entry.docId) && w.name !== entry.name
+  );
+  local.unshift(entry);
+  saveLocalWishlist(local);
+
+  if (firebaseReady && db) {
+    const wishDocId = (user.email + "_" + (entry.docId || entry.id)).replace(/[^a-zA-Z0-9_-]/g, "_");
+    await db.collection("wishlists").doc(wishDocId).set(entry, { merge: true });
+  }
+}
+
+async function removeProductFromWishlist(docIdOrId) {
+  const user = getCurrentUserIdentity();
+  const local = getLocalWishlist().filter(
+    (w) => String(w.docId) !== String(docIdOrId) && String(w.id) !== String(docIdOrId)
+  );
+  saveLocalWishlist(local);
+
+  if (firebaseReady && db) {
+    const wishDocId = (user.email + "_" + docIdOrId).replace(/[^a-zA-Z0-9_-]/g, "_");
+    try {
+      await db.collection("wishlists").doc(wishDocId).delete();
+    } catch {}
+  }
+}
+
+async function fetchUserWishlist() {
+  const user = getCurrentUserIdentity();
+  if (firebaseReady && db) {
+    try {
+      const snap = await db.collection("wishlists").where("customerEmail", "==", user.email).get();
+      if (!snap.empty) {
+        const list = snap.docs.map((d) => d.data());
+        saveLocalWishlist(list);
+        return list;
+      }
+    } catch {}
+  }
+  return getLocalWishlist();
+}
+
+/* ---------- ORDERS ---------- */
+
+function getLocalOrders() {
+  try {
+    const list = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLocalOrders(list) {
+  try {
+    localStorage.setItem("anElectronicsOrders", JSON.stringify(list));
+  } catch {}
+}
+
+async function saveCloudOrder(orderObj) {
+  if (!orderObj || !orderObj.orderId) return false;
+  const user = getCurrentUserIdentity();
+  const normalized = {
+    ...orderObj,
+    customerEmail: String(orderObj.customerEmail || user.email).toLowerCase(),
+    stage: orderObj.stage || (orderObj.paymentMethod === "Cash on Delivery" ? "to_ship" : "pending"),
+    createdAtMs: orderObj.createdAtMs || Date.now(),
+    updatedAtMs: Date.now()
+  };
+
+  const local = getLocalOrders().filter((o) => o.orderId !== normalized.orderId);
+  local.unshift(normalized);
+  saveLocalOrders(local);
+
+  if (firebaseReady && db) {
+    try {
+      await db.collection("orders").doc(String(normalized.orderId)).set(normalized, { merge: true });
+      return true;
+    } catch (err) {
+      console.warn("Order cloud save error:", err);
+    }
+  }
+  return false;
+}
+
+async function fetchCustomerOrders() {
+  const user = getCurrentUserIdentity();
+  if (firebaseReady && db) {
+    try {
+      const snap = await db.collection("orders").orderBy("createdAtMs", "desc").get();
+      if (!snap.empty) {
+        const all = snap.docs.map((d) => d.data());
+        const mine = user.email === "guest@anelectronics.local"
+          ? all
+          : all.filter((o) => String(o.customerEmail || "").toLowerCase() === user.email);
+        if (mine.length > 0) {
+          saveLocalOrders(mine);
+          return mine;
+        }
+      }
+    } catch {}
+  }
+  return getLocalOrders();
+}
+
+/* ---------- REVIEWS ---------- */
+
+async function submitProductReview({ orderId, productDocId, productId, productName, rating, comment }) {
+  const user = getCurrentUserIdentity();
+  const cleanComment = String(comment || "").trim();
+  if (!cleanComment) throw new Error("Please write a comment.");
+
+  const reviewObj = {
+    orderId: String(orderId || ""),
+    productDocId: String(productDocId || ""),
+    productId: Number(productId || 0),
+    productName: String(productName || "Product"),
+    customerEmail: user.email,
+    customerName: user.name,
+    rating: Math.min(5, Math.max(1, Number(rating || 5))),
+    comment: cleanComment,
+    createdAtMs: Date.now()
+  };
+
+  if (firebaseReady && db) {
+    await db.collection("reviews").add(reviewObj);
+  }
+  return reviewObj;
+}
+
+async function fetchProductReviews(product) {
+  if (!firebaseReady || !db || !product) return [];
+  try {
+    const snap = await db.collection("reviews").orderBy("createdAtMs", "desc").get();
+    if (snap.empty) return [];
+    return snap.docs
+      .map((d) => d.data())
+      .filter(
+        (r) =>
+          (product.docId && r.productDocId === product.docId) ||
+          (Number(product.id) && Number(r.productId) === Number(product.id)) ||
+          (product.name && r.productName === product.name)
+      );
+  } catch {
+    return [];
+  }
+}
+
+/* ---------- RETURN / CANCELLATION ---------- */
+
+async function submitReturnCancelRequest({ requestType, orderNumber, reason }) {
+  const user = getCurrentUserIdentity();
+  const cleanOrderNo = String(orderNumber || "").trim().toUpperCase();
+  if (!cleanOrderNo) throw new Error("Please enter the Order Number.");
+
+  let matchedOrder = null;
+  if (firebaseReady && db) {
+    const orderSnap = await db.collection("orders").doc(cleanOrderNo).get();
+    if (orderSnap.exists) {
+      matchedOrder = orderSnap.data();
+    }
+  }
+  if (!matchedOrder) {
+    matchedOrder = getLocalOrders().find((o) => String(o.orderId).toUpperCase() === cleanOrderNo) || null;
+  }
+
+  const reqPayload = {
+    requestType: requestType === "Cancellation" ? "Cancellation" : "Return/Refund",
+    orderId: cleanOrderNo,
+    reason: String(reason || "").trim(),
+    customerEmail: (matchedOrder && matchedOrder.customerEmail) || user.email,
+    customerName: (matchedOrder && matchedOrder.recipientName) || user.name,
+    customerPhone: (matchedOrder && matchedOrder.recipientPhone) || "",
+    deliveryPlace: (matchedOrder && matchedOrder.deliveryPlace) || "",
+    paymentMethod: (matchedOrder && matchedOrder.paymentMethod) || "Unknown",
+    walletAccount: (matchedOrder && matchedOrder.walletAccount) || "",
+    trxId: (matchedOrder && matchedOrder.trxId) || "",
+    totalAmount: (matchedOrder && matchedOrder.totalAmount) || 0,
+    items: (matchedOrder && matchedOrder.items) || [],
+    status: "Requested",
+    createdAtMs: Date.now()
+  };
+
+  if (firebaseReady && db) {
+    await db.collection("returnRequests").add(reqPayload);
+  }
+  return reqPayload;
+}
+
+/* ---------- CHATS ---------- */
 
 async function sendCloudChatMessage({ customerEmail, customerName, sender, message }) {
   const cleanEmail = String(customerEmail || "").trim().toLowerCase();
