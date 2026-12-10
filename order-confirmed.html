@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Order Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=22" />
+  <link rel="stylesheet" href="css/style.css?v=26" />
   <style>
     .info-grid-list {
       display: grid;
@@ -30,9 +30,10 @@
 
     .info-val {
       font-size: 13.5px;
-      font-weight: 800;
+      font-weight: 700;
       color: var(--text);
-      margin-top: 2px;
+      margin-top: 3px;
+      line-height: 1.45;
     }
 
     .ordered-item-row {
@@ -60,7 +61,7 @@
 
   <main class="container" id="confirmedMain"></main>
 
-  <script src="js/products.js?v=22"></script>
+  <script src="js/products.js?v=26"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const main = document.getElementById("confirmedMain");
@@ -87,28 +88,39 @@
         .map(
           (it) =>
             '<div class="ordered-item-row">' +
-              "<span>" + (it.icon || "📦") + " <strong>" + it.name + "</strong> × " + it.qty + "</span>" +
-              '<span style="color:var(--accent); font-weight:800;">' + formatPrice(it.price * it.qty) + "</span>" +
+              "<span>" + escapeHtml(it.icon || "📦") + " <strong>" + escapeHtml(it.name) + "</strong> × " + Number(it.qty || 1) + "</span>" +
+              '<span style="color:var(--accent); font-weight:800;">' + formatPrice(Number(it.price || 0) * Number(it.qty || 1)) + "</span>" +
             "</div>"
         )
         .join("");
 
       const walletMeta = order.trxId
-        ? " • Account: " + order.walletAccount + " • TrxID: " + order.trxId
+        ? " • Account: " + escapeHtml(order.walletAccount) + " • TrxID: " + escapeHtml(order.trxId)
         : "";
+
+      const deliveryZoneText = order.deliveryZone
+        ? escapeHtml(order.deliveryZone) + " (" + formatPrice(order.deliveryCharge || 0) + ")"
+        : formatPrice(order.deliveryCharge || 0);
+
+      const totalPayable = Number(
+        order.totalAmount ||
+        Number(order.subtotalAmount || 0) + Number(order.deliveryCharge || 0) + Number(order.extraCharge || 0)
+      );
 
       main.innerHTML =
         '<section class="section">' +
           '<div class="section-header">' +
             '<h1 class="section-title">Order Details</h1>' +
-            '<span class="flash-badge">' + (order.deliveryStatus || order.status || "Delivery Confirmed") + "</span>" +
+            '<span class="flash-badge">' + escapeHtml(order.deliveryStatus || order.status || "Delivery Confirmed") + "</span>" +
           "</div>" +
           '<div class="info-grid-list">' +
-            '<div class="info-tile"><div class="info-label">Order ID</div><div class="info-val">' + order.orderId + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Delivery Place</div><div class="info-val">' + order.deliveryPlace + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Recipient</div><div class="info-val">' + order.recipientName + " (" + order.recipientPhone + ")</div></div>" +
-            '<div class="info-tile"><div class="info-label">Payment Method</div><div class="info-val">' + order.paymentMethod + (order.extraCharge ? " • Extra Charge: " + formatPrice(order.extraCharge) : " • No Extra Charge") + walletMeta + "</div></div>" +
-            '<div class="info-tile"><div class="info-label">Order Time & Delivery Status</div><div class="info-val">' + order.createdAt + " • " + (order.deliveryStatus || order.status) + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Order ID</div><div class="info-val">' + escapeHtml(order.orderId) + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Recipient & Phone</div><div class="info-val">' + escapeHtml(order.recipientName) + " • " + escapeHtml(order.recipientPhone) + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Delivery Address</div><div class="info-val">' + escapeHtml(order.deliveryPlace) + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Delivery Area & Charge</div><div class="info-val">' + deliveryZoneText + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Payment Method</div><div class="info-val">' + escapeHtml(order.paymentMethod) + (order.extraCharge ? " • Extra Charge: " + formatPrice(order.extraCharge) : " • No Extra Charge") + walletMeta + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Total Payable Amount</div><div class="info-val" style="color:var(--accent); font-size:15px;">' + formatPrice(totalPayable) + "</div></div>" +
+            '<div class="info-tile"><div class="info-label">Order Time & Status</div><div class="info-val">' + escapeHtml(order.createdAt) + " • " + escapeHtml(order.deliveryStatus || order.status) + "</div></div>" +
           "</div>" +
         "</section>" +
         '<section class="section">' +
