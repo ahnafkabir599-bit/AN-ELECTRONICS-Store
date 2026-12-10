@@ -4,8 +4,141 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
+    @keyframes ordersCardRise {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes iconFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+      50% {
+        transform: translateY(-3px);
+      }
+    }
+
+    @keyframes borderSweep {
+      0% {
+        background-position: 0% 50%;
+      }
+      100% {
+        background-position: 200% 50%;
+      }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% {
+        transform: scale(1);
+        opacity: 0.9;
+      }
+      50% {
+        transform: scale(1.35);
+        opacity: 0.45;
+      }
+    }
+
+    .orders-hero-banner {
+      position: relative;
+      margin-top: 8px;
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: linear-gradient(155deg, rgba(16, 24, 42, 0.96), rgba(9, 14, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      box-shadow: var(--shadow), var(--shadow-glow);
+      overflow: hidden;
+      animation: ordersCardRise 0.45s var(--ease-silk) both;
+    }
+
+    .orders-hero-banner::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, #38bdf8, transparent);
+      background-size: 200% 100%;
+      animation: borderSweep 4s linear infinite;
+    }
+
+    .orders-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .orders-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--primary-bright);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .orders-back-link:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      transform: translateX(-2px);
+    }
+
+    .orders-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .summary-stat-pill {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(20, 27, 45, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.18);
+      text-align: center;
+      animation: ordersCardRise 0.5s var(--ease-silk) both;
+    }
+
+    .summary-stat-pill:nth-child(2) {
+      animation-delay: 0.06s;
+    }
+
+    .summary-stat-pill:nth-child(3) {
+      animation-delay: 0.12s;
+    }
+
+    .summary-stat-num {
+      display: block;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .summary-stat-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
     .orders-menu-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14,103 +147,327 @@
     }
 
     .orders-menu-card {
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 15px 14px;
-      border-radius: 14px;
-      background: var(--surface-elevated);
-      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(20, 27, 45, 0.96), rgba(12, 18, 32, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.24);
       color: var(--text);
       text-decoration: none;
-      min-height: 86px;
+      min-height: 106px;
+      overflow: hidden;
+      opacity: 0;
+      animation: ordersCardRise 0.48s var(--ease-silk) forwards;
+      transition:
+        transform 0.26s var(--ease-spring),
+        border-color 0.22s ease,
+        box-shadow 0.26s ease;
+    }
+
+    /* Staggered Entrance Delays */
+    .orders-menu-card:nth-child(1) { animation-delay: 0.06s; }
+    .orders-menu-card:nth-child(2) { animation-delay: 0.12s; }
+    .orders-menu-card:nth-child(3) { animation-delay: 0.18s; }
+    .orders-menu-card:nth-child(4) { animation-delay: 0.24s; }
+    .orders-menu-card:nth-child(5) { animation-delay: 0.30s; }
+    .orders-menu-card:nth-child(6) { animation-delay: 0.36s; }
+
+    /* Interactive Cursor / Touch Spotlight Glow */
+    .orders-menu-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        circle 120px at var(--mouse-x) var(--mouse-y),
+        rgba(56, 189, 248, 0.2),
+        transparent 75%
+      );
+      opacity: 0;
+      transition: opacity 0.24s ease;
+    }
+
+    .orders-menu-card:hover::before {
+      opacity: 1;
     }
 
     .orders-menu-card:hover {
+      transform: translateY(-4px) scale(1.015);
       border-color: var(--accent);
+      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.24);
+    }
+
+    .orders-menu-card:active {
+      transform: scale(0.97);
+    }
+
+    .card-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(56, 189, 248, 0.13);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.28s var(--ease-spring), background 0.22s ease, color 0.22s ease;
+    }
+
+    .orders-menu-card:hover .card-icon-badge {
+      transform: scale(1.1) rotate(-4deg);
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #ffffff;
+    }
+
+    .card-arrow-icon {
+      color: var(--muted);
+      display: inline-flex;
+      transition: transform 0.24s var(--ease-spring), color 0.2s ease;
+    }
+
+    .orders-menu-card:hover .card-arrow-icon {
+      color: var(--accent);
+      transform: translateX(4px);
     }
 
     .orders-menu-title {
       font-size: 14px;
       font-weight: 800;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .orders-menu-count-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+    }
+
+    .status-live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulseDot 2s ease-in-out infinite;
     }
 
     .orders-menu-count {
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
-      margin-top: 6px;
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
-    <section class="section">
-      <div class="section-header">
-        <h1 class="section-title">Orders</h1>
-        <a href="index.html" class="view-all">← Home</a>
-      </div>
-
-      <div class="orders-menu-grid">
-        <a href="orders-pending.html" class="orders-menu-card">
-          <span class="orders-menu-title">Pending</span>
-          <span class="orders-menu-count" id="pendingCountText">0 item(s)</span>
-        </a>
-
-        <a href="orders-to-ship.html" class="orders-menu-card">
-          <span class="orders-menu-title">To Ship</span>
-          <span class="orders-menu-count" id="toShipCountText">0 item(s)</span>
-        </a>
-
-        <a href="orders-review.html" class="orders-menu-card">
-          <span class="orders-menu-title">Write Review</span>
-          <span class="orders-menu-count" id="reviewCountText">0 item(s)</span>
-        </a>
-
-        <a href="orders-wishlist.html" class="orders-menu-card">
-          <span class="orders-menu-title">Wishlist</span>
-          <span class="orders-menu-count" id="wishlistCountText">0 item(s)</span>
-        </a>
-
-        <a href="orders-return-cancel.html" class="orders-menu-card">
-          <span class="orders-menu-title">Return / Cancellation</span>
-          <span class="orders-menu-count">Request →</span>
-        </a>
-
-        <a href="orders-recent.html" class="orders-menu-card">
-          <span class="orders-menu-title">Recent Orders</span>
-          <span class="orders-menu-count" id="recentCountText">0 completed</span>
+    <section class="orders-hero-banner">
+      <div class="orders-top-bar">
+        <div>
+          <h1 class="section-title" style="font-size:18px;">My Orders</h1>
+          <p class="meta-row" style="font-size:12px; margin-top:2px;">Track shipments, reviews, wishlist &amp; returns</p>
+        </div>
+        <a href="index.html" class="orders-back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Home</span>
         </a>
       </div>
+
+      <div class="orders-summary-strip">
+        <div class="summary-stat-pill">
+          <span class="summary-stat-num" id="totalOrdersStat">0</span>
+          <span class="summary-stat-label">Total Orders</span>
+        </div>
+        <div class="summary-stat-pill">
+          <span class="summary-stat-num" id="activeOrdersStat">0</span>
+          <span class="summary-stat-label">In Progress</span>
+        </div>
+        <div class="summary-stat-pill">
+          <span class="summary-stat-num" id="completedOrdersStat">0</span>
+          <span class="summary-stat-label">Delivered</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="orders-menu-grid" id="ordersMenuGrid" aria-label="Order Categories">
+      <a href="orders-pending.html" class="orders-menu-card">
+        <div class="card-top-row">
+          <span class="card-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </span>
+          <span class="card-arrow-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="orders-menu-title">Pending</div>
+          <div class="orders-menu-count-row">
+            <span class="status-live-dot"></span>
+            <span class="orders-menu-count" id="pendingCountText">0 order(s)</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="orders-to-ship.html" class="orders-menu-card">
+        <div class="card-top-row">
+          <span class="card-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+          </span>
+          <span class="card-arrow-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="orders-menu-title">To Ship</div>
+          <div class="orders-menu-count-row">
+            <span class="status-live-dot"></span>
+            <span class="orders-menu-count" id="toShipCountText">0 order(s)</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="orders-review.html" class="orders-menu-card">
+        <div class="card-top-row">
+          <span class="card-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </span>
+          <span class="card-arrow-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="orders-menu-title">Write Review</div>
+          <div class="orders-menu-count-row">
+            <span class="orders-menu-count" id="reviewCountText">0 order(s)</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="orders-wishlist.html" class="orders-menu-card">
+        <div class="card-top-row">
+          <span class="card-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </span>
+          <span class="card-arrow-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="orders-menu-title">Wishlist</div>
+          <div class="orders-menu-count-row">
+            <span class="orders-menu-count" id="wishlistCountText">0 product(s)</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="orders-return-cancel.html" class="orders-menu-card">
+        <div class="card-top-row">
+          <span class="card-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </span>
+          <span class="card-arrow-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="orders-menu-title">Return / Cancellation</div>
+          <div class="orders-menu-count-row">
+            <span class="orders-menu-count">Submit Request</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="orders-recent.html" class="orders-menu-card">
+        <div class="card-top-row">
+          <span class="card-icon-badge">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </span>
+          <span class="card-arrow-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="orders-menu-title">Recent Orders</div>
+          <div class="orders-menu-count-row">
+            <span class="orders-menu-count" id="recentCountText">0 completed</span>
+          </div>
+        </div>
+      </a>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=35"></script>
-  <script src="js/firebase-init.js?v=35"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
+    function animateCounter(el, targetVal, suffix) {
+      if (!el) return;
+      const end = Math.max(0, Number(targetVal || 0));
+      const duration = 520;
+      const startTime = performance.now();
+
+      function tick(now) {
+        const progress = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * end);
+        el.textContent = suffix ? current + " " + suffix : String(current);
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    function attachCardSpotlight() {
+      document.querySelectorAll(".orders-menu-card").forEach((card) => {
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          card.style.setProperty("--mouse-x", x + "px");
+          card.style.setProperty("--mouse-y", y + "px");
+        });
+      });
+    }
+
     document.addEventListener("DOMContentLoaded", async () => {
-      const orders = await fetchCustomerOrders();
-      const wishlist = await fetchUserWishlist();
+      attachCardSpotlight();
+
+      const [orders, wishlist] = await Promise.all([
+        fetchCustomerOrders(),
+        fetchUserWishlist()
+      ]);
 
       const pendingCount = orders.filter((o) => o.stage === "pending").length;
       const toShipCount = orders.filter((o) => o.stage === "to_ship").length;
       const deliveredCount = orders.filter((o) => o.stage === "delivered").length;
 
-      document.getElementById("pendingCountText").textContent = pendingCount + " order(s)";
-      document.getElementById("toShipCountText").textContent = toShipCount + " order(s)";
-      document.getElementById("reviewCountText").textContent = deliveredCount + " order(s)";
-      document.getElementById("wishlistCountText").textContent = wishlist.length + " product(s)";
-      document.getElementById("recentCountText").textContent = deliveredCount + " completed";
+      animateCounter(document.getElementById("totalOrdersStat"), orders.length, "");
+      animateCounter(document.getElementById("activeOrdersStat"), pendingCount + toShipCount, "");
+      animateCounter(document.getElementById("completedOrdersStat"), deliveredCount, "");
+
+      animateCounter(document.getElementById("pendingCountText"), pendingCount, "order(s)");
+      animateCounter(document.getElementById("toShipCountText"), toShipCount, "order(s)");
+      animateCounter(document.getElementById("reviewCountText"), deliveredCount, "order(s)");
+      animateCounter(document.getElementById("wishlistCountText"), wishlist.length, "product(s)");
+      animateCounter(document.getElementById("recentCountText"), deliveredCount, "completed");
     });
   </script>
 </body>
