@@ -4,11 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Admin Panel — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
     .admin-gate-card,
     .admin-panel-wrap {
-      margin-top: 16px;
+      margin-top: 8px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
       border: 1px solid rgba(56, 189, 248, 0.3);
       border-radius: 18px;
@@ -94,6 +94,21 @@
       display: block;
     }
 
+    .notice-long-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(20, 27, 45, 0.92);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+      outline: none;
+      resize: vertical;
+      display: block;
+    }
+
     .desc-meta-row {
       display: flex;
       justify-content: space-between;
@@ -123,7 +138,6 @@
       margin-top: 8px;
     }
 
-    /* 1:1 square ratio for admin product images */
     .photo-thumb-item {
       position: relative;
       border-radius: 8px;
@@ -174,7 +188,6 @@
       border: 1px solid var(--border);
     }
 
-    /* 1:1 square ratio thumbnail in admin list */
     .cloud-row-thumb {
       width: 52px;
       height: 52px;
@@ -189,6 +202,7 @@
       display: flex;
       gap: 6px;
       flex-shrink: 0;
+      align-items: center;
     }
 
     .edit-prod-btn,
@@ -201,6 +215,25 @@
       padding: 6px 10px;
       border-radius: 9px;
       cursor: pointer;
+    }
+
+    .order-move-btn {
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.9);
+      color: #e2e8f0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .order-move-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .delete-prod-btn {
@@ -321,18 +354,10 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
     <section class="admin-gate-card" id="adminGateCard">
       <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
-      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, payments, orders, wishlists, and requests.</p>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, notice board, payments, orders, wishlists, and requests.</p>
       <form id="adminGateForm">
         <div class="field">
           <label for="adminPassInput">Admin Passcode</label>
@@ -350,6 +375,7 @@
 
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn active" data-view="productsView">Products</button>
+        <button type="button" class="admin-tab-btn" data-view="nBoardView">N Board (<span id="nBoardCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="bnPaymentView">B/N Payment (<span id="bnCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="wishlistView">Wishlist (<span id="wishCountBadge">0</span>)</button>
@@ -416,13 +442,42 @@
         </div>
       </div>
 
-      <!-- 2. B/N PAYMENT (bKash / Nagad Review List) -->
+      <!-- 2. N BOARD (NOTICE BOARD MANAGER - UNLIMITED NOTICES) -->
+      <div class="admin-view" id="nBoardView">
+        <strong style="font-size:14px; display:block; margin-bottom:8px;">Add Notice to Home Page Notice Board</strong>
+        <form id="addNoticeForm">
+          <div class="field">
+            <label for="noticeImageInput">Notice Image (Optional • 1:1 Square)</label>
+            <input type="file" id="noticeImageInput" accept="image/*" />
+          </div>
+
+          <div class="photo-gallery-preview" id="noticeImagePreviewBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <img id="noticePreviewImg" src="" alt="Notice Preview" style="width:64px; height:64px; aspect-ratio:1/1; object-fit:cover; border-radius:9px; border:1px solid var(--border);" />
+              <button type="button" class="delete-prod-btn" id="clearNoticeImageBtn">Remove Image</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="noticeTextInput">Notice Text (Optional • Long announcements supported)</label>
+            <textarea id="noticeTextInput" class="notice-long-textarea" placeholder="Write announcement, offer details, or notice text..."></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Publish Notice</button>
+        </form>
+
+        <div class="cloud-product-list" id="cloudNoticeManageList">
+          <div class="meta-row">Loading notices...</div>
+        </div>
+      </div>
+
+      <!-- 3. B/N PAYMENT -->
       <div class="admin-view" id="bnPaymentView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Verify bKash / Nagad payment details below. Confirming delivery moves the order from Pending to To Ship.</p>
         <div id="bnPaymentList"></div>
       </div>
 
-      <!-- 3. ALL ORDERS & DELIVERY COMPLETION -->
+      <!-- 4. ALL ORDERS -->
       <div class="admin-view" id="ordersView">
         <div class="new-order-alert" id="newOrderAlert">
           <span id="newOrderAlertText">New order received!</span>
@@ -431,19 +486,19 @@
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- 4. CUSTOMER WISHLIST -->
+      <!-- 5. WISHLIST -->
       <div class="admin-view" id="wishlistView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Products customers added to Wishlist. Tap any product to open its product page.</p>
         <div id="adminWishlistList"></div>
       </div>
 
-      <!-- 5. RETURN / REFUND & CANCELLATION (R/C) -->
+      <!-- 6. R/C -->
       <div class="admin-view" id="rcView">
-        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Completing a Refund & Cancel removes the order from Pending, To Ship, and Write Review lists.</p>
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Completing a Refund &amp; Cancel removes the order from Pending, To Ship, and Write Review lists.</p>
         <div id="adminRcList"></div>
       </div>
 
-      <!-- 6. CUSTOMER CHATS -->
+      <!-- 7. CHATS -->
       <div class="admin-view" id="chatsView">
         <div class="chat-layout">
           <div class="customer-thread-list" id="customerThreadList"></div>
@@ -461,8 +516,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=35"></script>
-  <script src="js/firebase-init.js?v=35"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
     const ADMIN_PASSCODE = "ANADMIN2026";
     const MAX_PHOTOS = 10;
@@ -474,6 +530,7 @@
     let initialOrdersLoaded = false;
     let selectedPhotos = [];
     let editingDocId = "";
+    let pendingNoticeImage = "";
 
     function countWords(text) {
       const trimmed = String(text || "").trim();
@@ -516,7 +573,6 @@
       if (counter) counter.textContent = result.count + " / " + MAX_DESC_WORDS + " words";
     }
 
-    /* High-clarity 1:1 square image processor safe for Firestore storage */
     function processSquareHighClarityImage(file, targetSize = 720, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -579,6 +635,139 @@
       });
     }
 
+    /* ---------- N BOARD MANAGER ---------- */
+    async function refreshNoticeManageList() {
+      const wrap = document.getElementById("cloudNoticeManageList");
+      const badge = document.getElementById("nBoardCountBadge");
+      const notices = await fetchCloudNotices();
+      badge.textContent = String(notices.length);
+
+      if (notices.length === 0) {
+        wrap.innerHTML = '<div class="meta-row">No notices published yet.</div>';
+        return;
+      }
+
+      wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Published Notices (' + notices.length + ")</div>";
+      notices.forEach((notice, index) => {
+        const row = document.createElement("div");
+        row.className = "cloud-product-row";
+
+        const thumbHtml = notice.imageUrl
+          ? '<img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice" class="cloud-row-thumb" />'
+          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:10.5px; color:var(--muted);">Text</div>';
+
+        const previewText = notice.text
+          ? escapeHtml(notice.text.slice(0, 75)) + (notice.text.length > 75 ? "..." : "")
+          : "Image Notice";
+
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+            thumbHtml +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:12px; font-weight:800; color:#7dd3fc;">Slide #' + (index + 1) + "</div>" +
+              '<div class="meta-row" style="font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + previewText + "</div>" +
+            "</div>" +
+          "</div>";
+
+        const actions = document.createElement("div");
+        actions.className = "row-action-btns";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "order-move-btn";
+        upBtn.disabled = index === 0;
+        upBtn.setAttribute("aria-label", "Move Notice Up");
+        upBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+        upBtn.addEventListener("click", async () => {
+          const copy = notices.slice();
+          [copy[index - 1], copy[index]] = [copy[index], copy[index - 1]];
+          await updateCloudNoticesOrder(copy);
+          refreshNoticeManageList();
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "order-move-btn";
+        downBtn.disabled = index === notices.length - 1;
+        downBtn.setAttribute("aria-label", "Move Notice Down");
+        downBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+        downBtn.addEventListener("click", async () => {
+          const copy = notices.slice();
+          [copy[index], copy[index + 1]] = [copy[index + 1], copy[index]];
+          await updateCloudNoticesOrder(copy);
+          refreshNoticeManageList();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "delete-prod-btn";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", async () => {
+          await deleteCloudNotice(notice.docId);
+          showToast("Notice deleted.");
+          refreshNoticeManageList();
+        });
+
+        actions.appendChild(upBtn);
+        actions.appendChild(downBtn);
+        actions.appendChild(delBtn);
+        row.appendChild(actions);
+        wrap.appendChild(row);
+      });
+    }
+
+    function initNBoardManager() {
+      const form = document.getElementById("addNoticeForm");
+      const fileInput = document.getElementById("noticeImageInput");
+      const previewBox = document.getElementById("noticeImagePreviewBox");
+      const previewImg = document.getElementById("noticePreviewImg");
+      const clearBtn = document.getElementById("clearNoticeImageBtn");
+      const textInput = document.getElementById("noticeTextInput");
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        try {
+          pendingNoticeImage = await processSquareHighClarityImage(file, 800, 0.8);
+          previewImg.src = pendingNoticeImage;
+          previewBox.classList.add("has-photos");
+        } catch {
+          showToast("Could not process notice image.");
+        }
+        fileInput.value = "";
+      });
+
+      clearBtn.addEventListener("click", () => {
+        pendingNoticeImage = "";
+        previewImg.src = "";
+        previewBox.classList.remove("has-photos");
+        fileInput.value = "";
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const textVal = textInput.value.trim();
+        if (!pendingNoticeImage && !textVal) {
+          showToast("Upload a notice image or write notice text.");
+          return;
+        }
+        try {
+          await addCloudNotice({ imageUrl: pendingNoticeImage, text: textVal });
+          pendingNoticeImage = "";
+          previewImg.src = "";
+          previewBox.classList.remove("has-photos");
+          form.reset();
+          showToast("Notice published to Home Page Notice Board.");
+          refreshNoticeManageList();
+        } catch (err) {
+          showToast("Could not publish notice: " + err.message);
+        }
+      });
+
+      refreshNoticeManageList();
+    }
+
+    /* ---------- PRODUCTS MANAGER ---------- */
     function renderSelectedPhotosPreview() {
       const box = document.getElementById("photoPreviewBox");
       const grid = document.getElementById("photoThumbsGrid");
@@ -603,7 +792,7 @@
         const rmBtn = document.createElement("button");
         rmBtn.type = "button";
         rmBtn.className = "thumb-remove-mini";
-        rmBtn.textContent = "×";
+        rmBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
         rmBtn.addEventListener("click", () => {
           selectedPhotos.splice(index, 1);
           renderSelectedPhotosPreview();
@@ -833,7 +1022,6 @@
           knownOrderIds = new Set(orders.map((o) => o.orderId));
           initialOrdersLoaded = true;
 
-          // Render B/N Payment verification queue
           if (bnPending.length === 0) {
             bnListEl.innerHTML = '<div class="meta-row">No bKash / Nagad payments awaiting review.</div>';
           } else {
@@ -843,7 +1031,7 @@
               card.className = "order-card-item";
               card.innerHTML =
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-                  '<strong>' + escapeHtml(ord.orderId) + " • " + escapeHtml(ord.paymentMethod) + "</strong>" +
+                  "<strong>" + escapeHtml(ord.orderId) + " • " + escapeHtml(ord.paymentMethod) + "</strong>" +
                   '<span class="flash-badge">Pending Review</span>' +
                 "</div>" +
                 '<div class="meta-row" style="font-size:12px;">Account: ' + escapeHtml(ord.walletAccount || "") + " • TrxID: <strong>" + escapeHtml(ord.trxId || "") + "</strong></div>" +
@@ -864,7 +1052,6 @@
             });
           }
 
-          // Render All Orders (with button to mark Delivered -> moves To Ship to Write Review)
           if (orders.length === 0) {
             ordersListEl.innerHTML = '<div class="meta-row">No orders placed yet.</div>';
           } else {
@@ -885,7 +1072,7 @@
 
               card.innerHTML =
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-                  '<strong>' + escapeHtml(ord.orderId) + " • " + formatPrice(ord.totalAmount || 0) + "</strong>" +
+                  "<strong>" + escapeHtml(ord.orderId) + " • " + formatPrice(ord.totalAmount || 0) + "</strong>" +
                   '<span class="flash-badge">' + escapeHtml(stageLabel) + "</span>" +
                 "</div>" +
                 '<div class="meta-row" style="font-size:12px;">Customer: ' + escapeHtml(ord.recipientName) + " (" + escapeHtml(ord.recipientPhone) + ")</div>" +
@@ -951,7 +1138,7 @@
                   '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(w.price || 0) + " • Wishlisted by " + escapeHtml(w.customerName || w.customerEmail || "Customer") + "</div>" +
                 "</div>" +
               "</div>" +
-              '<span class="view-all" style="font-size:12px;">View →</span>';
+              '<span class="view-all" style="font-size:12px;">View</span>';
 
             row.addEventListener("click", () => {
               openProductDetailsPage(w);
@@ -985,7 +1172,7 @@
             card.className = "order-card-item";
             card.innerHTML =
               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-                '<strong>' + escapeHtml(req.requestType) + " • Order " + escapeHtml(req.orderId) + "</strong>" +
+                "<strong>" + escapeHtml(req.requestType) + " • Order " + escapeHtml(req.orderId) + "</strong>" +
                 '<span class="flash-badge">' + escapeHtml(req.status) + "</span>" +
               "</div>" +
               '<div class="meta-row" style="font-size:12px;">Customer: ' + escapeHtml(req.customerName) + " (" + escapeHtml(req.customerPhone || req.customerEmail) + ")</div>" +
@@ -1000,13 +1187,11 @@
               finishBtn.style.marginTop = "8px";
               finishBtn.textContent = "Complete Refund & Cancel Order";
               finishBtn.addEventListener("click", async () => {
-                // 1. Mark request completed
                 await db.collection("returnRequests").doc(req.reqDocId).update({
                   status: "Completed",
                   completedAtMs: Date.now()
                 });
 
-                // 2. Remove order from Pending, To Ship, and Write Review stages
                 const orderRef = db.collection("orders").doc(String(req.orderId));
                 const orderSnap = await orderRef.get();
                 if (orderSnap.exists) {
@@ -1114,6 +1299,7 @@
       document.getElementById("adminPanelWrap").style.display = "block";
       initAdminTabs();
       initAddProductForm();
+      initNBoardManager();
       listenToOrdersAndBnPayments();
       listenToWishlistsLive();
       listenToReturnCancelRequests();
