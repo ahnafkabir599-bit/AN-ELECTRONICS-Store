@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
 </head>
 <body>
   <header class="site-header" id="siteHeader">
@@ -30,30 +30,30 @@
       <section class="section">
         <div class="section-header">
           <h2 class="section-title">Shop by Category</h2>
-          <a href="shop.html" class="view-all">View All →</a>
+          <a href="catalog-results.html" class="view-all">View All →</a>
         </div>
         <div class="category-grid">
-          <a href="shop.html?category=audio" class="cat-card">
+          <a href="catalog-results.html?category=audio" class="cat-card">
             <div class="cat-icon">🎧</div>
             <div class="cat-name">Audio & Buds</div>
           </a>
-          <a href="shop.html?category=chargers" class="cat-card">
+          <a href="catalog-results.html?category=chargers" class="cat-card">
             <div class="cat-icon">🔌</div>
             <div class="cat-name">Chargers & Power</div>
           </a>
-          <a href="shop.html?category=wearables" class="cat-card">
+          <a href="catalog-results.html?category=wearables" class="cat-card">
             <div class="cat-icon">⌚</div>
             <div class="cat-name">Smartwatches</div>
           </a>
-          <a href="shop.html?category=gaming" class="cat-card">
+          <a href="catalog-results.html?category=gaming" class="cat-card">
             <div class="cat-icon">⌨️</div>
             <div class="cat-name">Gaming Gear</div>
           </a>
-          <a href="shop.html?category=accessories" class="cat-card">
+          <a href="catalog-results.html?category=accessories" class="cat-card">
             <div class="cat-icon">📷</div>
             <div class="cat-name">Accessories</div>
           </a>
-          <a href="shop.html" class="cat-card">
+          <a href="catalog-results.html" class="cat-card">
             <div class="cat-icon">🔥</div>
             <div class="cat-name">All Deals</div>
           </a>
@@ -66,7 +66,7 @@
             <h2>Flash Sale</h2>
             <span class="flash-badge" id="flashTimer">Ends in 04:59:59</span>
           </div>
-          <a href="shop.html" class="view-all">See More →</a>
+          <a href="catalog-results.html" class="view-all">See More →</a>
         </div>
         <div class="product-grid" id="flashGrid"></div>
       </section>
@@ -74,7 +74,7 @@
       <section class="section">
         <div class="section-header">
           <h2 class="section-title">Trending Electronics</h2>
-          <a href="shop.html" class="view-all">Browse Catalog →</a>
+          <a href="catalog-results.html" class="view-all">Browse Catalog →</a>
         </div>
         <div class="product-grid" id="trendingGrid"></div>
       </section>
@@ -90,26 +90,26 @@
       <div>
         <h4>Quick Links</h4>
         <a href="index.html">Home</a>
-        <a href="shop.html">Shop Catalog</a>
+        <a href="catalog-results.html">Shop Catalog</a>
         <a href="cart.html">Shopping Cart</a>
         <a href="login.html">Sign In</a>
       </div>
       <div>
         <h4>Categories</h4>
-        <a href="shop.html?category=audio">Audio & Buds</a>
-        <a href="shop.html?category=chargers">Chargers & Power</a>
-        <a href="shop.html?category=wearables">Smartwatches</a>
-        <a href="shop.html?category=gaming">Gaming Gear</a>
+        <a href="catalog-results.html?category=audio">Audio & Buds</a>
+        <a href="catalog-results.html?category=chargers">Chargers & Power</a>
+        <a href="catalog-results.html?category=wearables">Smartwatches</a>
+        <a href="catalog-results.html?category=gaming">Gaming Gear</a>
       </div>
     </div>
   </footer>
 
-  <script src="js/products.js?v=16"></script>
+  <script src="js/products.js?v=18"></script>
   <script>
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
-      card.style.animationDelay = Math.min(idx * 0.05, 0.45) + "s";
+      card.style.animationDelay = Math.min(idx * 0.02, 0.16) + "s";
 
       const thumb = document.createElement("a");
       thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
@@ -242,7 +242,7 @@
             suggestTitle.textContent = 'Selected: "' + item.name + '"';
             setTimeout(() => {
               window.location.href = row.href;
-            }, 220);
+            }, 150);
           });
 
           suggestList.appendChild(row);
