@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=22" />
+  <link rel="stylesheet" href="css/style.css?v=26" />
   <style>
     .wallet-choice-row {
       display: grid;
@@ -68,7 +68,6 @@
       border-radius: 14px;
       background: rgba(14, 19, 31, 0.98);
       border: 1px solid rgba(56, 189, 248, 0.5);
-      animation: softFade 0.2s ease both;
     }
 
     .review-status-banner.show {
@@ -105,8 +104,8 @@
         </div>
 
         <div class="verify-field">
-          <label for="walletAmountInput">Amount (৳)</label>
-          <input type="number" id="walletAmountInput" class="verify-input" min="1" step="any" required />
+          <label for="walletAmountInput">Total Payable Amount (৳)</label>
+          <input type="number" id="walletAmountInput" class="verify-input" readonly />
         </div>
 
         <div class="verify-field">
@@ -127,7 +126,7 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=22"></script>
+  <script src="js/products.js?v=26"></script>
   <script>
     function pushOrderNotification(title, message) {
       try {
@@ -143,32 +142,29 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      if (!isUserAuthenticated()) {
+        window.location.replace("login.html");
+        return;
+      }
+
       let draft = null;
       try {
         draft = JSON.parse(sessionStorage.getItem("anPendingWalletOrder") || "null");
       } catch {}
 
       if (!draft) {
-        const cart = getCart();
-        const items = cart.length
-          ? cart
-          : [{ id: 1, name: "ANC Pro Wireless Earbuds", price: 2490, icon: "🎧", qty: 1 }];
-        draft = {
-          orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
-          createdAt: new Date().toLocaleString(),
-          deliveryPlace: "Rupganj, Narayanganj, Dhaka Division, Bangladesh",
-          recipientName: "Customer",
-          recipientPhone: "+880 1700-000000",
-          paymentMethod: "bKash / Nagad",
-          extraCharge: 0,
-          estimatedDelivery: "2–4 business days",
-          items
-        };
+        window.location.replace("order-checkout.html");
+        return;
       }
 
-      const subtotal = (draft.items || []).reduce((sum, it) => sum + Number(it.price || 0) * Number(it.qty || 1), 0);
+      const subtotal = (draft.items || []).reduce(
+        (sum, it) => sum + Number(it.price || 0) * Number(it.qty || 1),
+        0
+      );
+      const totalPayable = Number(draft.totalAmount || subtotal + Number(draft.deliveryCharge || 0));
+
       const amountInput = document.getElementById("walletAmountInput");
-      amountInput.value = String(subtotal);
+      amountInput.value = String(totalPayable);
 
       let selectedWallet = "bKash";
       const walletBtns = Array.from(document.querySelectorAll(".wallet-choice-btn"));
@@ -188,16 +184,16 @@
       form.addEventListener("submit", (e) => {
         e.preventDefault();
         const accountNumber = document.getElementById("walletAccountNumber").value.trim();
-        const paidAmount = Number(document.getElementById("walletAmountInput").value || subtotal);
         const trxId = document.getElementById("walletTrxId").value.trim();
         if (!accountNumber || !trxId) return;
 
         const reviewOrder = {
           ...draft,
+          totalAmount: totalPayable,
           paymentMethod: selectedWallet,
           walletType: selectedWallet,
           walletAccount: accountNumber,
-          paidAmount,
+          paidAmount: totalPayable,
           trxId,
           status: "Order in Review",
           deliveryStatus: "Pending Delivery Confirmation"
@@ -213,13 +209,13 @@
 
         pushOrderNotification(
           "Payment Under Review (" + reviewOrder.orderId + ")",
-          selectedWallet + " TrxID " + trxId + " submitted. Your order is in review."
+          selectedWallet + " (" + formatPrice(totalPayable) + ") TrxID " + trxId + " submitted."
         );
 
         banner.classList.add("show");
         badge.textContent = "Order in Review";
         textEl.textContent =
-          "Order " + reviewOrder.orderId + " (" + selectedWallet + " • TrxID: " + trxId + ") is in review. Automatically confirming delivery...";
+          "Order " + reviewOrder.orderId + " (" + selectedWallet + " • TrxID: " + trxId + ") is in review. Confirming...";
 
         localStorage.removeItem("anElectronicsCart");
         updateCartBadge(false);
@@ -241,7 +237,7 @@
 
           pushOrderNotification(
             "Delivery Confirmed (" + confirmedOrder.orderId + ")",
-            "Delivery is automatically confirmed for " + confirmedOrder.deliveryPlace + "."
+            "Order confirmed for " + confirmedOrder.deliveryPlace + "."
           );
 
           badge.textContent = "Delivery Confirmed";
