@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=22" />
+  <link rel="stylesheet" href="css/style.css?v=23" />
   <style>
     .locked-address-box {
       padding: 14px;
@@ -135,28 +135,8 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=22"></script>
+  <script src="js/products.js?v=23"></script>
   <script>
-    function getProfileDeliveryAddress() {
-      try {
-        const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-        const profile = JSON.parse(localStorage.getItem("anStoreProfile") || "null");
-        const name = (profile && profile.name) || (session && session.name) || "Customer";
-        const phone = (profile && profile.phone) || (session && session.phone) || "+880 1700-000000";
-        const address =
-          (profile && profile.address) ||
-          (session && session.address) ||
-          "Rupganj, Narayanganj, Dhaka Division, Bangladesh";
-        return { name, phone, address };
-      } catch {
-        return {
-          name: "Customer",
-          phone: "+880 1700-000000",
-          address: "Rupganj, Narayanganj, Dhaka Division, Bangladesh"
-        };
-      }
-    }
-
     function pushOrderNotification(title, message) {
       try {
         const list = JSON.parse(localStorage.getItem("anElectronicsNotifications") || "[]");
@@ -171,7 +151,13 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      const addr = getProfileDeliveryAddress();
+      if (!isUserAuthenticated()) {
+        sessionStorage.setItem("anReturnAfterAuth", "order-checkout.html");
+        window.location.replace("signup-account.html");
+        return;
+      }
+
+      const addr = getProfileDeliveryInfo();
       const addrBox = document.getElementById("lockedAddressBox");
       addrBox.innerHTML =
         '<div class="locked-address-title">' + addr.name + " • " + addr.phone + "</div>" +
