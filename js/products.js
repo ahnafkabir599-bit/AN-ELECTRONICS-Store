@@ -198,47 +198,117 @@ function getProfileDeliveryInfo() {
     address: "Rupganj, Narayanganj, Dhaka Division, Bangladesh"
   };
 
-  let profile = null;
-  let session = null;
+  function readJson(key) {
+    try {
+      const raw = localStorage.getItem(key) || sessionStorage.getItem(key);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function extractAddress(obj) {
+    if (!obj) return "";
+    if (typeof obj === "string") return obj.trim();
+    if (typeof obj !== "object") return "";
+
+    const direct =
+      obj.address ||
+      obj.deliveryAddress ||
+      obj.profileAddress ||
+      obj.userAddress ||
+      obj.location ||
+      obj.streetAddress ||
+      "";
+    if (typeof direct === "string" && direct.trim()) return direct.trim();
+
+    const parts = [
+      obj.house,
+      obj.road,
+      obj.street,
+      obj.area,
+      obj.thana,
+      obj.upazila,
+      obj.city,
+      obj.district,
+      obj.division,
+      obj.country
+    ]
+      .filter((v) => typeof v === "string" && v.trim())
+      .map((v) => v.trim());
+
+    return parts.join(", ");
+  }
+
+  const candidateKeys = [
+    "anStoreProfile",
+    "anProfile",
+    "anUserProfile",
+    "anStoreSession",
+    "anUserSession",
+    "anCurrentUser",
+    "anUser",
+    "profileData"
+  ];
+
+  const candidateObjects = candidateKeys.map(readJson).filter(Boolean);
+
   let users = [];
+  const rawUsers = readJson("anRegisteredUsers") || readJson("anUsers");
+  if (Array.isArray(rawUsers)) users = rawUsers;
 
-  try { profile = JSON.parse(localStorage.getItem("anStoreProfile") || "null"); } catch {}
-  try { session = JSON.parse(localStorage.getItem("anStoreSession") || "null"); } catch {}
-  try { users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]"); } catch {}
+  const sessionObj = readJson("anStoreSession") || readJson("anUserSession") || readJson("anCurrentUser");
+  const activeEmail = sessionObj && sessionObj.email ? String(sessionObj.email).toLowerCase() : "";
+  const matchedUser = activeEmail
+    ? users.find((u) => u && u.email && String(u.email).toLowerCase() === activeEmail)
+    : null;
 
-  const matchedUser =
-    session && session.email && Array.isArray(users)
-      ? users.find((u) => (u.email || "").toLowerCase() === String(session.email).toLowerCase())
-      : null;
+  if (matchedUser) candidateObjects.unshift(matchedUser);
 
-  const directAddress =
-    localStorage.getItem("anProfileAddress") ||
-    localStorage.getItem("anUserAddress") ||
-    "";
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) || "";
+      if (/profile|address|user/i.test(k) && !candidateKeys.includes(k)) {
+        const val = localStorage.getItem(k);
+        if (val) {
+          try {
+            candidateObjects.push(JSON.parse(val));
+          } catch {
+            if (/address/i.test(k) && val.trim()) {
+              candidateObjects.push({ address: val.trim() });
+            }
+          }
+        }
+      }
+    }
+  } catch {}
 
-  const resolvedAddress =
-    (profile && (profile.address || profile.deliveryAddress || profile.location)) ||
-    (matchedUser && (matchedUser.address || matchedUser.deliveryAddress || matchedUser.location)) ||
-    (session && (session.address || session.deliveryAddress || session.location)) ||
-    directAddress ||
-    fallback.address;
+  let resolvedAddress = "";
+  for (const obj of candidateObjects) {
+    const found = extractAddress(obj);
+    if (found) {
+      resolvedAddress = found;
+      break;
+    }
+  }
 
-  const resolvedName =
-    (profile && (profile.name || profile.fullName)) ||
-    (matchedUser && (matchedUser.name || matchedUser.fullName)) ||
-    (session && (session.name || session.fullName)) ||
-    fallback.name;
-
-  const resolvedPhone =
-    (profile && (profile.phone || profile.mobile)) ||
-    (matchedUser && (matchedUser.phone || matchedUser.mobile)) ||
-    (session && (session.phone || session.mobile)) ||
-    fallback.phone;
+  let resolvedName = "";
+  let resolvedPhone = "";
+  for (const obj of candidateObjects) {
+    if (typeof obj === "object" && obj) {
+      if (!resolvedName && (obj.name || obj.fullName || obj.username)) {
+        resolvedName = String(obj.name || obj.fullName || obj.username).trim();
+      }
+      if (!resolvedPhone && (obj.phone || obj.mobile || obj.phoneNumber)) {
+        resolvedPhone = String(obj.phone || obj.mobile || obj.phoneNumber).trim();
+      }
+    }
+  }
 
   return {
-    name: String(resolvedName).trim() || fallback.name,
-    phone: String(resolvedPhone).trim() || fallback.phone,
-    address: String(resolvedAddress).trim() || fallback.address
+    name: resolvedName || fallback.name,
+    phone: resolvedPhone || fallback.phone,
+    address: resolvedAddress || fallback.address
   };
 }
 
@@ -471,3 +541,4 @@ document.addEventListener("DOMContentLoaded", () => {
   initSearchForms();
   renderRecentOrderBox("recentOrderBox");
 });
+                          
