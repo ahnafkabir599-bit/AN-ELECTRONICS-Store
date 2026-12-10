@@ -4,66 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shopping Cart — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
-    .cart-item-card {
+    .cart-photo-thumb {
+      width: 56px;
+      height: 56px;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--surface-elevated);
+    }
+
+    .cart-row-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 13px;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       margin-bottom: 10px;
     }
 
-    .cart-item-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .cart-item-emoji {
-      width: 46px;
-      height: 46px;
-      border-radius: 11px;
-      background: rgba(56, 189, 248, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-      flex-shrink: 0;
-    }
-
-    .cart-qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .qty-mini-btn {
+    .cart-qty-btn {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
+      border-radius: 7px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
       font-weight: 800;
       cursor: pointer;
-    }
-
-    .cart-summary-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
     }
   </style>
 </head>
@@ -83,102 +57,90 @@
         <a href="index.html" class="view-all">Continue Shopping →</a>
       </div>
 
-      <div id="cartItemsContainer"></div>
+      <div id="cartItemsList"></div>
 
-      <div class="cart-summary-foot" id="cartFooterBar">
-        <div>
-          <div class="meta-row">Subtotal</div>
-          <div id="cartSubtotal" style="font-size:18px; font-weight:900; color:var(--accent);">৳0</div>
+      <div id="cartCheckoutBar" style="display:none; margin-top:16px; padding:14px; border-radius:14px; background:var(--surface-elevated); border:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <span style="font-size:14px; font-weight:700;">Subtotal</span>
+          <strong id="cartSubtotalText" style="font-size:17px; color:var(--accent);">৳0</strong>
         </div>
-        <button type="button" class="btn-primary" id="placeOrderBtn">Place Order</button>
+        <a href="order-checkout.html" class="btn-primary" style="display:block; text-align:center; width:100%;">Place Order</a>
       </div>
     </section>
   </main>
 
-  <script src="js/products.js?v=25"></script>
+  <script src="js/products.js?v=35"></script>
   <script>
     function renderCartPage() {
-      const container = document.getElementById("cartItemsContainer");
-      const subtotalEl = document.getElementById("cartSubtotal");
-      const placeOrderBtn = document.getElementById("placeOrderBtn");
+      const listEl = document.getElementById("cartItemsList");
+      const barEl = document.getElementById("cartCheckoutBar");
+      const subEl = document.getElementById("cartSubtotalText");
       const cart = getCart();
 
-      container.innerHTML = "";
       if (!Array.isArray(cart) || cart.length === 0) {
-        container.innerHTML =
-          '<p class="meta-row" style="font-size:13px; padding:10px 0;">Your cart is currently empty.</p>';
-        subtotalEl.textContent = formatPrice(0);
-        placeOrderBtn.disabled = true;
-        placeOrderBtn.style.opacity = "0.55";
+        listEl.innerHTML = '<div class="meta-row">Your cart is empty.</div>';
+        barEl.style.display = "none";
         return;
       }
 
-      placeOrderBtn.disabled = false;
-      placeOrderBtn.style.opacity = "1";
-
+      listEl.innerHTML = "";
       let subtotal = 0;
-      cart.forEach((item) => {
+
+      cart.forEach((item, idx) => {
         const qty = Number(item.qty || 1);
-        const price = Number(item.price || 0);
-        subtotal += price * qty;
+        const lineTotal = Number(item.price || 0) * qty;
+        subtotal += lineTotal;
 
         const row = document.createElement("div");
-        row.className = "cart-item-card";
+        row.className = "cart-row-card";
+
+        const photoHtml = item.imageUrl
+          ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="cart-photo-thumb" />'
+          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">No Img</div>';
+
         row.innerHTML =
-          '<div class="cart-item-left">' +
-            '<div class="cart-item-emoji">' + escapeHtml(item.icon || "📦") + "</div>" +
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+            photoHtml +
             '<div style="min-width:0;">' +
-              '<div style="font-size:13.5px; font-weight:800; color:var(--text);">' + escapeHtml(item.name) + "</div>" +
-              '<div class="meta-row">' + formatPrice(price) + " each</div>" +
+              '<div style="font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.name) + "</div>" +
+              '<div class="meta-row" style="font-size:12px;">' + formatPrice(item.price) + " × " + qty + " = " + formatPrice(lineTotal) + "</div>" +
             "</div>" +
           "</div>" +
-          '<div class="cart-qty-controls">' +
-            '<button type="button" class="qty-mini-btn dec-btn" aria-label="Decrease quantity">−</button>' +
-            '<span style="font-size:13px; font-weight:800; min-width:18px; text-align:center;">' + qty + "</span>" +
-            '<button type="button" class="qty-mini-btn inc-btn" aria-label="Increase quantity">+</button>' +
+          '<div style="display:flex; align-items:center; gap:6px;">' +
+            '<button type="button" class="cart-qty-btn" data-act="dec">−</button>' +
+            '<span style="font-size:13px; font-weight:700; min-width:18px; text-align:center;">' + qty + "</span>" +
+            '<button type="button" class="cart-qty-btn" data-act="inc">+</button>' +
           "</div>";
 
-        row.querySelector(".dec-btn").addEventListener("click", () => {
-          const updated = getCart()
-            .map((c) => (c.id === item.id ? { ...c, qty: Number(c.qty || 1) - 1 } : c))
-            .filter((c) => c.qty > 0);
-          saveCart(updated);
+        row.querySelector('[data-act="dec"]').addEventListener("click", () => {
+          if (qty <= 1) {
+            cart.splice(idx, 1);
+          } else {
+            cart[idx].qty = qty - 1;
+          }
+          saveCart(cart);
           renderCartPage();
         });
 
-        row.querySelector(".inc-btn").addEventListener("click", () => {
-          const updated = getCart().map((c) =>
-            c.id === item.id ? { ...c, qty: Number(c.qty || 1) + 1 } : c
-          );
-          saveCart(updated);
-          renderCartPage();
+        row.querySelector('[data-act="inc"]').addEventListener("click", () => {
+          const maxAllowed = Number(item.maxQty || 999);
+          if (qty < maxAllowed) {
+            cart[idx].qty = qty + 1;
+            saveCart(cart);
+            renderCartPage();
+          } else {
+            showToast("Maximum stock reached.");
+          }
         });
 
-        container.appendChild(row);
+        listEl.appendChild(row);
       });
 
-      subtotalEl.textContent = formatPrice(subtotal);
+      subEl.textContent = formatPrice(subtotal);
+      barEl.style.display = "block";
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
-      renderCartPage();
-
-      const placeOrderBtn = document.getElementById("placeOrderBtn");
-      placeOrderBtn.addEventListener("click", () => {
-        if (getCart().length === 0) {
-          showToast("Your cart is empty.");
-          return;
-        }
-
-        if (!isUserAuthenticated()) {
-          sessionStorage.setItem("anReturnAfterAuth", "order-checkout.html");
-          window.location.href = "login.html";
-          return;
-        }
-
-        window.location.href = "order-checkout.html";
-      });
-    });
+    document.addEventListener("DOMContentLoaded", renderCartPage);
   </script>
 </body>
 </html>
