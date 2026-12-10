@@ -4,251 +4,181 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=38" />
+  <link rel="stylesheet" href="css/style.css?v=40" />
   <style>
-    :root {
-      --fixed-header-h: 74px;
-      --fixed-bottom-nav-h: 62px;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      min-height: 100%;
-    }
-
-    /* Fixed/Sticky Top Header */
-    .tech-hero-header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: var(--fixed-header-h);
-      z-index: 1000;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      background:
-        radial-gradient(ellipse at 50% 15%, rgba(14, 165, 233, 0.26), rgba(2, 6, 15, 0.98) 70%),
-        linear-gradient(180deg, #071124 0%, #030712 100%);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.45);
-      box-shadow: 0 8px 24px rgba(2, 132, 199, 0.22);
-    }
-
-    .tech-hero-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(135deg, rgba(56, 189, 248, 0.34) 0%, rgba(226, 232, 240, 0.16) 14%, transparent 28%),
-        linear-gradient(315deg, rgba(56, 189, 248, 0.34) 0%, rgba(226, 232, 240, 0.16) 14%, transparent 28%),
-        repeating-linear-gradient(
-          90deg,
-          rgba(56, 189, 248, 0.06) 0px,
-          rgba(56, 189, 248, 0.06) 1px,
-          transparent 1px,
-          transparent 44px
-        );
-    }
-
-    .tech-hero-header::after {
-      content: "";
-      position: absolute;
-      left: 8%;
-      right: 8%;
-      bottom: 0;
-      height: 2px;
-      pointer-events: none;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        rgba(56, 189, 248, 0.35) 20%,
-        rgba(125, 211, 252, 0.95) 50%,
-        rgba(56, 189, 248, 0.35) 80%,
-        transparent 100%
-      );
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
-    }
-
-    .tech-top-bar {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      display: grid;
-      grid-template-columns: 44px 1fr 44px;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .menu-toggle-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
-      border: 1px solid rgba(56, 189, 248, 0.38);
-      background: rgba(15, 23, 42, 0.88);
-      color: #e2e8f0;
-      font-size: 19px;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .tech-brand-wordmark {
-      margin: 0;
-      font-style: italic;
-      font-weight: 900;
-      font-size: clamp(20px, 5.5vw, 34px);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      line-height: 1.1;
-      text-align: center;
-      background: linear-gradient(
-        180deg,
-        #ffffff 0%,
-        #e2e8f0 42%,
-        #7dd3fc 68%,
-        #0284c7 100%
-      );
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
-      user-select: none;
-    }
-
-    /* Scrollable Middle Area Between Fixed Header and Fixed Bottom Nav */
-    .scrollable-store-main {
-      padding-top: calc(var(--fixed-header-h) + 12px);
-      padding-bottom: calc(var(--fixed-bottom-nav-h) + 22px + env(safe-area-inset-bottom));
-      min-height: 100vh;
-    }
-
     .scrolling-search-wrap {
       margin-bottom: 12px;
     }
 
-    /* Fixed/Sticky Bottom Navigation Bar */
-    .fixed-bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: calc(var(--fixed-bottom-nav-h) + env(safe-area-inset-bottom));
-      padding-bottom: env(safe-area-inset-bottom);
-      z-index: 1000;
-      background: rgba(9, 14, 26, 0.97);
-      border-top: 1px solid rgba(56, 189, 248, 0.32);
-      backdrop-filter: blur(12px);
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      align-items: center;
+    /* 1:1 Square Notice Board Carousel directly above Products */
+    .notice-board-section {
+      margin-bottom: 14px;
     }
 
-    .bottom-nav-link {
-      position: relative;
+    .notice-board-header {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
-      height: 100%;
-      color: var(--muted);
-      text-decoration: none;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .notice-board-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin: 0;
+    }
+
+    .notice-counter-pill {
       font-size: 11px;
       font-weight: 700;
-    }
-
-    .bottom-nav-link.active,
-    .bottom-nav-link:hover {
-      color: #7dd3fc;
-    }
-
-    .bottom-nav-icon {
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    .bottom-cart-badge {
-      position: absolute;
-      top: 6px;
-      right: calc(50% - 20px);
-      min-width: 17px;
-      height: 17px;
-      padding: 0 4px;
+      color: #cbd5e1;
+      padding: 2px 8px;
       border-radius: 999px;
-      background: #0284c7;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
-    /* Slide-out Menu Drawer */
-    .side-menu-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.72);
-      z-index: 9998;
-      display: none;
+    .notice-square-frame {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(7, 12, 24, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      box-shadow: 0 10px 26px rgba(2, 132, 199, 0.16);
+      touch-action: pan-y;
     }
 
-    .side-menu-backdrop.open {
+    .notice-slides-track {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .notice-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Image-only notice fills the 1:1 box cleanly */
+    .notice-slide.image-only .notice-img-area {
+      width: 100%;
+      height: 100%;
+    }
+
+    .notice-slide.image-only .notice-img-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
 
-    .side-menu-drawer {
-      position: fixed;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: min(275px, 80vw);
-      background: linear-gradient(180deg, #0b1222 0%, #060a14 100%);
-      border-right: 1px solid rgba(56, 189, 248, 0.32);
-      z-index: 9999;
-      padding: 18px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transform: translateX(-100%);
-      transition: transform 0.22s ease;
+    /* Image + Text notice splits image top & scrollable text bottom inside 1:1 box */
+    .notice-slide.image-and-text .notice-img-area {
+      flex: 0 0 54%;
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      background: #050914;
     }
 
-    .side-menu-drawer.open {
-      transform: translateX(0);
+    .notice-slide.image-and-text .notice-img-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .side-menu-header {
+    .notice-slide.image-and-text .notice-text-area {
+      flex: 1 1 46%;
+      padding: 12px 14px 32px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Text-only notice fills the 1:1 box with scrollable formatted text */
+    .notice-slide.text-only .notice-text-area {
+      width: 100%;
+      height: 100%;
+      padding: 18px 18px 36px;
+      overflow-y: auto;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #f1f5f9;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .notice-nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(9, 14, 26, 0.78);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      padding: 0;
+    }
+
+    .notice-nav-arrow.prev {
+      left: 8px;
+    }
+
+    .notice-nav-arrow.next {
+      right: 8px;
+    }
+
+    .notice-dots-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding-bottom: 12px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      z-index: 3;
+      pointer-events: auto;
     }
 
-    .side-menu-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11px 12px;
-      border-radius: 11px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      color: var(--text);
-      font-size: 13.5px;
-      font-weight: 700;
-      text-decoration: none;
+    .notice-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(226, 232, 240, 0.35);
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
     }
 
-    .side-menu-link:hover {
-      border-color: var(--accent);
-      color: #bae6fd;
+    .notice-dot.active {
+      width: 18px;
+      background: #38bdf8;
     }
 
     /* Half-size compact product grid & cards */
@@ -404,6 +334,9 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .history-remove-btn {
@@ -428,33 +361,7 @@
   </style>
 </head>
 <body>
-  <!-- Slide-out Menu Drawer (Unchanged button position, updated menu items) -->
-  <div class="side-menu-backdrop" id="sideMenuBackdrop"></div>
-  <aside class="side-menu-drawer" id="sideMenuDrawer" aria-label="Main Menu">
-    <div class="side-menu-header">
-      <strong style="font-size:14px; letter-spacing:1px; color:#7dd3fc;">MENU</strong>
-      <button type="button" class="menu-toggle-btn" id="closeSideMenuBtn" style="width:34px; height:34px; font-size:16px;" aria-label="Close Menu">✕</button>
-    </div>
-    <a href="profile.html" class="side-menu-link"><span>Profile</span><span>→</span></a>
-    <a href="orders.html" class="side-menu-link"><span>Orders</span><span>→</span></a>
-    <a href="refer-earn.html" class="side-menu-link"><span>Refer &amp; Earn</span><span>→</span></a>
-    <a href="customer-service.html" class="side-menu-link"><span>Customer Service</span><span>→</span></a>
-    <a href="contact-us.html" class="side-menu-link"><span>Contact Us</span><span>→</span></a>
-  </aside>
-
-  <!-- Fixed/Sticky Top Header with Styled 'AN ELECTRONICS' Text (No Logo) -->
-  <header class="tech-hero-header" id="siteHeader">
-    <div class="container">
-      <div class="tech-top-bar">
-        <button type="button" class="menu-toggle-btn" id="openSideMenuBtn" aria-label="Open Menu">☰</button>
-        <span class="tech-brand-wordmark">AN ELECTRONICS</span>
-        <span aria-hidden="true"></span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Smoothly Scrolling Middle Content -->
-  <main class="container scrollable-store-main">
+  <main class="container">
     <div class="scrolling-search-wrap">
       <form class="search-box" data-search-form id="homeSearchForm">
         <input
@@ -487,6 +394,28 @@
     </section>
 
     <div class="home-content-wrap" id="homeContentWrap">
+      <!-- 1:1 Square Notice Board Auto-Carousel directly above Products -->
+      <section class="notice-board-section" id="noticeBoardSection" style="display:none;" aria-label="Notice Board">
+        <div class="notice-board-header">
+          <h2 class="notice-board-title">Notice Board</h2>
+          <span class="notice-counter-pill" id="noticeCounterPill">1 / 1</span>
+        </div>
+
+        <div class="notice-square-frame" id="noticeSquareFrame">
+          <div class="notice-slides-track" id="noticeSlidesTrack"></div>
+
+          <button type="button" class="notice-nav-arrow prev" id="noticePrevBtn" aria-label="Previous Notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="notice-nav-arrow next" id="noticeNextBtn" aria-label="Next Notice">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="notice-dots-bar" id="noticeDotsBar"></div>
+        </div>
+      </section>
+
+      <!-- Products Section -->
       <section class="section" style="margin-top:4px;">
         <div class="section-header" style="margin-bottom:8px;">
           <h2 class="section-title" style="font-size:15px;">Products</h2>
@@ -496,65 +425,122 @@
     </div>
   </main>
 
-  <!-- Fixed/Sticky Bottom Navigation Bar -->
-  <nav class="fixed-bottom-nav" aria-label="Bottom Navigation">
-    <a href="index.html" class="bottom-nav-link active">
-      <span class="bottom-nav-icon">⌂</span>
-      <span>Home</span>
-    </a>
-    <a href="customer-service.html" class="bottom-nav-link">
-      <span class="bottom-nav-icon">💬</span>
-      <span>Chat</span>
-    </a>
-    <a href="orders.html" class="bottom-nav-link">
-      <span class="bottom-nav-icon">📦</span>
-      <span>Orders</span>
-    </a>
-    <a href="cart.html" class="bottom-nav-link">
-      <span class="bottom-nav-icon">🛒</span>
-      <span>Cart</span>
-      <span class="bottom-cart-badge" id="fixedCartBadge">0</span>
-    </a>
-  </nav>
-
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=38"></script>
-  <script src="js/firebase-init.js?v=38"></script>
+  <script src="js/products.js?v=40"></script>
+  <script src="js/firebase-init.js?v=40"></script>
+  <script src="js/layout-shell.js?v=40"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
+    let noticeTimer = null;
 
-    function syncFixedCartBadge() {
-      const badge = document.getElementById("fixedCartBadge");
-      if (!badge) return;
-      const cart = getCart();
-      const totalQty = Array.isArray(cart)
-        ? cart.reduce((sum, item) => sum + Number(item.qty || 1), 0)
-        : 0;
-      badge.textContent = String(totalQty);
-    }
+    /* ---------- 1:1 NOTICE BOARD CAROUSEL ---------- */
+    function initNoticeBoardCarousel(notices) {
+      const section = document.getElementById("noticeBoardSection");
+      const track = document.getElementById("noticeSlidesTrack");
+      const dotsBar = document.getElementById("noticeDotsBar");
+      const counterPill = document.getElementById("noticeCounterPill");
+      const frame = document.getElementById("noticeSquareFrame");
+      const prevBtn = document.getElementById("noticePrevBtn");
+      const nextBtn = document.getElementById("noticeNextBtn");
 
-    function initSideMenuDrawer() {
-      const openBtn = document.getElementById("openSideMenuBtn");
-      const closeBtn = document.getElementById("closeSideMenuBtn");
-      const drawer = document.getElementById("sideMenuDrawer");
-      const backdrop = document.getElementById("sideMenuBackdrop");
-
-      function openDrawer() {
-        if (drawer) drawer.classList.add("open");
-        if (backdrop) backdrop.classList.add("open");
+      if (!Array.isArray(notices) || notices.length === 0) {
+        section.style.display = "none";
+        return;
       }
 
-      function closeDrawer() {
-        if (drawer) drawer.classList.remove("open");
-        if (backdrop) backdrop.classList.remove("open");
+      section.style.display = "block";
+      track.innerHTML = "";
+      dotsBar.innerHTML = "";
+
+      let currentIndex = 0;
+      const total = notices.length;
+
+      notices.forEach((notice, idx) => {
+        const slide = document.createElement("div");
+        const hasImg = Boolean(notice.imageUrl);
+        const hasText = Boolean(notice.text);
+
+        if (hasImg && hasText) {
+          slide.className = "notice-slide image-and-text";
+          slide.innerHTML =
+            '<div class="notice-img-area"><img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice ' + (idx + 1) + '" /></div>' +
+            '<div class="notice-text-area">' + escapeHtml(notice.text) + "</div>";
+        } else if (hasImg) {
+          slide.className = "notice-slide image-only";
+          slide.innerHTML =
+            '<div class="notice-img-area"><img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice ' + (idx + 1) + '" /></div>';
+        } else {
+          slide.className = "notice-slide text-only";
+          slide.innerHTML =
+            '<div class="notice-text-area">' + escapeHtml(notice.text) + "</div>";
+        }
+
+        track.appendChild(slide);
+
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "notice-dot" + (idx === 0 ? " active" : "");
+        dot.setAttribute("aria-label", "Notice " + (idx + 1));
+        dot.addEventListener("click", () => {
+          goToSlide(idx);
+          restartAutoPlay();
+        });
+        dotsBar.appendChild(dot);
+      });
+
+      prevBtn.style.display = total > 1 ? "inline-flex" : "none";
+      nextBtn.style.display = total > 1 ? "inline-flex" : "none";
+      dotsBar.style.display = total > 1 ? "flex" : "none";
+
+      function goToSlide(idx) {
+        currentIndex = ((idx % total) + total) % total;
+        track.style.transform = "translateX(-" + currentIndex * 100 + "%)";
+        counterPill.textContent = currentIndex + 1 + " / " + total;
+        Array.from(dotsBar.children).forEach((d, i) => {
+          d.classList.toggle("active", i === currentIndex);
+        });
       }
 
-      if (openBtn) openBtn.addEventListener("click", openDrawer);
-      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
-      if (backdrop) backdrop.addEventListener("click", closeDrawer);
+      function restartAutoPlay() {
+        if (noticeTimer) clearInterval(noticeTimer);
+        if (total <= 1) return;
+        noticeTimer = setInterval(() => {
+          goToSlide(currentIndex + 1);
+        }, 4200);
+      }
+
+      prevBtn.addEventListener("click", () => {
+        goToSlide(currentIndex - 1);
+        restartAutoPlay();
+      });
+
+      nextBtn.addEventListener("click", () => {
+        goToSlide(currentIndex + 1);
+        restartAutoPlay();
+      });
+
+      // Touch swipe support
+      let startX = 0;
+      frame.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) {
+          startX = e.touches[0].clientX;
+        }
+      }, { passive: true });
+
+      frame.addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) {
+          goToSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+          restartAutoPlay();
+        }
+      }, { passive: true });
+
+      goToSlide(0);
+      restartAutoPlay();
     }
 
     function getProductCoverPhoto(item) {
@@ -683,7 +669,7 @@
             (c) => (item.docId && c.docId === item.docId) || (Number(c.id) === Number(item.id) && c.name === item.name)
           );
           const nextQty = (existing ? Number(existing.qty || 1) : 0) + 1;
-          if (nextQty > qtyAvailable) {
+      if (nextQty > qtyAvailable) {
             showToast("Only " + qtyAvailable + " available in stock.");
             return;
           }
@@ -701,7 +687,7 @@
             });
           }
           saveCart(cart);
-          syncFixedCartBadge();
+          if (window.updateShellCartBadge) window.updateShellCartBadge();
           showToast(item.name + " added to cart");
         });
       } else {
@@ -767,7 +753,9 @@
           const queryBtn = document.createElement("button");
           queryBtn.type = "button";
           queryBtn.className = "history-query-btn";
-          queryBtn.textContent = "🕒 " + term;
+          queryBtn.innerHTML =
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+            "<span>" + escapeHtml(term) + "</span>";
           queryBtn.addEventListener("click", () => {
             searchInput.value = term;
             renderRecommendations(term);
@@ -885,21 +873,21 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
-      initSideMenuDrawer();
-      syncFixedCartBadge();
       resetHomeSearchBar();
       renderHomeGrids([]);
       initHomeSearchFocus();
 
-      const cloudProducts = await fetchCloudProducts();
+      const [cloudNotices, cloudProducts] = await Promise.all([
+        fetchCloudNotices(),
+        fetchCloudProducts()
+      ]);
+
+      initNoticeBoardCarousel(cloudNotices);
       activeStoreProducts = Array.isArray(cloudProducts) ? cloudProducts : [];
       renderHomeGrids(activeStoreProducts);
     });
 
-    window.addEventListener("pageshow", () => {
-      resetHomeSearchBar();
-      syncFixedCartBadge();
-    });
+    window.addEventListener("pageshow", resetHomeSearchBar);
   </script>
 </body>
 </html>
