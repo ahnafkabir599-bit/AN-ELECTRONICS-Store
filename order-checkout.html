@@ -4,12 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=29" />
+  <link rel="stylesheet" href="css/style.css?v=35" />
   <style>
-    .checkout-font {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
     .locked-address-box {
       padding: 15px 16px;
       border-radius: 13px;
@@ -27,7 +23,6 @@
 
     .checkout-detail-row:last-child {
       border-bottom: none;
-      padding-bottom: 0;
     }
 
     .checkout-detail-label {
@@ -40,27 +35,6 @@
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
-      line-height: 1.5;
-    }
-
-    .checkout-detail-value.missing {
-      color: #fca5a5;
-    }
-
-    .missing-profile-alert {
-      display: none;
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fecaca;
-      font-size: 13px;
-      line-height: 1.45;
-    }
-
-    .missing-profile-alert.show {
-      display: block;
     }
 
     .option-grid-2 {
@@ -90,29 +64,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      transition: border-color 0.16s ease, background 0.16s ease;
-    }
-
-    .choice-card-btn:hover {
-      border-color: var(--accent);
-      background: #18233b;
     }
 
     .choice-card-btn.selected {
       border-color: var(--accent);
       background: rgba(56, 189, 248, 0.15);
-    }
-
-    .choice-title {
-      font-size: 13.5px;
-      font-weight: 700;
-    }
-
-    .choice-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent);
-      white-space: nowrap;
     }
 
     .total-summary-box {
@@ -121,14 +77,11 @@
       border-radius: 14px;
       background: rgba(14, 19, 31, 0.98);
       border: 1px solid rgba(56, 189, 248, 0.42);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
     }
 
     .summary-line {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
       font-size: 13px;
       color: #cbd5e1;
       padding: 5px 0;
@@ -142,13 +95,9 @@
       font-weight: 800;
       color: var(--text);
     }
-
-    .summary-line.grand-total span:last-child {
-      color: var(--accent);
-    }
   </style>
 </head>
-<body class="checkout-font">
+<body>
   <header class="site-header">
     <div class="container">
       <div class="main-header">
@@ -163,107 +112,65 @@
         <h1 class="section-title">Delivery Details</h1>
         <a href="edit-profile.html" class="view-all">Edit Profile →</a>
       </div>
-
-      <div class="locked-address-box" id="lockedAddressBox" aria-readonly="true"></div>
-
-      <div class="missing-profile-alert" id="missingProfileAlert" role="alert">
-        <div><strong>Delivery details incomplete.</strong> Please add your Name, Phone Number, and Delivery Address on your profile page before confirming an order.</div>
-        <div style="margin-top:10px;">
-          <a href="edit-profile.html" class="btn-primary" style="font-size:12.5px; padding:8px 14px;">Set Address on Profile</a>
-        </div>
-      </div>
+      <div class="locked-address-box" id="lockedAddressBox"></div>
     </section>
 
     <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">Delivery Area & Charge</h2>
-      </div>
-
+      <h2 class="section-title">Delivery Area & Charge</h2>
       <div class="option-grid-2" id="deliveryZoneList">
         <button type="button" class="choice-card-btn" data-zone="Inside Dhaka" data-delivery="80">
           <div>
-            <div class="choice-title">Inside Dhaka</div>
-            <div class="meta-row">Standard delivery</div>
+            <div style="font-weight:700; font-size:13.5px;">Inside Dhaka</div>
+            <div class="meta-row">1–2 days</div>
           </div>
-          <span class="choice-badge">৳80</span>
+          <span style="color:var(--accent); font-weight:700;">৳80</span>
         </button>
 
         <button type="button" class="choice-card-btn" data-zone="Outside Dhaka" data-delivery="130">
           <div>
-            <div class="choice-title">Outside Dhaka</div>
-            <div class="meta-row">Courier delivery</div>
+            <div style="font-weight:700; font-size:13.5px;">Outside Dhaka</div>
+            <div class="meta-row">2–4 days</div>
           </div>
-          <span class="choice-badge">৳130</span>
+          <span style="color:var(--accent); font-weight:700;">৳130</span>
         </button>
       </div>
     </section>
 
     <section class="section">
-      <div class="section-header">
-        <h2 class="section-title">Select Payment Method</h2>
-      </div>
-
+      <h2 class="section-title">Select Payment Method</h2>
       <div class="payment-option-list" id="paymentOptionList">
         <button type="button" class="choice-card-btn" data-method="bKash / Nagad" data-extra="0">
           <div>
-            <div class="choice-title">bKash / Nagad</div>
-            <div class="meta-row">Mobile wallet verification payment</div>
+            <div style="font-weight:700; font-size:13.5px;">bKash / Nagad</div>
+            <div class="meta-row">Moves to Pending until Admin confirms payment</div>
           </div>
-          <span class="choice-badge">No Extra Charge</span>
+          <span style="color:var(--accent); font-weight:700;">৳0 Extra</span>
         </button>
 
         <button type="button" class="choice-card-btn" data-method="Cash on Delivery" data-extra="10">
           <div>
-            <div class="choice-title">Cash on Delivery</div>
-            <div class="meta-row">Pay in cash when your parcel arrives</div>
+            <div style="font-weight:700; font-size:13.5px;">Cash on Delivery</div>
+            <div class="meta-row">Moves directly to To Ship</div>
           </div>
-          <span class="choice-badge">+৳10 Charge</span>
+          <span style="color:var(--accent); font-weight:700;">+৳10</span>
         </button>
       </div>
 
-      <div class="total-summary-box" id="orderSummaryBox">
-        <div class="summary-line">
-          <span>Items Subtotal</span>
-          <span id="summarySubtotal">৳0</span>
-        </div>
-        <div class="summary-line">
-          <span id="summaryDeliveryLabel">Delivery Charge (Select area)</span>
-          <span id="summaryDeliveryAmount">৳0</span>
-        </div>
-        <div class="summary-line">
-          <span id="summaryPaymentLabel">Payment Method Charge</span>
-          <span id="summaryPaymentAmount">৳0</span>
-        </div>
-        <div class="summary-line grand-total">
-          <span>Total Payable Amount</span>
-          <span id="summaryTotalAmount">৳0</span>
-        </div>
-
-        <button type="button" class="btn-primary" id="confirmOrderBtn" style="width:100%; margin-top:14px;">
-          Confirm Order
-        </button>
+      <div class="total-summary-box">
+        <div class="summary-line"><span>Items Subtotal</span><span id="summarySubtotal">৳0</span></div>
+        <div class="summary-line"><span>Delivery Charge</span><span id="summaryDeliveryAmount">৳0</span></div>
+        <div class="summary-line"><span>Payment Charge</span><span id="summaryPaymentAmount">৳0</span></div>
+        <div class="summary-line grand-total"><span>Total Payable</span><span id="summaryTotalAmount" style="color:var(--accent);">৳0</span></div>
+        <button type="button" class="btn-primary" id="confirmOrderBtn" style="width:100%; margin-top:14px;">Confirm Order</button>
       </div>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=29"></script>
-  <script src="js/firebase-init.js?v=29"></script>
+  <script src="js/products.js?v=35"></script>
+  <script src="js/firebase-init.js?v=35"></script>
   <script>
-    function pushOrderNotification(title, message) {
-      try {
-        const list = JSON.parse(localStorage.getItem("anElectronicsNotifications") || "[]");
-        list.unshift({
-          id: "NTF-" + Date.now(),
-          title,
-          message,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        });
-        localStorage.setItem("anElectronicsNotifications", JSON.stringify(list));
-      } catch {}
-    }
-
     document.addEventListener("DOMContentLoaded", () => {
       if (!isUserAuthenticated()) {
         sessionStorage.setItem("anReturnAfterAuth", "order-checkout.html");
@@ -273,128 +180,67 @@
 
       const cart = getCart();
       if (!Array.isArray(cart) || cart.length === 0) {
-        showToast("Your cart is empty.");
         window.location.replace("cart.html");
         return;
       }
 
       const profileInfo = getProfileDeliveryInfo();
-      const addrBox = document.getElementById("lockedAddressBox");
-      const missingAlert = document.getElementById("missingProfileAlert");
+      document.getElementById("lockedAddressBox").innerHTML =
+        '<div class="checkout-detail-row"><span class="checkout-detail-label">Recipient Name</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.name) + "</span></div>" +
+        '<div class="checkout-detail-row"><span class="checkout-detail-label">Phone Number</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.phone) + "</span></div>" +
+        '<div class="checkout-detail-row"><span class="checkout-detail-label">Delivery Address</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.address) + "</span></div>";
 
-      const isNameMissing = profileInfo.name === "Not set";
-      const isPhoneMissing = profileInfo.phone === "Not set";
-      const isAddressMissing = profileInfo.address === "Not set";
-
-      addrBox.innerHTML =
-        '<div class="checkout-detail-row">' +
-          '<span class="checkout-detail-label">Recipient Name</span>' +
-          '<span class="checkout-detail-value' + (isNameMissing ? " missing" : "") + '">' + escapeHtml(profileInfo.name) + "</span>" +
-        "</div>" +
-        '<div class="checkout-detail-row">' +
-          '<span class="checkout-detail-label">Phone Number</span>' +
-          '<span class="checkout-detail-value' + (isPhoneMissing ? " missing" : "") + '">' + escapeHtml(profileInfo.phone) + "</span>" +
-        "</div>" +
-        '<div class="checkout-detail-row">' +
-          '<span class="checkout-detail-label">Delivery Address</span>' +
-          '<span class="checkout-detail-value' + (isAddressMissing ? " missing" : "") + '">' + escapeHtml(profileInfo.address) + "</span>" +
-        "</div>";
-
-      if (!profileInfo.hasCompleteDeliveryInfo) {
-        missingAlert.classList.add("show");
-      }
-
-      const subtotal = cart.reduce(
-        (sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1),
-        0
-      );
-
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
       let chosenZone = null;
       let chosenPayment = null;
 
-      const zoneButtons = Array.from(document.querySelectorAll("#deliveryZoneList .choice-card-btn"));
-      const paymentButtons = Array.from(document.querySelectorAll("#paymentOptionList .choice-card-btn"));
-      const confirmBtn = document.getElementById("confirmOrderBtn");
-
-      const subtotalEl = document.getElementById("summarySubtotal");
-      const deliveryLabelEl = document.getElementById("summaryDeliveryLabel");
-      const deliveryAmountEl = document.getElementById("summaryDeliveryAmount");
-      const paymentLabelEl = document.getElementById("summaryPaymentLabel");
-      const paymentAmountEl = document.getElementById("summaryPaymentAmount");
-      const totalAmountEl = document.getElementById("summaryTotalAmount");
-
-      function updateTotalsUI() {
-        const deliveryFee = chosenZone ? chosenZone.charge : 0;
-        const paymentFee = chosenPayment ? chosenPayment.extraCharge : 0;
-        const total = subtotal + deliveryFee + paymentFee;
-
-        subtotalEl.textContent = formatPrice(subtotal);
-        deliveryLabelEl.textContent = chosenZone
-          ? "Delivery Charge (" + chosenZone.zone + ")"
-          : "Delivery Charge (Select area)";
-        deliveryAmountEl.textContent = formatPrice(deliveryFee);
-
-        paymentLabelEl.textContent = chosenPayment
-          ? "Payment Charge (" + chosenPayment.method + ")"
-          : "Payment Method Charge";
-        paymentAmountEl.textContent = formatPrice(paymentFee);
-
-        totalAmountEl.textContent = formatPrice(total);
-
-        const canConfirm = Boolean(
-          profileInfo.hasCompleteDeliveryInfo && chosenZone && chosenPayment
-        );
-        confirmBtn.disabled = !canConfirm;
-        confirmBtn.style.opacity = canConfirm ? "1" : "0.55";
+      function updateTotals() {
+        const d = chosenZone ? chosenZone.charge : 0;
+        const p = chosenPayment ? chosenPayment.extraCharge : 0;
+        document.getElementById("summarySubtotal").textContent = formatPrice(subtotal);
+        document.getElementById("summaryDeliveryAmount").textContent = formatPrice(d);
+        document.getElementById("summaryPaymentAmount").textContent = formatPrice(p);
+        document.getElementById("summaryTotalAmount").textContent = formatPrice(subtotal + d + p);
       }
 
-      zoneButtons.forEach((btn) => {
+      document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          zoneButtons.forEach((b) => b.classList.remove("selected"));
+          document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
-          chosenZone = {
-            zone: btn.dataset.zone,
-            charge: Number(btn.dataset.delivery || 0)
-          };
-          updateTotalsUI();
+          chosenZone = { zone: btn.dataset.zone, charge: Number(btn.dataset.delivery || 0) };
+          updateTotals();
         });
       });
 
-      paymentButtons.forEach((btn) => {
+      document.querySelectorAll("#paymentOptionList .choice-card-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          paymentButtons.forEach((b) => b.classList.remove("selected"));
+          document.querySelectorAll("#paymentOptionList .choice-card-btn").forEach((b) => b.classList.remove("selected"));
           btn.classList.add("selected");
-          chosenPayment = {
-            method: btn.dataset.method,
-            extraCharge: Number(btn.dataset.extra || 0)
-          };
-          updateTotalsUI();
+          chosenPayment = { method: btn.dataset.method, extraCharge: Number(btn.dataset.extra || 0) };
+          updateTotals();
         });
       });
 
-      updateTotalsUI();
+      updateTotals();
 
-      confirmBtn.addEventListener("click", async () => {
+      document.getElementById("confirmOrderBtn").addEventListener("click", async () => {
         if (!profileInfo.hasCompleteDeliveryInfo) {
-          showToast("Please complete your Name, Phone Number, and Address on your profile first.");
+          showToast("Complete your Name, Phone, and Address on your profile first.");
           return;
         }
-        if (!chosenZone) {
-          showToast("Please select Inside Dhaka or Outside Dhaka.");
-          return;
-        }
-        if (!chosenPayment) {
-          showToast("Please select a payment method.");
+        if (!chosenZone || !chosenPayment) {
+          showToast("Select delivery area and payment method.");
           return;
         }
 
         const totalAmount = subtotal + chosenZone.charge + chosenPayment.extraCharge;
+        const user = getCurrentUserIdentity();
 
         const draftOrder = {
           orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
           createdAt: new Date().toLocaleString(),
           createdAtMs: Date.now(),
-          customerEmail: profileInfo.email || "",
+          customerEmail: profileInfo.email || user.email,
           deliveryZone: chosenZone.zone,
           deliveryCharge: chosenZone.charge,
           deliveryPlace: profileInfo.address,
@@ -404,7 +250,6 @@
           extraCharge: chosenPayment.extraCharge,
           subtotalAmount: subtotal,
           totalAmount,
-          estimatedDelivery: chosenZone.zone === "Inside Dhaka" ? "1–2 business days" : "2–4 business days",
           items: cart
         };
 
@@ -416,24 +261,14 @@
 
         const codOrder = {
           ...draftOrder,
-          status: "Confirmed",
-          deliveryStatus: "Delivery Confirmed"
+          stage: "to_ship",
+          status: "Confirmed — To Ship",
+          deliveryStatus: "Ready to Ship"
         };
 
-        try {
-          const existingOrders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-          existingOrders.unshift(codOrder);
-          localStorage.setItem("anElectronicsOrders", JSON.stringify(existingOrders));
-          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
-        } catch {}
-
         await saveCloudOrder(codOrder);
-
-        pushOrderNotification(
-          "Order Confirmed (" + codOrder.orderId + ")",
-          "Cash on Delivery order (" + formatPrice(totalAmount) + ") confirmed for " + codOrder.deliveryPlace + "."
-        );
-
+        await decrementProductQuantities(cart);
+        sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
         localStorage.removeItem("anElectronicsCart");
         updateCartBadge(false);
         window.location.href = "order-confirmed.html";
