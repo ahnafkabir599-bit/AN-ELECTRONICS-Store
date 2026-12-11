@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Messages — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .inbox-card {
       position: relative;
@@ -74,6 +74,7 @@
     <div class="container">
       <div class="main-header">
         <a href="index.html" class="brand">AN ELECTRONICS</a>
+        <a href="orders.html" class="view-all">Orders →</a>
       </div>
     </div>
   </header>
@@ -85,9 +86,7 @@
         <span class="flash-badge">Online</span>
       </div>
 
-      <div class="inbox-thread" id="inboxThread">
-        <div class="inbox-bubble inbox-incoming">Hello! Ask us anything about earbuds, chargers, smartwatches, or delivery.</div>
-      </div>
+      <div class="inbox-thread" id="inboxThread"></div>
 
       <form class="inbox-form" id="inboxForm">
         <input type="text" id="inboxInput" placeholder="Write a message..." required />
@@ -96,32 +95,114 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=14"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
+    const INBOX_STORAGE_PREFIX = "anSupportInbox_v2__";
+
+    function getInboxKey() {
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+      if (!authed || !identity.key) return "";
+      return INBOX_STORAGE_PREFIX + encodeURIComponent(identity.key);
+    }
+
+    function loadInboxMessages() {
+      const key = getInboxKey();
+      if (!key) return [];
+      try {
+        const list = JSON.parse(localStorage.getItem(key) || "null");
+        if (Array.isArray(list) && list.length > 0) return list;
+      } catch {}
+      return [
+        {
+          role: "incoming",
+          text: "Hello! Ask us anything about earbuds, chargers, smartwatches, or delivery."
+        }
+      ];
+    }
+
+    function saveInboxMessages(messages) {
+      const key = getInboxKey();
+      if (!key) return;
+      try {
+        localStorage.setItem(key, JSON.stringify(messages));
+      } catch {}
+    }
+
+    function renderInboxThread() {
+      const thread = document.getElementById("inboxThread");
+      const form = document.getElementById("inboxForm");
+      if (!thread) return;
+
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+      if (!authed || !identity.key) {
+        if (form) form.style.display = "none";
+        thread.innerHTML =
+          '<div class="inbox-bubble inbox-incoming">' +
+            'Please <a href="login.html" style="color:#38bdf8; font-weight:700;">sign in</a> to view and send support messages for your account.' +
+          "</div>";
+        return;
+      }
+
+      if (form) form.style.display = "flex";
+      const messages = loadInboxMessages();
+      thread.innerHTML = "";
+      messages.forEach((m) => {
+        const bubble = document.createElement("div");
+        bubble.className = "inbox-bubble " + (m.role === "outgoing" ? "inbox-outgoing" : "inbox-incoming");
+        bubble.textContent = m.text || "";
+        thread.appendChild(bubble);
+      });
+      thread.scrollTop = thread.scrollHeight;
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
+      try {
+        localStorage.removeItem("anElectronicsInbox");
+      } catch {}
+
+      renderInboxThread();
+
       const form = document.getElementById("inboxForm");
       const input = document.getElementById("inboxInput");
-      const thread = document.getElementById("inboxThread");
 
-      form.addEventListener("submit", (e) => {
+      form?.addEventListener("submit", (e) => {
         e.preventDefault();
-        const text = input.value.trim();
+        const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+        const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+        if (!authed || !identity.key) {
+          showToast("Please sign in to send a message.");
+          return;
+        }
+
+        const text = (input ? input.value : "").trim();
         if (!text) return;
 
-        const mine = document.createElement("div");
-        mine.className = "inbox-bubble inbox-outgoing";
-        mine.textContent = text;
-        thread.appendChild(mine);
-        input.value = "";
+        const activeKey = getInboxKey();
+        const msgs = loadInboxMessages();
+        msgs.push({ role: "outgoing", text, userEmail: identity.email || identity.key });
+        saveInboxMessages(msgs);
+        if (input) input.value = "";
+        renderInboxThread();
 
         setTimeout(() => {
-          const reply = document.createElement("div");
-          reply.className = "inbox-bubble inbox-incoming";
-          reply.textContent = "Received: \"" + text + "\". A specialist will follow up shortly.";
-          thread.appendChild(reply);
+          if (getInboxKey() !== activeKey) return;
+          const updated = loadInboxMessages();
+          updated.push({
+            role: "incoming",
+            text: 'Received: "' + text + '". A specialist will follow up shortly.',
+            userEmail: identity.email || identity.key
+          });
+          saveInboxMessages(updated);
+          renderInboxThread();
         }, 550);
       });
     });
+
+    window.addEventListener("an:session-changed", renderInboxThread);
+    window.addEventListener("storage", renderInboxThread);
   </script>
 </body>
 </html>
