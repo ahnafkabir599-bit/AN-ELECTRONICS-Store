@@ -18,7 +18,8 @@ function formatPrice(amount) {
 
 function getCart() {
   try {
-    return JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
+    const parsed = JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
+    return Array.isArray(parsed) ? parsed : [];
   } catch {
     return [];
   }
@@ -27,39 +28,119 @@ function getCart() {
 function saveCart(cart) {
   localStorage.setItem("anElectronicsCart", JSON.stringify(cart));
   updateCartBadge(true);
+  if (typeof window.updateShellCartBadge === "function") {
+    window.updateShellCartBadge();
+  }
 }
 
-function addToCart(productId, qty = 1) {
-  const product = ELECTRONICS_PRODUCTS.find((p) => p.id === Number(productId));
-  if (!product) return;
+function resolveProductForCart(productOrId) {
+  if (productOrId && typeof productOrId === "object") {
+    return productOrId;
+  }
+
+  const target = String(productOrId ?? "").trim();
+  if (!target) return null;
+
+  const pools = [
+    Array.isArray(window.PRODUCTS) ? window.PRODUCTS : [],
+    Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [],
+    Array.isArray(window.CLOUD_PRODUCTS) ? window.CLOUD_PRODUCTS : []
+  ];
+
+  for (const list of pools) {
+    const found = list.find(
+      (p) =>
+        p &&
+        (String(p.docId || "") === target ||
+          String(p.id || "") === target ||
+          (Number.isFinite(Number(target)) && Number(p.id) === Number(target)))
+    );
+    if (found) return found;
+  }
+
+  try {
+    const selected = JSON.parse(sessionStorage.getItem("anSelectedProduct") || "null");
+    if (
+      selected &&
+      (String(selected.docId || "") === target ||
+        String(selected.id || "") === target ||
+        (Number.isFinite(Number(target)) && Number(selected.id) === Number(target)))
+    ) {
+      return selected;
+    }
+  } catch {}
+
+  return null;
+}
+
+function addToCart(productOrId, qty = 1) {
+  const product = resolveProductForCart(productOrId);
+  if (!product) {
+    showToast("Unable to add item — product details still loading.");
+    return false;
+  }
+
+  const addQty = Math.max(1, Math.floor(Number(qty) || 1));
+  const hasStockField = product.quantity !== undefined && product.quantity !== null && product.quantity !== "";
+  const maxQty = hasStockField ? Math.max(0, Math.floor(Number(product.quantity) || 0)) : 99;
+
+  if (hasStockField && maxQty <= 0) {
+    showToast("This item is currently out of stock.");
+    return false;
+  }
+
+  const coverSrc =
+    (Array.isArray(product.images) && product.images[0]) ||
+    product.imageUrl ||
+    "";
 
   const cart = getCart();
-  const existing = cart.find((item) => item.id === product.id);
+  const existing = cart.find(
+    (item) =>
+      (product.docId && item.docId && String(item.docId) === String(product.docId)) ||
+      (item.id !== undefined && product.id !== undefined && String(item.id) === String(product.id) && item.name === product.name)
+  );
+
+  const nextQty = (existing ? Number(existing.qty || 1) : 0) + addQty;
+  if (hasStockField && nextQty > maxQty) {
+    showToast("Only " + maxQty + " available in stock.");
+    return false;
+  }
+
   if (existing) {
-    existing.qty += qty;
+    existing.qty = nextQty;
   } else {
     cart.push({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      icon: product.icon,
-      qty
+      id: product.id ?? product.docId ?? Date.now(),
+      docId: product.docId || "",
+      name: product.name || "Product",
+      price: Number(product.price || 0),
+      imageUrl: coverSrc,
+      icon: product.icon || "⚡",
+      maxQty,
+      qty: addQty
     });
   }
+
   saveCart(cart);
-  showToast(product.name + " added to cart");
+  showToast((product.name || "Item") + " added to cart");
+  return true;
 }
 
 function updateCartBadge(animate = false) {
-  const badge = document.getElementById("cartCount");
-  if (!badge) return;
   const total = getCart().reduce((sum, item) => sum + Number(item.qty || 1), 0);
-  badge.textContent = String(total);
-
-  if (animate && badge.parentElement) {
-    badge.parentElement.classList.remove("cart-pop");
-    void badge.parentElement.offsetWidth;
-    badge.parentElement.classList.add("cart-pop");
+  const badge = document.getElementById("cartCount");
+  if (badge) {
+    badge.textContent = String(total);
+    if (animate && badge.parentElement) {
+      badge.parentElement.classList.remove("cart-pop");
+      void badge.parentElement.offsetWidth;
+      badge.parentElement.classList.add("cart-pop");
+    }
+  }
+  const fixedBadge = document.getElementById("anFixedCartBadge");
+  if (fixedBadge) {
+    fixedBadge.textContent = String(total);
   }
 }
 
@@ -124,7 +205,6 @@ function getUserScopedKey(prefix, userKey = "") {
   return resolvedKey ? prefix + encodeURIComponent(resolvedKey) : "";
 }
 
-/* Purge shared/unscoped legacy caches so different accounts never leak data */
 function purgeLegacySharedAccountCache() {
   try {
     localStorage.removeItem(LEGACY_SHARED_ORDERS_KEY);
@@ -205,12 +285,14 @@ function saveUserOrders(orders, userKey = "") {
   if (!identity.key) return;
 
   const storageKey = getUserScopedKey(ORDERS_STORAGE_PREFIX, identity.key);
-  const ownedOnly = (Array.isArray(orders) ? orders : []).map((o) => ({
-    ...o,
-    userId: o.userId || identity.uid || identity.key,
-    userEmail: o.userEmail || identity.email || (identity.key.includes("@") ? identity.key : ""),
-    customerEmail: o.customerEmail || identity.email || ""
-  })).filter((o) => orderBelongsToUser(o, identity));
+  const ownedOnly = (Array.isArray(orders) ? orders : [])
+    .map((o) => ({
+      ...o,
+      userId: o.userId || identity.uid || identity.key,
+      userEmail: o.userEmail || identity.email || (identity.key.includes("@") ? identity.key : ""),
+      customerEmail: o.customerEmail || identity.email || ""
+    }))
+    .filter((o) => orderBelongsToUser(o, identity));
 
   localStorage.setItem(storageKey, JSON.stringify(ownedOnly));
   window.dispatchEvent(new CustomEvent("an:orders-updated", { detail: { userKey: identity.key } }));
@@ -339,7 +421,7 @@ function pushUserNotification(notifInput = {}, userKey = "") {
 
   const now = Date.now();
   const item = {
-    id: notifInput.id || ("notif_" + now + "_" + Math.floor(Math.random() * 1000)),
+    id: notifInput.id || "notif_" + now + "_" + Math.floor(Math.random() * 1000),
     title: String(notifInput.title || "Account Update"),
     message: String(notifInput.message || ""),
     type: String(notifInput.type || "account"),
@@ -387,9 +469,9 @@ function getUnreadNotificationCount(userKey = "") {
 
 function updateNotificationBadge() {
   const count = getUnreadNotificationCount();
-  const badge = document.getElementById("notificationCount") || document.getElementById("anFixedNotificationBadge");
+  const badge = document.getElementById("anFixedNotificationBadge") || document.getElementById("notificationCount");
   if (!badge) return;
-  badge.textContent = String(count);
+  badge.textContent = count > 99 ? "99+" : String(count);
   badge.style.display = count > 0 ? "inline-flex" : "none";
 }
 
@@ -411,23 +493,9 @@ function getProfileDeliveryInfo() {
 
   const savedDetails = (activeEmail && detailsAll[activeEmail]) || {};
 
-  const rawName =
-    (session && session.name) ||
-    (matchedUser && matchedUser.name) ||
-    savedDetails.name ||
-    "";
-
-  const rawPhone =
-    (session && session.phone) ||
-    (matchedUser && matchedUser.phone) ||
-    savedDetails.phone ||
-    "";
-
-  const rawAddress =
-    (session && session.address) ||
-    (matchedUser && matchedUser.address) ||
-    savedDetails.address ||
-    "";
+  const rawName = (session && session.name) || (matchedUser && matchedUser.name) || savedDetails.name || "";
+  const rawPhone = (session && session.phone) || (matchedUser && matchedUser.phone) || savedDetails.phone || "";
+  const rawAddress = (session && session.address) || (matchedUser && matchedUser.address) || savedDetails.address || "";
 
   const cleanName = String(rawName).trim();
   const cleanPhone = String(rawPhone).trim();
@@ -457,13 +525,7 @@ function signOutToLogin() {
   } catch {}
 
   if (prev) {
-    localStorage.setItem(
-      "anStoreSession",
-      JSON.stringify({
-        ...prev,
-        loggedIn: false
-      })
-    );
+    localStorage.setItem("anStoreSession", JSON.stringify({ ...prev, loggedIn: false }));
   } else {
     localStorage.removeItem("anStoreSession");
   }
@@ -505,184 +567,11 @@ function clearHomeSearchInput() {
     });
 }
 
-window.addEventListener("pageshow", () => {
-  purgeLegacySharedAccountCache();
-  clearHomeSearchInput();
-  updateNotificationBadge();
-  const file = (window.location.pathname.split("/").pop() || "").toLowerCase();
-  if (file === "profile.html" || file === "edit-profile.html") {
-    enforceSessionGuard(true);
-  }
-});
-
-window.addEventListener("storage", () => {
-  purgeLegacySharedAccountCache();
-  updateCartBadge(false);
-  updateNotificationBadge();
-  renderRecentOrderBox("recentOrderBox");
-});
-
-function injectAmbientSparks() {
-  if (document.querySelector(".ambient-sparks")) return;
-  const wrap = document.createElement("div");
-  wrap.className = "ambient-sparks";
-  wrap.setAttribute("aria-hidden", "true");
-  wrap.innerHTML =
-    '<span class="spark-dot sd-1"></span>' +
-    '<span class="spark-dot sd-2"></span>' +
-    '<span class="spark-dot sd-3"></span>' +
-    '<span class="spark-dot sd-4"></span>' +
-    '<span class="spark-dot sd-5"></span>';
-  document.body.prepend(wrap);
-}
-
-function upgradeHeaderBranding() {
-  const topBar = document.querySelector(".top-bar");
-  if (topBar) topBar.remove();
-
-  const mainHeader = document.querySelector(".main-header");
-  if (!mainHeader) return;
-
-  const searchForm = mainHeader.querySelector("form.search-box");
-  const isSignedIn = isUserAuthenticated();
-  const profileHref = isSignedIn ? "profile.html" : "register.html";
-
-  mainHeader.innerHTML = "";
-
-  const leftSlot = document.createElement("div");
-  leftSlot.className = "header-left-slot";
-
-  const menuBtn = document.createElement("button");
-  menuBtn.type = "button";
-  menuBtn.className = "hamburger-btn";
-  menuBtn.setAttribute("aria-label", "Menu");
-  menuBtn.setAttribute("aria-expanded", "false");
-  menuBtn.innerHTML = "<span></span><span></span><span></span>";
-
-  const dropdown = document.createElement("div");
-  dropdown.className = "home-nav-dropdown";
-  dropdown.setAttribute("role", "menu");
-
-  const menuItems = [
-    { label: "Profile", href: profileHref },
-    { label: "Orders", href: "orders.html" },
-    { label: "Refer and Earn", href: "refer.html" },
-    { label: "Customer Service", href: "customer-service.html" }
-  ];
-
-  menuItems.forEach((it) => {
-    const link = document.createElement("a");
-    link.href = it.href;
-    link.className = "home-nav-item";
-    link.setAttribute("role", "menuitem");
-    link.textContent = it.label;
-    dropdown.appendChild(link);
-  });
-
-  menuBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const next = !dropdown.classList.contains("show");
-    dropdown.classList.toggle("show", next);
-    menuBtn.classList.toggle("open", next);
-    menuBtn.setAttribute("aria-expanded", String(next));
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!leftSlot.contains(e.target)) {
-      dropdown.classList.remove("show");
-      menuBtn.classList.remove("open");
-      menuBtn.setAttribute("aria-expanded", "false");
-    }
-  });
-
-  leftSlot.appendChild(menuBtn);
-  leftSlot.appendChild(dropdown);
-
-  const brandLabel = document.createElement("div");
-  brandLabel.className = "brand-center brand-non-interactive";
-  brandLabel.setAttribute("aria-label", "AN ELECTRONICS");
-  brandLabel.style.pointerEvents = "none";
-  brandLabel.style.userSelect = "none";
-
-  const spark = document.createElement("span");
-  spark.className = "brand-spark";
-  spark.textContent = "✦";
-
-  const wordmark = document.createElement("span");
-  wordmark.className = "brand-wordmark";
-  wordmark.textContent = "AN ELECTRONICS";
-
-  brandLabel.appendChild(spark);
-  brandLabel.appendChild(wordmark);
-
-  const rightSpacer = document.createElement("div");
-  rightSpacer.className = "header-right-spacer";
-
-  mainHeader.appendChild(leftSlot);
-  mainHeader.appendChild(brandLabel);
-  mainHeader.appendChild(rightSpacer);
-
-  if (searchForm) {
-    mainHeader.appendChild(searchForm);
-  }
-}
-
-function injectScreenPinnedDock() {
-  const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  const excluded = [
-    "profile.html",
-    "edit-profile.html",
-    "login.html",
-    "register.html",
-    "signup-account.html",
-    "signin-account.html",
-    "forgot-password-lookup.html",
-    "reset-email-verify.html",
-    "set-new-password.html"
-  ];
-  if (excluded.includes(file)) return;
-
-  const oldDock = document.querySelector(".site-bottom-dock, .bottom-dock-bar, .screen-dock-layer");
-  if (oldDock) oldDock.remove();
-
-  const dock = document.createElement("footer");
-  dock.className = "site-bottom-dock";
-  dock.setAttribute("aria-label", "Bottom Navigation");
-
-  const homeActive = file === "" || file === "index.html" ? " active" : "";
-  const chatsActive = file === "inbox-chat.html" ? " active" : "";
-  const notifActive = file === "alerts-feed.html" ? " active" : "";
-  const cartActive = file === "cart.html" ? " active" : "";
-
-  dock.innerHTML =
-    '<div class="container">' +
-      '<nav class="bottom-dock-inner">' +
-        '<a href="index.html" class="dock-item' + homeActive + '" aria-label="Home">' +
-          '<svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>' +
-        "</a>" +
-        '<a href="inbox-chat.html" class="dock-item' + chatsActive + '" aria-label="Chats">' +
-          '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>' +
-        "</a>" +
-        '<a href="alerts-feed.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
-          '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
-          '<span class="dock-badge" id="notificationCount" style="display:none;">0</span>' +
-        "</a>" +
-        '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
-          '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
-          '<span class="dock-badge" id="cartCount">0</span>' +
-        "</a>" +
-      "</nav>" +
-    "</div>";
-
-  document.body.appendChild(dock);
-  updateNotificationBadge();
-}
-
 function initSearchForms() {
   clearHomeSearchInput();
-
-  const forms = document.querySelectorAll("[data-search-form]");
-  forms.forEach((form) => {
+  document.querySelectorAll("[data-search-form]").forEach((form) => {
+    if (form.dataset.searchBound) return;
+    form.dataset.searchBound = "true";
     form.addEventListener("submit", (e) => {
       e.preventDefault();
       if (document.body.classList.contains("product-single-mode")) return;
@@ -695,44 +584,30 @@ function initSearchForms() {
   });
 }
 
-function renderRecentOrderBox(containerId = "recentOrderBox") {
+window.addEventListener("pageshow", () => {
+  purgeLegacySharedAccountCache();
+  clearHomeSearchInput();
+  updateCartBadge(false);
+  updateNotificationBadge();
   const file = (window.location.pathname.split("/").pop() || "").toLowerCase();
-  if (file !== "orders.html") return;
-
-  const box = document.getElementById(containerId);
-  if (!box) return;
-
-  if (!isUserAuthenticated()) {
-    box.innerHTML = '<div class="meta-row" style="font-size:12.5px;">Sign in to view orders for your account.</div>';
-    return;
+  if (file === "profile.html" || file === "edit-profile.html") {
+    enforceSessionGuard(true);
   }
+});
 
-  const orders = getUserOrders();
-  if (!Array.isArray(orders) || orders.length === 0) {
-    box.innerHTML = '<div class="meta-row" style="font-size:12.5px;">No orders found for your account</div>';
-    return;
+window.addEventListener("storage", (e) => {
+  if (!e.key || e.key === "anElectronicsCart") {
+    updateCartBadge(false);
   }
-
-  const latest = orders[0];
-  box.innerHTML =
-    '<div style="padding:14px; border-radius:13px; background:var(--surface-elevated); border:1px solid rgba(56,189,248,0.28);">' +
-      '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
-        '<strong style="font-size:13.5px; color:var(--text);">Recent Order: ' + escapeHtml(latest.orderId) + "</strong>" +
-        '<span class="flash-badge">' + escapeHtml(latest.deliveryStatus || latest.status || "Confirmed") + "</span>" +
-      "</div>" +
-      '<div class="meta-row" style="font-size:12px;">Delivery Place: ' + escapeHtml(latest.deliveryPlace) + "</div>" +
-      '<div class="meta-row" style="font-size:12px; margin-top:2px;">Total Payable: ' + formatPrice(latest.totalAmount || 0) + " • " + escapeHtml(latest.paymentMethod) + "</div>" +
-    "</div>";
-}
+  if (!e.key || e.key.startsWith("anElectronicsNotifications") || e.key === "anStoreSession") {
+    updateNotificationBadge();
+  }
+});
 
 document.addEventListener("DOMContentLoaded", () => {
   purgeLegacySharedAccountCache();
-  injectAmbientSparks();
-  upgradeHeaderBranding();
-  injectScreenPinnedDock();
   updateCartBadge(false);
   updateNotificationBadge();
   initSearchForms();
   clearHomeSearchInput();
-  renderRecentOrderBox("recentOrderBox");
 });
