@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Product Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .detail-layout {
       display: grid;
@@ -61,7 +61,7 @@
         <span>⚡ Genuine Electronics & Daily Deals</span>
         <div class="top-links">
           <a href="index.html">Home</a>
-          <a href="shop.html">Shop</a>
+          <a href="catalog-results.html">Shop</a>
         </div>
       </div>
 
@@ -74,7 +74,7 @@
         </form>
 
         <div class="header-actions">
-          <a href="shop.html" class="pill-btn">Catalog</a>
+          <a href="catalog-results.html" class="pill-btn">Catalog</a>
           <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
         </div>
       </div>
@@ -83,7 +83,7 @@
 
   <main class="container">
     <section class="section">
-      <p style="margin-bottom: 12px;"><a href="shop.html" class="view-all">← Back to Shop</a></p>
+      <p style="margin-bottom: 12px;"><a href="catalog-results.html" class="view-all">← Back to Shop</a></p>
       <div class="detail-layout" id="productDetail"></div>
     </section>
   </main>
@@ -97,33 +97,36 @@
       <div>
         <h4>Quick Links</h4>
         <a href="index.html">Home</a>
-        <a href="shop.html">Shop Catalog</a>
+        <a href="catalog-results.html">Shop Catalog</a>
         <a href="cart.html">Shopping Cart</a>
         <a href="login.html">Sign In</a>
       </div>
       <div>
         <h4>Categories</h4>
-        <a href="shop.html?category=audio">Audio & Buds</a>
-        <a href="shop.html?category=chargers">Chargers & Power</a>
-        <a href="shop.html?category=wearables">Smartwatches</a>
-        <a href="shop.html?category=gaming">Gaming Gear</a>
+        <a href="catalog-results.html?category=audio">Audio & Buds</a>
+        <a href="catalog-results.html?category=chargers">Chargers & Power</a>
+        <a href="catalog-results.html?category=wearables">Smartwatches</a>
+        <a href="catalog-results.html?category=gaming">Gaming Gear</a>
       </div>
     </div>
   </footer>
 
-  <script src="js/products.js"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const id = Number(params.get("id"));
-      const product = ELECTRONICS_PRODUCTS.find((p) => p.id === id) || ELECTRONICS_PRODUCTS[0];
+      const catalog = Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [];
+      const product = catalog.find((p) => Number(p.id) === id) || catalog[0];
       const container = document.getElementById("productDetail");
+
+      if (!product || !container) return;
 
       let qty = 1;
 
       const thumb = document.createElement("div");
       thumb.className = "detail-thumb";
-      thumb.textContent = product.icon;
+      thumb.textContent = product.icon || "⚡";
 
       const info = document.createElement("div");
 
@@ -131,17 +134,17 @@
       catTag.className = "flash-badge";
       catTag.style.display = "inline-block";
       catTag.style.marginBottom = "8px";
-      catTag.textContent = product.categoryLabel;
+      catTag.textContent = product.categoryLabel || "Electronics";
 
       const title = document.createElement("h1");
       title.style.fontSize = "22px";
       title.style.marginBottom = "6px";
-      title.textContent = product.name;
+      title.textContent = product.name || "";
 
       const meta = document.createElement("p");
       meta.className = "meta-row";
       meta.style.marginBottom = "12px";
-      meta.textContent = product.rating + " • " + product.sold + " • Warranty Included";
+      meta.textContent = (product.rating || "★ 4.8") + " • " + (product.sold || "In Stock") + " • Warranty Included";
 
       const priceRow = document.createElement("div");
       priceRow.className = "price-row";
@@ -163,7 +166,7 @@
       const desc = document.createElement("p");
       desc.style.color = "var(--muted)";
       desc.style.fontSize = "14px";
-      desc.textContent = product.desc;
+      desc.textContent = product.desc || "";
 
       const qtyBox = document.createElement("div");
       qtyBox.className = "qty-box";
