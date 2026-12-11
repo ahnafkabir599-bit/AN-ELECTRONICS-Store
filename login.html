@@ -199,7 +199,37 @@
 
   <script src="js/products.js?v=41"></script>
   <script>
+    function isAlreadyLoggedInOnAuthPage() {
+      if (typeof isUserAuthenticated === "function") {
+        try {
+          if (isUserAuthenticated() === true) return true;
+        } catch {}
+      }
+      try {
+        const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        return Boolean(session && session.loggedIn === true);
+      } catch {
+        return false;
+      }
+    }
+
+    function redirectAuthenticatedUserToHome() {
+      if (isAlreadyLoggedInOnAuthPage()) {
+        window.location.replace("index.html");
+        return true;
+      }
+      return false;
+    }
+
+    redirectAuthenticatedUserToHome();
+
+    window.addEventListener("pageshow", () => {
+      redirectAuthenticatedUserToHome();
+    });
+
     document.addEventListener("DOMContentLoaded", () => {
+      if (redirectAuthenticatedUserToHome()) return;
+
       const form = document.getElementById("loginForm");
       const emailInput = document.getElementById("loginEmail");
       const passwordInput = document.getElementById("loginPassword");
@@ -307,7 +337,11 @@
 
         showToast("Signed in successfully.");
         setTimeout(() => {
-          replacePage(returnTo || "index.html");
+          if (!returnTo || returnTo === "index.html") {
+            window.location.replace("index.html");
+          } else {
+            window.location.replace(returnTo);
+          }
         }, 350);
       });
     });
