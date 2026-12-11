@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Recent Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .recent-order-card {
       padding: 13px;
@@ -47,19 +47,37 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async () => {
+    async function renderPersonalRecentOrders() {
       const listEl = document.getElementById("recentCompletedList");
+      if (!listEl) return;
+
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+      if (!authed || !identity.key) {
+        listEl.innerHTML =
+          '<div class="recent-order-card">' +
+            '<div class="meta-row" style="font-size:12.5px; margin-bottom:8px;">Sign in to view completed orders for your account.</div>' +
+            '<a href="login.html" class="btn-primary" style="display:inline-block; text-decoration:none; padding:7px 14px; font-size:12px;">Sign In</a>' +
+          "</div>";
+        return;
+      }
+
       const orders = await fetchCustomerOrders();
-      const completed = orders
-        .filter((o) => o.stage === "delivered")
-        .sort((a, b) => Number(a.createdAtMs || 0) - Number(b.createdAtMs || 0));
+      const completed = (Array.isArray(orders) ? orders : [])
+        .filter(
+          (o) =>
+            o.stage === "delivered" &&
+            (typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true)
+        )
+        .sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
 
       if (completed.length === 0) {
-        listEl.innerHTML = '<div class="meta-row">No completed orders yet.</div>';
+        listEl.innerHTML = '<div class="meta-row">No orders found for your account</div>';
         return;
       }
 
@@ -92,7 +110,13 @@
 
         listEl.appendChild(card);
       });
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderPersonalRecentOrders);
+    window.addEventListener("pageshow", renderPersonalRecentOrders);
+    window.addEventListener("storage", renderPersonalRecentOrders);
+    window.addEventListener("an:session-changed", renderPersonalRecentOrders);
+    window.addEventListener("an:orders-updated", renderPersonalRecentOrders);
   </script>
 </body>
 </html>
