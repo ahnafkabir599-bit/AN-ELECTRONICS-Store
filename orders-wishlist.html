@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Wishlist — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .wish-row {
       display: flex;
@@ -40,14 +40,33 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
     async function loadWishlistPage() {
       const listEl = document.getElementById("customerWishlistList");
       const countEl = document.getElementById("wishTotalCount");
-      const items = await fetchUserWishlist();
+      if (!listEl || !countEl) return;
+
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+      if (!authed || !identity.key) {
+        countEl.textContent = "0";
+        listEl.innerHTML =
+          '<div class="wish-row">' +
+            '<div class="meta-row" style="font-size:12.5px;">Sign in to view your personal wishlist.</div>' +
+            '<a href="login.html" class="btn-primary" style="text-decoration:none; padding:6px 12px; font-size:12px;">Sign In</a>' +
+          "</div>";
+        return;
+      }
+
+      const rawItems = await fetchUserWishlist();
+      const items = (Array.isArray(rawItems) ? rawItems : []).filter((item) => {
+        const owner = String(item.customerEmail || item.userEmail || item.userId || "").trim().toLowerCase();
+        return !owner || owner === identity.key || (identity.email && owner === identity.email);
+      });
 
       countEl.textContent = String(items.length);
       if (items.length === 0) {
@@ -89,6 +108,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", loadWishlistPage);
+    window.addEventListener("an:session-changed", loadWishlistPage);
+    window.addEventListener("storage", loadWishlistPage);
   </script>
 </body>
 </html>
