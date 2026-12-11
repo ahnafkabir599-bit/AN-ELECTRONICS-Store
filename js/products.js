@@ -113,6 +113,11 @@ const ELECTRONICS_PRODUCTS = [
   }
 ];
 
+const ORDERS_STORAGE_PREFIX = "anElectronicsOrders_v2__";
+const NOTIFICATIONS_STORAGE_PREFIX = "anElectronicsNotifications_v2__";
+const LEGACY_SHARED_ORDERS_KEY = "anElectronicsOrders";
+const LEGACY_SHARED_NOTIFICATIONS_KEY = "anElectronicsNotifications";
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -214,7 +219,293 @@ function getActiveSession() {
 
 function isUserAuthenticated() {
   const session = getActiveSession();
-  return Boolean(session && session.loggedIn === true && session.email);
+  return Boolean(session && session.loggedIn === true && (session.email || session.uid || session.userId));
+}
+
+function getCurrentUserIdentity() {
+  const session = getActiveSession();
+  if (!session || session.loggedIn !== true) {
+    return { uid: "", email: "", name: "", key: "" };
+  }
+  const email = String(session.email || "").trim().toLowerCase();
+  const uid = String(session.uid || session.userId || email || "").trim();
+  const name = String(session.name || "").trim();
+  const key = (email || uid).toLowerCase();
+  return { uid, email, name, key };
+}
+
+function getUserScopedKey(prefix, userKey = "") {
+  const resolvedKey = String(userKey || getCurrentUserIdentity().key || "").trim().toLowerCase();
+  return resolvedKey ? prefix + encodeURIComponent(resolvedKey) : "";
+}
+
+/* Purge shared/unscoped legacy caches so different accounts never leak data */
+function purgeLegacySharedAccountCache() {
+  try {
+    localStorage.removeItem(LEGACY_SHARED_ORDERS_KEY);
+    localStorage.removeItem(LEGACY_SHARED_NOTIFICATIONS_KEY);
+    sessionStorage.removeItem("anActiveUserOrdersCache");
+    sessionStorage.removeItem("anActiveUserNotificationsCache");
+  } catch {}
+}
+
+function clearAccountScopedCache(userKey = "") {
+  purgeLegacySharedAccountCache();
+  const targetKey = String(userKey || "").trim().toLowerCase();
+  if (targetKey) {
+    try {
+      localStorage.removeItem(getUserScopedKey(ORDERS_STORAGE_PREFIX, targetKey));
+      localStorage.removeItem(getUserScopedKey(NOTIFICATIONS_STORAGE_PREFIX, targetKey));
+    } catch {}
+  }
+  try {
+    sessionStorage.removeItem("anLastOrderId");
+  } catch {}
+}
+
+function setActiveSession(nextSession) {
+  const prev = getActiveSession();
+  const prevKey = prev ? String(prev.email || prev.uid || prev.userId || "").trim().toLowerCase() : "";
+  const nextKey = nextSession ? String(nextSession.email || nextSession.uid || nextSession.userId || "").trim().toLowerCase() : "";
+
+  if (prevKey && nextKey && prevKey !== nextKey) {
+    clearAccountScopedCache(prevKey);
+  }
+  purgeLegacySharedAccountCache();
+
+  if (nextSession) {
+    localStorage.setItem("anStoreSession", JSON.stringify(nextSession));
+  } else {
+    localStorage.removeItem("anStoreSession");
+  }
+  window.dispatchEvent(new CustomEvent("an:session-changed", { detail: { prevKey, nextKey } }));
+}
+
+function orderBelongsToUser(order, identity = getCurrentUserIdentity()) {
+  if (!order || !identity || !identity.key) return false;
+  const orderEmail = String(order.userEmail || order.customerEmail || order.email || "").trim().toLowerCase();
+  const orderUid = String(order.userId || order.uid || "").trim().toLowerCase();
+  const idEmail = String(identity.email || "").trim().toLowerCase();
+  const idUid = String(identity.uid || "").trim().toLowerCase();
+
+  if (idUid && orderUid && idUid === orderUid) return true;
+  if (idEmail && orderEmail && idEmail === orderEmail) return true;
+  if (idEmail && orderUid && idEmail === orderUid) return true;
+  if (idUid && orderEmail && idUid === orderEmail) return true;
+  return false;
+}
+
+function getUserOrders(userKey = "") {
+  purgeLegacySharedAccountCache();
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key) return [];
+
+  const storageKey = getUserScopedKey(ORDERS_STORAGE_PREFIX, identity.key);
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((o) => orderBelongsToUser(o, identity));
+  } catch {
+    return [];
+  }
+}
+
+function saveUserOrders(orders, userKey = "") {
+  purgeLegacySharedAccountCache();
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key) return;
+
+  const storageKey = getUserScopedKey(ORDERS_STORAGE_PREFIX, identity.key);
+  const ownedOnly = (Array.isArray(orders) ? orders : []).map((o) => ({
+    ...o,
+    userId: o.userId || identity.uid || identity.key,
+    userEmail: o.userEmail || identity.email || (identity.key.includes("@") ? identity.key : ""),
+    customerEmail: o.customerEmail || identity.email || ""
+  })).filter((o) => orderBelongsToUser(o, identity));
+
+  localStorage.setItem(storageKey, JSON.stringify(ownedOnly));
+  window.dispatchEvent(new CustomEvent("an:orders-updated", { detail: { userKey: identity.key } }));
+}
+
+function createUserOrder(orderInput = {}) {
+  const identity = getCurrentUserIdentity();
+  if (!identity.key) {
+    throw new Error("You must be logged in to place an order.");
+  }
+
+  const orderId = String(orderInput.orderId || "ANE-" + Math.floor(100000 + Math.random() * 900000));
+  const now = Date.now();
+  const newOrder = {
+    ...orderInput,
+    orderId,
+    userId: identity.uid || identity.key,
+    userEmail: identity.email || (identity.key.includes("@") ? identity.key : ""),
+    customerEmail: identity.email || "",
+    stage: orderInput.stage || "pending",
+    status: orderInput.status || "Pending",
+    deliveryStatus: orderInput.deliveryStatus || "Processing",
+    createdAt: orderInput.createdAt || new Date(now).toLocaleString(),
+    createdAtMs: Number(orderInput.createdAtMs || now),
+    updatedAtMs: now
+  };
+
+  const currentOrders = getUserOrders(identity.key);
+  currentOrders.unshift(newOrder);
+  saveUserOrders(currentOrders, identity.key);
+
+  pushUserNotification(
+    {
+      title: "Order Placed (" + orderId + ")",
+      message: "Your order of " + formatPrice(newOrder.totalAmount || 0) + " is now " + newOrder.status + ".",
+      type: "order",
+      orderId
+    },
+    identity.key
+  );
+
+  return newOrder;
+}
+
+function updateUserOrder(orderId, patch = {}, userKey = "") {
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key || !orderId) return false;
+
+  const orders = getUserOrders(identity.key);
+  let updated = false;
+  const next = orders.map((o) => {
+    if (String(o.orderId) !== String(orderId) || !orderBelongsToUser(o, identity)) return o;
+    updated = true;
+    return {
+      ...o,
+      ...patch,
+      userId: o.userId || identity.uid || identity.key,
+      userEmail: o.userEmail || identity.email || "",
+      updatedAtMs: Date.now()
+    };
+  });
+
+  if (updated) {
+    saveUserOrders(next, identity.key);
+  }
+  return updated;
+}
+
+function notificationBelongsToUser(notif, identity = getCurrentUserIdentity()) {
+  if (!notif || !identity || !identity.key) return false;
+  const recipientId = String(notif.recipientId || notif.userId || notif.userEmail || notif.email || "").trim().toLowerCase();
+  if (!recipientId || recipientId === "all" || recipientId === "global" || recipientId === "*") {
+    return false;
+  }
+  const idEmail = String(identity.email || "").trim().toLowerCase();
+  const idUid = String(identity.uid || "").trim().toLowerCase();
+  return (idUid && recipientId === idUid) || (idEmail && recipientId === idEmail);
+}
+
+function getUserNotifications(userKey = "") {
+  purgeLegacySharedAccountCache();
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key) return [];
+
+  const storageKey = getUserScopedKey(NOTIFICATIONS_STORAGE_PREFIX, identity.key);
+  try {
+    const raw = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw.filter((n) => notificationBelongsToUser(n, identity));
+  } catch {
+    return [];
+  }
+}
+
+function saveUserNotifications(notifications, userKey = "") {
+  purgeLegacySharedAccountCache();
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key) return;
+
+  const storageKey = getUserScopedKey(NOTIFICATIONS_STORAGE_PREFIX, identity.key);
+  const owned = (Array.isArray(notifications) ? notifications : [])
+    .map((n) => ({
+      ...n,
+      recipientId: identity.email || identity.uid || identity.key,
+      userId: identity.uid || identity.key,
+      userEmail: identity.email || ""
+    }))
+    .filter((n) => notificationBelongsToUser(n, identity));
+
+  localStorage.setItem(storageKey, JSON.stringify(owned));
+  window.dispatchEvent(new CustomEvent("an:notifications-updated", { detail: { userKey: identity.key } }));
+  updateNotificationBadge();
+}
+
+function pushUserNotification(notifInput = {}, userKey = "") {
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key) return null;
+
+  const now = Date.now();
+  const item = {
+    id: notifInput.id || ("notif_" + now + "_" + Math.floor(Math.random() * 1000)),
+    title: String(notifInput.title || "Account Update"),
+    message: String(notifInput.message || ""),
+    type: String(notifInput.type || "account"),
+    orderId: notifInput.orderId ? String(notifInput.orderId) : "",
+    read: Boolean(notifInput.read === true),
+    recipientId: identity.email || identity.uid || identity.key,
+    userId: identity.uid || identity.key,
+    userEmail: identity.email || "",
+    createdAt: notifInput.createdAt || new Date(now).toLocaleString(),
+    createdAtMs: Number(notifInput.createdAtMs || now)
+  };
+
+  const list = getUserNotifications(identity.key);
+  list.unshift(item);
+  saveUserNotifications(list, identity.key);
+  return item;
+}
+
+function markUserNotificationRead(notifId, userKey = "") {
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key || !notifId) return;
+
+  const list = getUserNotifications(identity.key).map((n) =>
+    String(n.id) === String(notifId) ? { ...n, read: true } : n
+  );
+  saveUserNotifications(list, identity.key);
+}
+
+function markAllUserNotificationsRead(userKey = "") {
+  const identity = userKey
+    ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
+    : getCurrentUserIdentity();
+  if (!identity.key) return;
+
+  const list = getUserNotifications(identity.key).map((n) => ({ ...n, read: true }));
+  saveUserNotifications(list, identity.key);
+}
+
+function getUnreadNotificationCount(userKey = "") {
+  if (!isUserAuthenticated()) return 0;
+  return getUserNotifications(userKey).filter((n) => !n.read).length;
+}
+
+function updateNotificationBadge() {
+  const count = getUnreadNotificationCount();
+  const badge = document.getElementById("notificationCount") || document.getElementById("anFixedNotificationBadge");
+  if (!badge) return;
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? "inline-flex" : "none";
 }
 
 function getProfileDeliveryInfo() {
@@ -262,6 +553,7 @@ function getProfileDeliveryInfo() {
     phone: cleanPhone || "Not set",
     address: cleanAddress || "Not set",
     email: activeEmail,
+    uid: String((session && (session.uid || session.userId)) || activeEmail || ""),
     hasCompleteDeliveryInfo: Boolean(cleanName && cleanPhone && cleanAddress)
   };
 }
@@ -271,23 +563,37 @@ function replacePage(url) {
 }
 
 function signOutToLogin() {
-  const session = getActiveSession();
-  if (session) {
+  const prev = getActiveSession();
+  const prevKey = prev ? String(prev.email || prev.uid || prev.userId || "").trim().toLowerCase() : "";
+
+  purgeLegacySharedAccountCache();
+  try {
+    sessionStorage.clear();
+  } catch {}
+
+  if (prev) {
     localStorage.setItem(
       "anStoreSession",
       JSON.stringify({
-        ...session,
+        ...prev,
         loggedIn: false
       })
     );
   } else {
     localStorage.removeItem("anStoreSession");
   }
+
+  updateNotificationBadge();
+  window.dispatchEvent(new CustomEvent("an:session-changed", { detail: { prevKey, nextKey: "", loggedOut: true } }));
   window.location.replace("login.html");
 }
 
 function enforceSessionGuard(protectedPage = false) {
   const authed = isUserAuthenticated();
+  if (!authed) {
+    purgeLegacySharedAccountCache();
+    updateNotificationBadge();
+  }
   if (protectedPage && !authed) {
     if (hasRegisteredAccount()) {
       window.location.replace("login.html");
@@ -315,11 +621,20 @@ function clearHomeSearchInput() {
 }
 
 window.addEventListener("pageshow", () => {
+  purgeLegacySharedAccountCache();
   clearHomeSearchInput();
+  updateNotificationBadge();
   const file = (window.location.pathname.split("/").pop() || "").toLowerCase();
   if (file === "profile.html" || file === "edit-profile.html") {
     enforceSessionGuard(true);
   }
+});
+
+window.addEventListener("storage", () => {
+  purgeLegacySharedAccountCache();
+  updateCartBadge(false);
+  updateNotificationBadge();
+  renderRecentOrderBox("recentOrderBox");
 });
 
 function injectAmbientSparks() {
@@ -465,6 +780,7 @@ function injectScreenPinnedDock() {
         "</a>" +
         '<a href="alerts-feed.html" class="dock-item' + notifActive + '" aria-label="Notifications">' +
           '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' +
+          '<span class="dock-badge" id="notificationCount" style="display:none;">0</span>' +
         "</a>" +
         '<a href="cart.html" class="dock-item' + cartActive + '" aria-label="Cart">' +
           '<svg viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3.5h2.7l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.4-1.1L21 7.5H6"/></svg>' +
@@ -474,6 +790,7 @@ function injectScreenPinnedDock() {
     "</div>";
 
   document.body.appendChild(dock);
+  updateNotificationBadge();
 }
 
 function initSearchForms() {
@@ -500,15 +817,14 @@ function renderRecentOrderBox(containerId = "recentOrderBox") {
   const box = document.getElementById(containerId);
   if (!box) return;
 
-  let orders = [];
-  try {
-    orders = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-  } catch {
-    orders = [];
+  if (!isUserAuthenticated()) {
+    box.innerHTML = '<div class="meta-row" style="font-size:12.5px;">Sign in to view orders for your account.</div>';
+    return;
   }
 
+  const orders = getUserOrders();
   if (!Array.isArray(orders) || orders.length === 0) {
-    box.innerHTML = '<div class="meta-row" style="font-size:12.5px;">No recent orders yet.</div>';
+    box.innerHTML = '<div class="meta-row" style="font-size:12.5px;">No orders found for your account</div>';
     return;
   }
 
@@ -525,10 +841,12 @@ function renderRecentOrderBox(containerId = "recentOrderBox") {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  purgeLegacySharedAccountCache();
   injectAmbientSparks();
   upgradeHeaderBranding();
   injectScreenPinnedDock();
   updateCartBadge(false);
+  updateNotificationBadge();
   initSearchForms();
   clearHomeSearchInput();
   renderRecentOrderBox("recentOrderBox");
