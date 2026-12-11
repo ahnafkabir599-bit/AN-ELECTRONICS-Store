@@ -5,6 +5,152 @@
   // Leaves empty by default so it uses instant local store/order/review assistance out of the box.
   const AI_CHAT_ENDPOINT = "";
 
+  const ACTIVE_ORDER_KEY = "anActiveOrderSession";
+  const COMPLETED_ORDER_KEY = "anCompletedOrderSession";
+
+  /* ---------- NAVIGATION HISTORY & ROUTE GUARDS ---------- */
+
+  function getPageFileName() {
+    const raw = (window.location.pathname || "").split("/").pop() || "index.html";
+    return raw.split("?")[0].split("#")[0].toLowerCase();
+  }
+
+  function isAuthPage() {
+    const page = getPageFileName();
+    return (
+      page === "login.html" ||
+      page === "register.html" ||
+      page === "signup.html" ||
+      page === "sign-up.html"
+    );
+  }
+
+  function isOrderConfirmationPage() {
+    const page = getPageFileName();
+    return (
+      page.includes("order-confirmation") ||
+      page.includes("order-success") ||
+      page.includes("order-complete") ||
+      page.includes("checkout-success")
+    );
+  }
+
+  function isLoggedInNow() {
+    if (typeof window.isUserAuthenticated === "function") {
+      try {
+        if (window.isUserAuthenticated() === true) return true;
+      } catch {}
+    }
+    try {
+      const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+      return Boolean(session && session.loggedIn === true);
+    } catch {
+      return false;
+    }
+  }
+
+  function replaceWithHome() {
+    try {
+      window.location.replace("index.html");
+    } catch {
+      window.location.href = "index.html";
+    }
+  }
+
+  function setActiveOrderSession(orderData) {
+    try {
+      sessionStorage.removeItem(COMPLETED_ORDER_KEY);
+      sessionStorage.setItem(
+        ACTIVE_ORDER_KEY,
+        JSON.stringify({
+          orderId: (orderData && orderData.orderId) || "",
+          createdAtMs: Date.now()
+        })
+      );
+    } catch {}
+  }
+
+  function markOrderCompleted() {
+    try {
+      sessionStorage.removeItem(ACTIVE_ORDER_KEY);
+      sessionStorage.setItem(
+        COMPLETED_ORDER_KEY,
+        JSON.stringify({ completedAtMs: Date.now() })
+      );
+    } catch {}
+  }
+
+  function hasValidOrderConfirmationSession() {
+    try {
+      if (sessionStorage.getItem(COMPLETED_ORDER_KEY)) return false;
+
+      const activeRaw = sessionStorage.getItem(ACTIVE_ORDER_KEY);
+      if (activeRaw) {
+        const parsed = JSON.parse(activeRaw);
+        if (parsed && (parsed.orderId || parsed.createdAtMs)) return true;
+      }
+
+      const lastOrder =
+        sessionStorage.getItem("anLastPlacedOrder") ||
+        localStorage.getItem("anLastPlacedOrder");
+      return Boolean(lastOrder && lastOrder.trim());
+    } catch {
+      return false;
+    }
+  }
+
+  function enforceRouteGuards() {
+    if (isAuthPage() && isLoggedInNow()) {
+      replaceWithHome();
+      return;
+    }
+
+    if (isOrderConfirmationPage() && !hasValidOrderConfirmationSession()) {
+      replaceWithHome();
+    }
+  }
+
+  function navigateBackSafely(fallbackUrl = "index.html") {
+    const page = getPageFileName();
+    if (page === "index.html" || page === "") {
+      return;
+    }
+
+    if (isAuthPage() || isOrderConfirmationPage()) {
+      replaceWithHome();
+      return;
+    }
+
+    const ref = document.referrer || "";
+    const sameOriginRef = ref && ref.startsWith(window.location.origin);
+    const refLower = ref.toLowerCase();
+    const cameFromTerminalScreen =
+      refLower.includes("login.html") ||
+      refLower.includes("register.html") ||
+      refLower.includes("signup.html") ||
+      refLower.includes("order-confirmation") ||
+      refLower.includes("order-success") ||
+      refLower.includes("order-complete") ||
+      refLower.includes("checkout");
+
+    if (window.history.length > 1 && sameOriginRef && !cameFromTerminalScreen) {
+      window.history.back();
+      return;
+    }
+
+    window.location.href = fallbackUrl;
+  }
+
+  // Run route guards immediately before rendering UI
+  enforceRouteGuards();
+
+  window.anReplaceWithHome = replaceWithHome;
+  window.anSetActiveOrderSession = setActiveOrderSession;
+  window.anMarkOrderCompleted = markOrderCompleted;
+  window.anNavigateBack = navigateBackSafely;
+
+  /* ---------- UNIFIED SHELL & AI ASSISTANT ---------- */
+
   const SVG_ICONS = {
     menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
     close: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
@@ -576,7 +722,20 @@
     });
   }
 
+  function bindSafeBackLinks() {
+    document.querySelectorAll("[data-nav-back]").forEach((el) => {
+      if (el.dataset.anBackBound === "true") return;
+      el.dataset.anBackBound = "true";
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        const fallback = el.getAttribute("href") || "index.html";
+        navigateBackSafely(fallback);
+      });
+    });
+  }
+
   function mountUnifiedShell() {
+    enforceRouteGuards();
     injectGlobalShellStyles();
 
     // Remove any legacy site-header, site-footer, or duplicate docks to keep layout uniform
@@ -685,6 +844,8 @@
       updateShellCartBadge();
       updateShellNotificationBadge();
     }
+
+    bindSafeBackLinks();
   }
 
   window.updateShellCartBadge = updateShellCartBadge;
@@ -699,12 +860,14 @@
   }
 
   window.addEventListener("pageshow", () => {
+    enforceRouteGuards();
     resetAiConversationForSession();
     updateShellCartBadge();
     updateShellNotificationBadge();
   });
 
   window.addEventListener("storage", () => {
+    enforceRouteGuards();
     resetAiConversationForSession();
     updateShellCartBadge();
     updateShellNotificationBadge();
@@ -712,6 +875,7 @@
 
   window.addEventListener("an:notifications-updated", updateShellNotificationBadge);
   window.addEventListener("an:session-changed", () => {
+    enforceRouteGuards();
     resetAiConversationForSession();
     updateShellNotificationBadge();
   });
