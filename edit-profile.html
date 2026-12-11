@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Edit Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     @keyframes editCardIn {
       0% {
@@ -146,6 +146,15 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
+    .field textarea.edit-address-box {
+      min-height: 54px;
+      line-height: 1.45;
+      resize: none;
+      overflow: hidden;
+      field-sizing: content;
+      touch-action: manipulation;
+    }
+
     .field input:focus,
     .field textarea:focus {
       border-color: var(--accent);
@@ -162,7 +171,6 @@
       </div>
 
       <form id="editProfileForm">
-        <!-- Add / Change / Remove Profile Picture -->
         <div class="avatar-picker-box">
           <div class="avatar-preview-circle" id="avatarPreviewBox"></div>
           <div class="avatar-picker-actions">
@@ -193,7 +201,7 @@
 
         <div class="field">
           <label for="editAddress">Delivery Address</label>
-          <textarea id="editAddress" rows="3" placeholder="House, road, area, city" required></textarea>
+          <textarea id="editAddress" class="edit-address-box" rows="2" placeholder="House, road, area, city" required></textarea>
         </div>
 
         <button type="submit" class="btn-primary" style="width:100%;">Save &amp; Update Profile</button>
@@ -203,20 +211,46 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
+    const MAX_ADDRESS_WORDS = 150;
+
+    function clampToMaxWords(text, maxWords) {
+      const str = String(text ?? "");
+      const matches = str.match(/\S+/g);
+      if (!matches || matches.length <= maxWords) return str;
+      let wordCount = 0;
+      let cutIndex = str.length;
+      const tokenRegex = /\S+/g;
+      let match;
+      while ((match = tokenRegex.exec(str)) !== null) {
+        wordCount += 1;
+        if (wordCount === maxWords) {
+          cutIndex = match.index + match[0].length;
+          break;
+        }
+      }
+      return str.slice(0, cutIndex);
+    }
+
+    function autoGrowAddress(textarea) {
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      textarea.style.height = Math.max(54, textarea.scrollHeight) + "px";
+    }
+
     function loadAvatarMap() {
       try {
-        return JSON.parse(localStorage.getItem("anProfileAvatars") || "{}");
+        return JSON.parse(localStorage.getItem("anProfileAvatars_v2") || "{}");
       } catch {
         return {};
       }
     }
 
     function saveAvatarMap(map) {
-      localStorage.setItem("anProfileAvatars", JSON.stringify(map));
+      localStorage.setItem("anProfileAvatars_v2", JSON.stringify(map));
     }
 
     function compressImageToDataUrl(file, maxSize, callback) {
@@ -251,6 +285,7 @@
       }
 
       const info = getProfileDeliveryInfo();
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { uid: "", key: "" };
       const nameInput = document.getElementById("editName");
       const emailInput = document.getElementById("editEmail");
       const phoneInput = document.getElementById("editPhone");
@@ -263,11 +298,18 @@
       nameInput.value = info.name === "Customer" ? "" : info.name;
       emailInput.value = info.email || "";
       phoneInput.value = info.phone === "Not added yet" ? "" : info.phone;
-      addressInput.value = info.address === "Not added yet" ? "" : info.address;
+      addressInput.value = info.address === "Not added yet" ? "" : clampToMaxWords(info.address, MAX_ADDRESS_WORDS);
+
+      addressInput.addEventListener("input", () => {
+        const clamped = clampToMaxWords(addressInput.value, MAX_ADDRESS_WORDS);
+        if (clamped !== addressInput.value) addressInput.value = clamped;
+        autoGrowAddress(addressInput);
+      });
+      autoGrowAddress(addressInput);
 
       const avatarMap = loadAvatarMap();
-      const initialEmailKey = (info.email || "default").toLowerCase();
-      let currentAvatarUrl = avatarMap[initialEmailKey] || "";
+      const initialEmailKey = (info.email || identity.key || "").toLowerCase();
+      let currentAvatarUrl = initialEmailKey ? avatarMap[initialEmailKey] || "" : "";
 
       function renderPreview() {
         const letter = (nameInput.value.trim() || info.name || "U").charAt(0).toUpperCase();
@@ -306,13 +348,15 @@
         const newName = nameInput.value.trim();
         const newEmail = emailInput.value.trim().toLowerCase();
         const newPhone = phoneInput.value.trim();
-        const newAddress = addressInput.value.trim();
+        const newAddress = clampToMaxWords(addressInput.value, MAX_ADDRESS_WORDS).trim();
+        const uid = String(identity.uid || newEmail).trim();
 
         const users = getRegisteredUsers();
         const idx = users.findIndex((u) => (u.email || "").toLowerCase() === oldEmail);
         if (idx >= 0) {
           users[idx] = {
             ...users[idx],
+            uid: users[idx].uid || uid,
             name: newName,
             email: newEmail,
             phone: newPhone,
@@ -327,7 +371,7 @@
         } catch {
           detailsAll = {};
         }
-        detailsAll[newEmail] = { name: newName, phone: newPhone, address: newAddress };
+        detailsAll[newEmail] = { uid, name: newName, phone: newPhone, address: newAddress };
         if (oldEmail && oldEmail !== newEmail) {
           delete detailsAll[oldEmail];
         }
@@ -344,22 +388,36 @@
         }
         saveAvatarMap(updatedAvatars);
 
-        localStorage.setItem(
-          "anStoreSession",
-          JSON.stringify({
+        if (typeof setActiveSession === "function") {
+          setActiveSession({
+            uid,
             name: newName,
             email: newEmail,
             phone: newPhone,
             address: newAddress,
             loggedIn: true,
             registered: true
-          })
-        );
+          });
+        } else {
+          localStorage.setItem(
+            "anStoreSession",
+            JSON.stringify({
+              uid,
+              name: newName,
+              email: newEmail,
+              phone: newPhone,
+              address: newAddress,
+              loggedIn: true,
+              registered: true
+            })
+          );
+        }
+
         localStorage.setItem(
           "anStoreProfile",
-          JSON.stringify({ name: newName, email: newEmail, phone: newPhone, address: newAddress })
+          JSON.stringify({ uid, name: newName, email: newEmail, phone: newPhone, address: newAddress })
         );
-        localStorage.setItem("anProfileAddress", newAddress);
+        localStorage.removeItem("anProfileAddress");
 
         showToast("Profile updated.");
         setTimeout(() => {
