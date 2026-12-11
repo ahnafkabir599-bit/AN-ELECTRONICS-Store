@@ -109,6 +109,13 @@
         return;
       }
 
+      try {
+        sessionStorage.removeItem("anCompletedOrderSession");
+      } catch {}
+      if (typeof window.anSetActiveOrderSession === "function") {
+        window.anSetActiveOrderSession(draft);
+      }
+
       const user = getCurrentUserIdentity();
       document.getElementById("walletAmountInput").value = String(draft.totalAmount || 0);
 
@@ -152,7 +159,7 @@
         localStorage.removeItem("anElectronicsCart");
         if (window.updateShellCartBadge) window.updateShellCartBadge();
 
-        window.location.href = "order-confirmed.html";
+        window.location.replace("order-confirmed.html");
       });
     });
   </script>
