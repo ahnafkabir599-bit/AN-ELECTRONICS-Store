@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Create Account — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=26" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     @keyframes pureFadeIn {
       0% { opacity: 0; }
@@ -69,7 +69,8 @@
       margin-bottom: 4px;
     }
 
-    .field input {
+    .field input,
+    .field textarea.reg-address-box {
       width: 100%;
       padding: 9.5px 12px;
       border-radius: 10px;
@@ -81,7 +82,17 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .field input:focus {
+    .field textarea.reg-address-box {
+      min-height: 44px;
+      line-height: 1.45;
+      resize: none;
+      overflow: hidden;
+      field-sizing: content;
+      touch-action: manipulation;
+    }
+
+    .field input:focus,
+    .field textarea.reg-address-box:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
@@ -125,7 +136,7 @@
         <h1 class="reg-title">Create Account</h1>
         <a href="index.html" class="view-all" style="font-size:12px;">← Home</a>
       </div>
-      <p class="reg-sub">Fill in your details to register. You can set your delivery address from your profile page.</p>
+      <p class="reg-sub">Fill in your details to register. Your delivery address will be saved to your profile.</p>
 
       <div class="reg-error-msg" id="regErrorMsg" role="alert"></div>
 
@@ -143,6 +154,11 @@
         <div class="field">
           <label for="regPhone">Phone Number</label>
           <input type="tel" id="regPhone" placeholder="e.g. 017XXXXXXXX" required />
+        </div>
+
+        <div class="field">
+          <label for="regAddress">Address</label>
+          <textarea id="regAddress" class="reg-address-box" rows="1" placeholder="Enter your full delivery address"></textarea>
         </div>
 
         <div class="field">
@@ -164,11 +180,51 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=26"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
+    const MAX_ADDRESS_WORDS = 150;
+
+    function clampToMaxWords(text, maxWords) {
+      const str = String(text ?? "");
+      const matches = str.match(/\S+/g);
+      if (!matches || matches.length <= maxWords) {
+        return str;
+      }
+      let wordCount = 0;
+      let cutIndex = str.length;
+      const tokenRegex = /\S+/g;
+      let match;
+      while ((match = tokenRegex.exec(str)) !== null) {
+        wordCount += 1;
+        if (wordCount === maxWords) {
+          cutIndex = match.index + match[0].length;
+          break;
+        }
+      }
+      return str.slice(0, cutIndex);
+    }
+
+    function autoGrowAddressBox(textarea) {
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      textarea.style.height = Math.max(44, textarea.scrollHeight) + "px";
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const form = document.getElementById("registerForm");
       const errorBox = document.getElementById("regErrorMsg");
+      const addressInput = document.getElementById("regAddress");
+
+      if (addressInput) {
+        addressInput.addEventListener("input", () => {
+          const clamped = clampToMaxWords(addressInput.value, MAX_ADDRESS_WORDS);
+          if (clamped !== addressInput.value) {
+            addressInput.value = clamped;
+          }
+          autoGrowAddressBox(addressInput);
+        });
+        autoGrowAddressBox(addressInput);
+      }
 
       function showRegError(msg) {
         errorBox.textContent = msg;
@@ -182,6 +238,8 @@
         const name = document.getElementById("regName").value.trim();
         const email = document.getElementById("regEmail").value.trim().toLowerCase();
         const phone = document.getElementById("regPhone").value.trim();
+        const rawAddress = addressInput ? addressInput.value : "";
+        const address = clampToMaxWords(rawAddress, MAX_ADDRESS_WORDS).trim();
         const password = document.getElementById("regPassword").value;
         const retypePassword = document.getElementById("regRetypePassword").value;
 
@@ -203,6 +261,7 @@
         const users = getRegisteredUsers();
         const existingIndex = users.findIndex((u) => (u.email || "").toLowerCase() === email);
         const existingUser = existingIndex >= 0 ? users[existingIndex] : null;
+        const uid = String((existingUser && (existingUser.uid || existingUser.userId)) || email).trim();
 
         let detailsAll = {};
         try {
@@ -211,10 +270,8 @@
           detailsAll = {};
         }
 
-        const prevDetails = detailsAll[email] || {};
-        const address = prevDetails.address || (existingUser && existingUser.address) || "";
-
         const userRecord = {
+          uid,
           name,
           email,
           phone,
@@ -230,12 +287,13 @@
         saveRegisteredUsers(users);
 
         detailsAll[email] = {
+          uid,
           name,
           phone,
           address
         };
         localStorage.setItem("anStoreProfileDetails", JSON.stringify(detailsAll));
-        localStorage.setItem("anStoreProfile", JSON.stringify({ name, email, phone, address }));
+        localStorage.setItem("anStoreProfile", JSON.stringify({ uid, name, email, phone, address }));
         localStorage.removeItem("anProfileAddress");
 
         sessionStorage.setItem("anRegisteredEmail", email);
