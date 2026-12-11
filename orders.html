@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=45" />
+  <link rel="stylesheet" href="css/style.css?v=46" />
   <style>
     @keyframes ordersCardRise {
       0% {
@@ -346,14 +346,74 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=45"></script>
-  <script src="js/firebase-init.js?v=45"></script>
-  <script src="js/layout-shell.js?v=45"></script>
+  <script src="js/products.js?v=46"></script>
+  <script src="js/firebase-init.js?v=46"></script>
+  <script src="js/layout-shell.js?v=46"></script>
   <script>
+    const REVIEWED_STORAGE_PREFIX = "anReviewedOrderItems_v2__";
+
     let isRefreshingOrders = false;
     let queuedRefreshAfterCurrent = false;
     let refreshOrdersTimer = null;
     let refreshGeneration = 0;
+
+    function buildReviewItemKey(orderId, item) {
+      const prodPart = (item && (item.docId || item.id || item.name)) || "";
+      return String(orderId || "").trim() + "__" + String(prodPart).trim();
+    }
+
+    async function getReviewedItemSet(identity) {
+      const set = new Set();
+      if (!identity || !identity.key) return set;
+
+      const storageKey = REVIEWED_STORAGE_PREFIX + encodeURIComponent(identity.key);
+      try {
+        const arr = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (Array.isArray(arr)) {
+          arr.forEach((k) => set.add(String(k)));
+        }
+      } catch {}
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+        try {
+          const snap = await db
+            .collection("reviews")
+            .where("customerEmail", "==", identity.email || identity.key)
+            .get();
+          snap.docs.forEach((doc) => {
+            const data = doc.data() || {};
+            if (data.orderId) {
+              set.add(
+                buildReviewItemKey(data.orderId, {
+                  docId: data.productDocId,
+                  id: data.productId,
+                  name: data.productName
+                })
+              );
+            }
+          });
+        } catch {}
+      }
+
+      return set;
+    }
+
+    function countUnreviewedDeliveredItems(ordersList, reviewedSet) {
+      const deliveredOrders = (Array.isArray(ordersList) ? ordersList : []).filter(
+        (o) => String((o && o.stage) || "").toLowerCase() === "delivered"
+      );
+      let unreviewed = 0;
+      deliveredOrders.forEach((ord) => {
+        (ord.items || []).forEach((item) => {
+          if (!item) return;
+          const key = buildReviewItemKey(ord.orderId, item);
+          if (!reviewedSet || !reviewedSet.has(key)) {
+            unreviewed += 1;
+          }
+        });
+      });
+      return unreviewed;
+    }
 
     function getCachedWishlistCount(userKey) {
       if (!userKey) return 0;
@@ -391,6 +451,7 @@
       const pending = Math.max(0, Math.floor(Number(counts.pending) || 0));
       const toShip = Math.max(0, Math.floor(Number(counts.toShip) || 0));
       const delivered = Math.max(0, Math.floor(Number(counts.delivered) || 0));
+      const unreviewedReviews = Math.max(0, Math.floor(Number(counts.unreviewedReviews) || 0));
       const wishlist = Math.max(0, Math.floor(Number(counts.wishlist) || 0));
 
       setStatText("totalOrdersStat", total, "");
@@ -398,7 +459,7 @@
       setStatText("completedOrdersStat", delivered, "");
       setStatText("pendingCountText", pending, "order(s)");
       setStatText("toShipCountText", toShip, "order(s)");
-      setStatText("reviewCountText", delivered, "order(s)");
+      setStatText("reviewCountText", unreviewedReviews, "order(s)");
       setStatText("wishlistCountText", wishlist, "product(s)");
       setStatText("recentCountText", delivered, "completed");
     }
@@ -444,7 +505,7 @@
         const loginCtaEl = document.getElementById("ordersLoginCta");
 
         if (!authed || !identity.key) {
-          applyOrderCounts({ total: 0, pending: 0, toShip: 0, delivered: 0, wishlist: 0 });
+          applyOrderCounts({ total: 0, pending: 0, toShip: 0, delivered: 0, unreviewedReviews: 0, wishlist: 0 });
           if (subtitleEl) subtitleEl.textContent = "Sign in to view orders for your account";
           if (noticeEl) noticeEl.classList.add("show");
           if (noticeTextEl) noticeTextEl.textContent = "No orders found for your account — sign in to view your orders.";
@@ -460,7 +521,10 @@
         const cachedWishlist = getCachedWishlistCount(identity.key);
         let rawOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
         let counts = computeStageCounts(rawOrders);
-        applyOrderCounts({ ...counts, wishlist: cachedWishlist });
+        const reviewedSet = await getReviewedItemSet(identity);
+        let unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
+
+        applyOrderCounts({ ...counts, unreviewedReviews: unreviewedCount, wishlist: cachedWishlist });
 
         const [remoteOrders, remoteWishlist] = await Promise.all([
           typeof fetchCustomerOrders === "function"
@@ -478,6 +542,7 @@
             typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
           );
           counts = computeStageCounts(rawOrders);
+          unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
         }
 
         let wishlistCount = cachedWishlist;
@@ -489,7 +554,7 @@
           setCachedWishlistCount(identity.key, wishlistCount);
         }
 
-        applyOrderCounts({ ...counts, wishlist: wishlistCount });
+        applyOrderCounts({ ...counts, unreviewedReviews: unreviewedCount, wishlist: wishlistCount });
 
         if (noticeEl && noticeTextEl) {
           if (counts.total === 0) {
@@ -516,7 +581,12 @@
       if (e.persisted) scheduleOrdersRefresh(120);
     });
     window.addEventListener("storage", (e) => {
-      if (!e.key || e.key.startsWith("anElectronicsOrders") || e.key === "anStoreSession") {
+      if (
+        !e.key ||
+        e.key.startsWith("anElectronicsOrders") ||
+        e.key.startsWith("anReviewedOrderItems") ||
+        e.key === "anStoreSession"
+      ) {
         scheduleOrdersRefresh(250);
       }
     });
