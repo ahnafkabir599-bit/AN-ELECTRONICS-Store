@@ -4,22 +4,80 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Notifications — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
+    @keyframes notifCardRise {
+      0% { opacity: 0; transform: translateY(10px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     .notif-card {
       padding: 13px 14px;
       border-radius: 13px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       margin-bottom: 10px;
+      animation: notifCardRise 0.3s ease both;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .notif-card.unread {
+      border-color: rgba(56, 189, 248, 0.48);
+      background: linear-gradient(155deg, rgba(16, 26, 48, 0.96), rgba(11, 17, 32, 0.98));
+    }
+
+    .notif-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .notif-badge-unread {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .notif-action-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notif-mark-btn {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.12);
+      color: #bae6fd;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .notif-mark-btn:hover {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.22);
     }
   </style>
 </head>
 <body>
   <main class="container">
     <section class="section">
-      <div class="section-header">
-        <h1 class="section-title">Notifications</h1>
+      <div class="section-header" style="gap:8px; flex-wrap:wrap;">
+        <div>
+          <h1 class="section-title">Notifications</h1>
+          <p class="meta-row" id="notifAccountSubtitle" style="font-size:12px; margin-top:2px;">Personal order &amp; account alerts</p>
+        </div>
+        <div class="notif-action-row">
+          <button type="button" class="notif-mark-btn" id="markAllNotifsReadBtn" style="display:none;">Mark all read</button>
+        </div>
       </div>
       <div id="notificationsFeedList"><div class="meta-row">Loading notifications...</div></div>
     </section>
@@ -27,63 +85,154 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", async () => {
+    function buildPersonalOrderNotifications(orders, identity) {
+      if (!Array.isArray(orders) || !identity || !identity.key) return [];
+      return orders
+        .filter((ord) => (typeof orderBelongsToUser === "function" ? orderBelongsToUser(ord, identity) : true))
+        .map((ord) => {
+          const msg =
+            ord.stage === "pending"
+              ? "Order " + ord.orderId + " (" + (ord.paymentMethod || "Payment") + ") is waiting for payment review."
+              : ord.stage === "to_ship"
+                ? "Order " + ord.orderId + " is confirmed and queued in To Ship."
+                : ord.stage === "delivered"
+                  ? "Order " + ord.orderId + " has been delivered. You can write a review."
+                  : ord.stage === "cancelled_refunded"
+                    ? "Order " + ord.orderId + " refund/cancellation has been completed."
+                    : "Order " + ord.orderId + " status updated.";
+          return {
+            id: "ord_" + String(ord.orderId) + "_" + String(ord.stage || ord.status || "active"),
+            title: "Order Update • " + ord.orderId,
+            body: msg,
+            timeMs: Number(ord.updatedAtMs || ord.createdAtMs || 0),
+            createdAt: ord.updatedAt || ord.createdAt || "",
+            read: false,
+            recipientId: identity.email || identity.uid || identity.key
+          };
+        });
+    }
+
+    async function renderPersonalNotifications() {
       const feedEl = document.getElementById("notificationsFeedList");
-      const [orders, notices] = await Promise.all([
-        fetchCustomerOrders(),
-        fetchCloudNotices()
-      ]);
+      const subtitleEl = document.getElementById("notifAccountSubtitle");
+      const markAllBtn = document.getElementById("markAllNotifsReadBtn");
+      if (!feedEl) return;
 
-      const items = [];
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
 
-      orders.forEach((ord) => {
-        const msg =
-          ord.stage === "pending"
-            ? "Order " + ord.orderId + " (" + ord.paymentMethod + ") is waiting for payment review."
-            : ord.stage === "to_ship"
-              ? "Order " + ord.orderId + " is confirmed and queued in To Ship."
-              : ord.stage === "delivered"
-                ? "Order " + ord.orderId + " has been delivered. You can write a review."
-                : ord.stage === "cancelled_refunded"
-                  ? "Order " + ord.orderId + " refund/cancellation has been completed."
-                  : "Order " + ord.orderId + " status updated.";
-        items.push({
-          title: "Order Update • " + ord.orderId,
-          body: msg,
-          timeMs: Number(ord.updatedAtMs || ord.createdAtMs || 0)
+      if (!authed || !identity.key) {
+        if (subtitleEl) subtitleEl.textContent = "Sign in to view notifications for your account";
+        if (markAllBtn) markAllBtn.style.display = "none";
+        feedEl.innerHTML =
+          '<div class="notif-card">' +
+            '<div style="font-size:13.5px; font-weight:800; color:#7dd3fc; margin-bottom:4px;">Sign In Required</div>' +
+            '<div style="font-size:13px; color:#e2e8f0; margin-bottom:10px;">Please sign in to see notifications specific to your account.</div>' +
+            '<a href="login.html" class="notif-mark-btn" style="display:inline-block; text-decoration:none;">Sign In</a>' +
+          "</div>";
+        if (typeof updateNotificationBadge === "function") updateNotificationBadge();
+        return;
+      }
+
+      if (subtitleEl) {
+        subtitleEl.textContent = "Account: " + (identity.email || identity.key);
+      }
+
+      const storedNotifs = typeof getUserNotifications === "function" ? getUserNotifications(identity.key) : [];
+
+      let userOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
+      if (typeof fetchCustomerOrders === "function") {
+        try {
+          const fetched = await fetchCustomerOrders();
+          if (Array.isArray(fetched)) {
+            userOrders = fetched.filter((o) =>
+              typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
+            );
+          }
+        } catch {}
+      }
+
+      const orderNotifs = buildPersonalOrderNotifications(userOrders, identity);
+      const mergedMap = new Map();
+
+      storedNotifs.forEach((n) => {
+        if (typeof notificationBelongsToUser === "function" && !notificationBelongsToUser(n, identity)) {
+          return;
+        }
+        mergedMap.set(String(n.id), {
+          ...n,
+          body: n.body || n.message || "",
+          timeMs: Number(n.timeMs || n.createdAtMs || 0),
+          read: Boolean(n.read === true)
         });
       });
 
-      notices.forEach((n, idx) => {
-        if (!n.text && !n.imageUrl) return;
-        items.push({
-          title: "Notice Board #" + (idx + 1),
-          body: n.text || "New image notice posted on the Home Page Notice Board.",
-          timeMs: Number(n.createdAtMs || 0)
-        });
+      orderNotifs.forEach((on) => {
+        if (!mergedMap.has(String(on.id))) {
+          mergedMap.set(String(on.id), on);
+        }
       });
 
-      items.sort((a, b) => b.timeMs - a.timeMs);
+      const items = Array.from(mergedMap.values()).sort((a, b) => b.timeMs - a.timeMs);
 
       if (items.length === 0) {
-        feedEl.innerHTML = '<div class="meta-row">No notifications yet.</div>';
+        if (markAllBtn) markAllBtn.style.display = "none";
+        feedEl.innerHTML = '<div class="meta-row">No notifications found for your account.</div>';
         return;
+      }
+
+      const hasUnread = items.some((it) => !it.read);
+      if (markAllBtn) {
+        markAllBtn.style.display = hasUnread ? "inline-block" : "none";
+        markAllBtn.onclick = () => {
+          const allMarked = items.map((it) => ({ ...it, read: true }));
+          if (typeof saveUserNotifications === "function") {
+            saveUserNotifications(allMarked, identity.key);
+          }
+          renderPersonalNotifications();
+        };
       }
 
       feedEl.innerHTML = "";
       items.forEach((entry) => {
         const card = document.createElement("div");
-        card.className = "notif-card";
+        card.className = "notif-card" + (entry.read ? "" : " unread");
         card.innerHTML =
-          '<div style="font-size:13.5px; font-weight:800; color:#7dd3fc; margin-bottom:4px;">' + escapeHtml(entry.title) + "</div>" +
-          '<div style="font-size:13px; color:#e2e8f0; line-height:1.45;">' + escapeHtml(entry.body) + "</div>";
+          '<div class="notif-top-row">' +
+            '<div style="font-size:13.5px; font-weight:800; color:#7dd3fc;">' + escapeHtml(entry.title) + "</div>" +
+            (entry.read ? "" : '<span class="notif-badge-unread">New</span>') +
+          "</div>" +
+          '<div style="font-size:13px; color:#e2e8f0; line-height:1.45;">' + escapeHtml(entry.body) + "</div>" +
+          (entry.createdAt
+            ? '<div class="meta-row" style="font-size:11px; margin-top:6px;">' + escapeHtml(entry.createdAt) + "</div>"
+            : "");
+
+        if (!entry.read) {
+          card.style.cursor = "pointer";
+          card.addEventListener("click", () => {
+            const updated = items.map((it) =>
+              String(it.id) === String(entry.id) ? { ...it, read: true } : it
+            );
+            if (typeof saveUserNotifications === "function") {
+              saveUserNotifications(updated, identity.key);
+            }
+            renderPersonalNotifications();
+          });
+        }
+
         feedEl.appendChild(card);
       });
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderPersonalNotifications);
+    window.addEventListener("pageshow", renderPersonalNotifications);
+    window.addEventListener("storage", renderPersonalNotifications);
+    window.addEventListener("an:session-changed", renderPersonalNotifications);
+    window.addEventListener("an:notifications-updated", renderPersonalNotifications);
   </script>
 </body>
 </html>
