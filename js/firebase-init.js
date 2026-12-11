@@ -191,6 +191,7 @@ async function fetchCloudProducts() {
     window.CLOUD_PRODUCTS = list;
     window.PRODUCTS = list;
     window.ELECTRONICS_PRODUCTS = list;
+    window.dispatchEvent(new CustomEvent("an:products-loaded", { detail: { products: list } }));
     return list;
   } catch (err) {
     console.warn("Failed to load Firestore products:", err);
@@ -516,5 +517,4 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
     createdAtMs: Date.now()
   });
   return true;
-  }
-        
+}
