@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=44" />
+  <link rel="stylesheet" href="css/style.css?v=46" />
   <style>
     .scrolling-search-wrap {
       margin-bottom: 12px;
@@ -396,7 +396,7 @@
 <body>
   <main class="container">
     <div class="scrolling-search-wrap">
-      <form class="search-box" id="homeSearchForm">
+      <form class="search-box" data-search-form id="homeSearchForm">
         <input
           type="search"
           name="q"
@@ -460,9 +460,10 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=44"></script>
-  <script src="js/firebase-init.js?v=44"></script>
-  <script src="js/layout-shell.js?v=44"></script>
+  <script src="js/products.js?v=46"></script>
+  <script src="js/firebase-init.js?v=46"></script>
+  <script src="js/layout-shell.js?v=46"></script>
+  <script src="js/search-autocomplete.js?v=46"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
@@ -847,15 +848,17 @@
 
       function renderRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
-        const matches = q
-          ? activeStoreProducts.filter(
-              (p) =>
-                String(p.name || "").toLowerCase().includes(q) ||
-                String(p.desc || "").toLowerCase().includes(q)
-            )
-          : activeStoreProducts.slice(0, 6);
+        if (!q) {
+          suggestTitle.textContent = "Products";
+          suggestList.innerHTML = "";
+          return;
+        }
 
-        suggestTitle.textContent = q ? 'Matching "' + rawQuery.trim() + '"' : "Products";
+        const matches = activeStoreProducts.filter((p) =>
+          String(p.name || "").trim().toLowerCase().startsWith(q)
+        );
+
+        suggestTitle.textContent = 'Matching "' + rawQuery.trim() + '"';
         suggestList.innerHTML = "";
 
         if (matches.length === 0) {
@@ -868,14 +871,8 @@
           row.href = "gear-details.html?id=" + encodeURIComponent(item.id || "");
           row.className = "suggest-item";
 
-          const coverSrc = getProductCoverPhoto(item);
-          const visualHtml = coverSrc
-            ? '<img src="' + escapeHtml(coverSrc) + '" alt="' + escapeHtml(item.name) + '" class="suggest-photo-thumb" loading="lazy" />'
-            : '<span class="meta-row" style="font-size:11px;">No Img</span>';
-
           row.innerHTML =
             '<div class="suggest-left">' +
-              visualHtml +
               "<div>" +
                 '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
                 '<div class="suggest-cat">Qty: ' + Number(item.quantity ?? 0) + "</div>" +
