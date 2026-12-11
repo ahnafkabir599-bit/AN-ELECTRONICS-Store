@@ -10,7 +10,8 @@
     const style = document.createElement("style");
     style.id = "anSearchAutocompleteStyles";
     style.textContent = `
-      [data-search-form] {
+      [data-search-form],
+      form.search-box {
         position: relative;
       }
 
@@ -19,7 +20,7 @@
         top: calc(100% + 6px);
         left: 0;
         right: 0;
-        z-index: 999;
+        z-index: 9999;
         max-height: 240px;
         overflow-y: auto;
         border-radius: 12px;
@@ -97,7 +98,7 @@
     );
   }
 
-  function ensureDropdown(form, input) {
+  function ensureDropdown(form) {
     let dropdown = form.querySelector("." + DROPDOWN_CLASS);
     if (!dropdown) {
       dropdown = document.createElement("div");
@@ -164,7 +165,6 @@
       btn.setAttribute("role", "option");
       btn.textContent = prod.name;
 
-      // Prevent input blur before click fires
       btn.addEventListener("mousedown", (e) => {
         e.preventDefault();
       });
@@ -189,9 +189,8 @@
 
     form.dataset.anAutocompleteBound = "true";
     input.setAttribute("autocomplete", "off");
-    const dropdown = ensureDropdown(form, input);
+    const dropdown = ensureDropdown(form);
 
-    // Rule 1: Clicking or focusing an empty input never opens recommendations
     input.addEventListener("focus", () => {
       if (!String(input.value || "").trim()) {
         closeDropdown(dropdown);
@@ -208,7 +207,6 @@
       renderSuggestions(form, input, dropdown);
     });
 
-    // Rule 2 & 3: Live character-by-character prefix matching, text-only names
     input.addEventListener("input", () => {
       if (!String(input.value || "").trim()) {
         closeDropdown(dropdown);
@@ -241,13 +239,13 @@
 
   function initAllSearchForms() {
     injectAutocompleteStyles();
-    document.querySelectorAll("[data-search-form]").forEach(bindSearchForm);
+    document.querySelectorAll("[data-search-form], form.search-box").forEach(bindSearchForm);
   }
 
   document.addEventListener("DOMContentLoaded", initAllSearchForms);
   window.addEventListener("pageshow", initAllSearchForms);
   window.addEventListener("an:products-loaded", () => {
-    document.querySelectorAll("[data-search-form]").forEach((form) => {
+    document.querySelectorAll("[data-search-form], form.search-box").forEach((form) => {
       const input = form.querySelector(
         "input[name='q'], input[type='search'], input[type='text']"
       );
