@@ -177,6 +177,10 @@
         return;
       }
 
+      try {
+        sessionStorage.removeItem("anCompletedOrderSession");
+      } catch {}
+
       const profileInfo = getProfileDeliveryInfo();
       const user = getCurrentUserIdentity();
       document.getElementById("lockedAddressBox").innerHTML =
@@ -254,9 +258,13 @@
           items: cart
         };
 
+        if (typeof window.anSetActiveOrderSession === "function") {
+          window.anSetActiveOrderSession(draftOrder);
+        }
+
         if (chosenPayment.method === "bKash / Nagad") {
           sessionStorage.setItem("anPendingWalletOrder", JSON.stringify(draftOrder));
-          window.location.href = "wallet-verify.html";
+          window.location.replace("wallet-verify.html");
           return;
         }
 
@@ -272,7 +280,7 @@
         sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
         localStorage.removeItem("anElectronicsCart");
         if (window.updateShellCartBadge) window.updateShellCartBadge();
-        window.location.href = "order-confirmed.html";
+        window.location.replace("order-confirmed.html");
       });
     });
   </script>
