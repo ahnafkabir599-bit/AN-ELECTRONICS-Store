@@ -2,6 +2,9 @@ const ORDERS_STORAGE_PREFIX = "anElectronicsOrders_v2__";
 const NOTIFICATIONS_STORAGE_PREFIX = "anElectronicsNotifications_v2__";
 const LEGACY_SHARED_ORDERS_KEY = "anElectronicsOrders";
 const LEGACY_SHARED_NOTIFICATIONS_KEY = "anElectronicsNotifications";
+const CART_STORAGE_KEY = "anElectronicsCart";
+
+window.__anMemoryCart = Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : [];
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -16,17 +19,59 @@ function formatPrice(amount) {
   return "৳" + Number(amount || 0).toLocaleString();
 }
 
+function sanitizeCartImage(src) {
+  const s = String(src || "").trim();
+  if (!s || s.startsWith("data:") || s.length > 500) return "";
+  return s;
+}
+
 function getCart() {
   try {
-    const parsed = JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        window.__anMemoryCart = parsed;
+        return parsed;
+      }
+    }
+  } catch {}
+
+  try {
+    const sessionRaw = sessionStorage.getItem(CART_STORAGE_KEY);
+    if (sessionRaw !== null) {
+      const parsed = JSON.parse(sessionRaw);
+      if (Array.isArray(parsed)) {
+        window.__anMemoryCart = parsed;
+        return parsed;
+      }
+    }
+  } catch {}
+
+  return Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : [];
 }
 
 function saveCart(cart) {
-  localStorage.setItem("anElectronicsCart", JSON.stringify(cart));
+  const safeCart = (Array.isArray(cart) ? cart : []).map((item) => ({
+    ...item,
+    imageUrl: sanitizeCartImage(item.imageUrl)
+  }));
+
+  window.__anMemoryCart = safeCart;
+
+  try {
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeCart));
+  } catch {
+    try {
+      const minimalCart = safeCart.map(({ imageUrl, ...rest }) => rest);
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(minimalCart));
+    } catch {
+      try {
+        sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeCart));
+      } catch {}
+    }
+  }
+
   updateCartBadge(true);
   if (typeof window.updateShellCartBadge === "function") {
     window.updateShellCartBadge();
@@ -76,39 +121,54 @@ function resolveProductForCart(productOrId) {
 function addToCart(productOrId, qty = 1) {
   const product = resolveProductForCart(productOrId);
   if (!product) {
-    showToast("Unable to add item — product details still loading.");
+    showToast("Product not ready yet. Please try again.");
     return false;
   }
 
   const addQty = Math.max(1, Math.floor(Number(qty) || 1));
-  const hasStockField = product.quantity !== undefined && product.quantity !== null && product.quantity !== "";
-  const maxQty = hasStockField ? Math.max(0, Math.floor(Number(product.quantity) || 0)) : 99;
+  const hasStockField =
+    product.quantity !== undefined &&
+    product.quantity !== null &&
+    product.quantity !== "";
+  const maxQty = hasStockField
+    ? Math.max(0, Math.floor(Number(product.quantity) || 0))
+    : 99;
 
   if (hasStockField && maxQty <= 0) {
     showToast("This item is currently out of stock.");
     return false;
   }
 
-  const coverSrc =
+  const rawCover =
     (Array.isArray(product.images) && product.images[0]) ||
     product.imageUrl ||
     "";
+  const coverSrc = sanitizeCartImage(rawCover);
 
-  const cart = getCart();
-  const existing = cart.find(
+  const cart = getCart().slice();
+  const existingIndex = cart.findIndex(
     (item) =>
       (product.docId && item.docId && String(item.docId) === String(product.docId)) ||
-      (item.id !== undefined && product.id !== undefined && String(item.id) === String(product.id) && item.name === product.name)
+      (item.id !== undefined &&
+        product.id !== undefined &&
+        String(item.id) === String(product.id) &&
+        item.name === product.name)
   );
 
+  const existing = existingIndex >= 0 ? cart[existingIndex] : null;
   const nextQty = (existing ? Number(existing.qty || 1) : 0) + addQty;
+
   if (hasStockField && nextQty > maxQty) {
     showToast("Only " + maxQty + " available in stock.");
     return false;
   }
 
   if (existing) {
-    existing.qty = nextQty;
+    cart[existingIndex] = {
+      ...existing,
+      qty: nextQty,
+      maxQty: hasStockField ? maxQty : existing.maxQty || 99
+    };
   } else {
     cart.push({
       id: product.id ?? product.docId ?? Date.now(),
@@ -117,7 +177,7 @@ function addToCart(productOrId, qty = 1) {
       price: Number(product.price || 0),
       imageUrl: coverSrc,
       icon: product.icon || "⚡",
-      maxQty,
+      maxQty: hasStockField ? maxQty : 99,
       qty: addQty
     });
   }
@@ -596,7 +656,7 @@ window.addEventListener("pageshow", () => {
 });
 
 window.addEventListener("storage", (e) => {
-  if (!e.key || e.key === "anElectronicsCart") {
+  if (!e.key || e.key === CART_STORAGE_KEY) {
     updateCartBadge(false);
   }
   if (!e.key || e.key.startsWith("anElectronicsNotifications") || e.key === "anStoreSession") {
