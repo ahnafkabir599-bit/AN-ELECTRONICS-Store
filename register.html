@@ -184,6 +184,34 @@
   <script>
     const MAX_ADDRESS_WORDS = 150;
 
+    function isAlreadyLoggedInOnRegPage() {
+      if (typeof isUserAuthenticated === "function") {
+        try {
+          if (isUserAuthenticated() === true) return true;
+        } catch {}
+      }
+      try {
+        const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        return Boolean(session && session.loggedIn === true);
+      } catch {
+        return false;
+      }
+    }
+
+    function redirectAuthenticatedUserToHome() {
+      if (isAlreadyLoggedInOnRegPage()) {
+        window.location.replace("index.html");
+        return true;
+      }
+      return false;
+    }
+
+    redirectAuthenticatedUserToHome();
+
+    window.addEventListener("pageshow", () => {
+      redirectAuthenticatedUserToHome();
+    });
+
     function clampToMaxWords(text, maxWords) {
       const str = String(text ?? "");
       const matches = str.match(/\S+/g);
@@ -211,6 +239,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      if (redirectAuthenticatedUserToHome()) return;
+
       const form = document.getElementById("registerForm");
       const errorBox = document.getElementById("regErrorMsg");
       const addressInput = document.getElementById("regAddress");
@@ -301,7 +331,7 @@
 
         showToast("Registration successful. Redirecting to Sign In...");
         setTimeout(() => {
-          replacePage("login.html");
+          window.location.replace("login.html");
         }, 450);
       });
     });
