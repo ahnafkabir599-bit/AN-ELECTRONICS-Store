@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shopping Cart — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=43" />
   <style>
     .cart-photo-thumb {
       width: 56px;
@@ -61,8 +61,8 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=43"></script>
+  <script src="js/layout-shell.js?v=43"></script>
   <script>
     function renderCartPage() {
       const listEl = document.getElementById("cartItemsList");
@@ -91,7 +91,7 @@
 
         const photoHtml = item.imageUrl
           ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="cart-photo-thumb" />'
-          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">No Img</div>';
+          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--muted);">' + escapeHtml(item.icon || "⚡") + "</div>";
 
         row.innerHTML =
           '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
@@ -108,20 +108,22 @@
           "</div>";
 
         row.querySelector('[data-act="dec"]').addEventListener("click", () => {
+          const nextCart = getCart().slice();
           if (qty <= 1) {
-            cart.splice(idx, 1);
+            nextCart.splice(idx, 1);
           } else {
-            cart[idx].qty = qty - 1;
+            nextCart[idx] = { ...nextCart[idx], qty: qty - 1 };
           }
-          saveCart(cart);
+          saveCart(nextCart);
           renderCartPage();
         });
 
         row.querySelector('[data-act="inc"]').addEventListener("click", () => {
+          const nextCart = getCart().slice();
           const maxAllowed = Number(item.maxQty || 999);
           if (qty < maxAllowed) {
-            cart[idx].qty = qty + 1;
-            saveCart(cart);
+            nextCart[idx] = { ...nextCart[idx], qty: qty + 1 };
+            saveCart(nextCart);
             renderCartPage();
           } else {
             showToast("Maximum stock reached.");
@@ -136,6 +138,9 @@
     }
 
     document.addEventListener("DOMContentLoaded", renderCartPage);
+    window.addEventListener("storage", (e) => {
+      if (!e.key || e.key === CART_STORAGE_KEY) renderCartPage();
+    });
   </script>
 </body>
 </html>
