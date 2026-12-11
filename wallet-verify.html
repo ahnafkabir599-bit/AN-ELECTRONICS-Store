@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .wallet-choice-row {
       display: grid;
@@ -88,11 +88,17 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
+      if (!isUserAuthenticated()) {
+        sessionStorage.setItem("anReturnAfterAuth", "wallet-verify.html");
+        window.location.replace("login.html");
+        return;
+      }
+
       let draft = null;
       try {
         draft = JSON.parse(sessionStorage.getItem("anPendingWalletOrder") || "null");
@@ -103,6 +109,7 @@
         return;
       }
 
+      const user = getCurrentUserIdentity();
       document.getElementById("walletAmountInput").value = String(draft.totalAmount || 0);
 
       let selectedWallet = "bKash";
@@ -121,8 +128,14 @@
         const trxId = document.getElementById("walletTrxId").value.trim();
         if (!accountNumber || !trxId) return;
 
+        const ownerEmail = String(draft.userEmail || draft.customerEmail || user.email || "").trim().toLowerCase();
+        const ownerUid = String(draft.userId || user.uid || ownerEmail || user.key).trim();
+
         const pendingOrder = {
           ...draft,
+          userId: ownerUid,
+          userEmail: ownerEmail,
+          customerEmail: ownerEmail,
           paymentMethod: selectedWallet,
           walletAccount: accountNumber,
           trxId,
