@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=42" />
+  <link rel="stylesheet" href="css/style.css?v=44" />
   <style>
     .scrolling-search-wrap {
       margin-bottom: 12px;
@@ -258,6 +258,42 @@
       border-radius: 7px;
       margin-top: 4px;
       touch-action: manipulation;
+      transition: transform 0.14s ease, box-shadow 0.22s ease, filter 0.2s ease, background 0.2s ease;
+    }
+
+    .half-size-product-grid .add-btn:active {
+      transform: scale(0.94);
+    }
+
+    @keyframes cartTapGlow {
+      0% {
+        transform: scale(0.94);
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.85), 0 0 14px rgba(56, 189, 248, 0.75);
+        filter: brightness(1.25);
+      }
+      50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 0 6px rgba(56, 189, 248, 0), 0 0 22px rgba(56, 189, 248, 0.9);
+        filter: brightness(1.32);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(56, 189, 248, 0);
+        filter: brightness(1);
+      }
+    }
+
+    .cart-btn-clicked {
+      animation: cartTapGlow 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 6px rgba(125, 211, 252, 0.95) !important;
+      filter: brightness(1.2) !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cart-btn-clicked {
+        animation: none !important;
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.8) !important;
+      }
     }
 
     .wishlist-card-btn {
@@ -424,15 +460,32 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=42"></script>
-  <script src="js/firebase-init.js?v=42"></script>
-  <script src="js/layout-shell.js?v=42"></script>
+  <script src="js/products.js?v=44"></script>
+  <script src="js/firebase-init.js?v=44"></script>
+  <script src="js/layout-shell.js?v=44"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
     let noticeTimer = null;
     let searchInputDebounce = null;
+
+    function triggerCartButtonFeedback(btn, defaultLabel = "Add to Cart") {
+      if (!btn) return;
+      btn.classList.remove("cart-btn-clicked");
+      void btn.offsetWidth;
+      btn.classList.add("cart-btn-clicked");
+
+      if (btn._feedbackTimer) {
+        clearTimeout(btn._feedbackTimer);
+      }
+
+      btn.textContent = "Added ✓";
+      btn._feedbackTimer = setTimeout(() => {
+        btn.classList.remove("cart-btn-clicked");
+        btn.textContent = defaultLabel;
+      }, 650);
+    }
 
     function initNoticeBoardCarousel(notices) {
       const section = document.getElementById("noticeBoardSection");
@@ -673,7 +726,10 @@
           ev.preventDefault();
           ev.stopPropagation();
           if (typeof addToCart === "function") {
-            addToCart(item, 1);
+            const added = addToCart(item, 1);
+            if (added) {
+              triggerCartButtonFeedback(btn, "Add to Cart");
+            }
           }
         });
       } else {
