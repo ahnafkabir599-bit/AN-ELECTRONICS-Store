@@ -173,7 +173,7 @@ async function fetchCloudProducts() {
   try {
     const snap = await db.collection("products").orderBy("createdAtMs", "desc").get();
     if (snap.empty) return [];
-    return snap.docs.map((doc) => {
+    const list = snap.docs.map((doc) => {
       const data = doc.data() || {};
       const images = normalizeProductImages(data);
       return {
@@ -188,6 +188,10 @@ async function fetchCloudProducts() {
         desc: data.desc || ""
       };
     });
+    window.CLOUD_PRODUCTS = list;
+    window.PRODUCTS = list;
+    window.ELECTRONICS_PRODUCTS = list;
+    return list;
   } catch (err) {
     console.warn("Failed to load Firestore products:", err);
     return [];
@@ -512,5 +516,5 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
     createdAtMs: Date.now()
   });
   return true;
-                               }
-
+  }
+        
