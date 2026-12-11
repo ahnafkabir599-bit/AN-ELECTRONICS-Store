@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Return / Cancellation — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .rc-card {
       padding: 16px;
@@ -64,30 +64,41 @@
           <input type="text" id="rcReasonInput" placeholder="Reason for return/refund or cancellation" />
         </div>
 
-        <button type="submit" class="btn-primary" style="width:100%;">Confirm Request</button>
+        <button type="submit" class="btn-primary" id="rcSubmitBtn" style="width:100%;">Confirm Request</button>
       </form>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("returnCancelForm").addEventListener("submit", async (e) => {
+      const form = document.getElementById("returnCancelForm");
+      const submitBtn = document.getElementById("rcSubmitBtn");
+
+      form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!isUserAuthenticated()) {
+          showToast("Please sign in to submit a return or cancellation request.");
+          return;
+        }
+
         const requestType = document.getElementById("rcTypeSelect").value;
         const orderNumber = document.getElementById("rcOrderNumberInput").value.trim();
         const reason = document.getElementById("rcReasonInput").value.trim();
 
+        submitBtn.disabled = true;
         try {
           await submitReturnCancelRequest({ requestType, orderNumber, reason });
-          e.target.reset();
+          form.reset();
           showToast(requestType + " request sent to Admin.");
         } catch (err) {
           showToast(err.message);
+        } finally {
+          submitBtn.disabled = false;
         }
       });
     });
