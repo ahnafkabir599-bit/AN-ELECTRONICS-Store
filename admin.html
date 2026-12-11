@@ -60,19 +60,20 @@
 
     .admin-tabs {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 7px;
       margin: 14px 0 18px;
     }
 
-    @media (max-width: 480px) {
+    @media (min-width: 600px) {
       .admin-tabs {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
       }
     }
 
     .admin-tab-btn {
-      padding: 9px 6px;
+      position: relative;
+      padding: 9px 8px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -80,6 +81,10 @@
       font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
@@ -98,6 +103,20 @@
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(56, 189, 248, 0.18));
       color: #ffffff;
       box-shadow: 0 4px 14px rgba(56, 189, 248, 0.2);
+    }
+
+    .admin-unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ef4444;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .admin-unread-dot.visible {
+      display: inline-block;
     }
 
     .admin-view {
@@ -234,6 +253,9 @@
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .cloud-product-list {
@@ -286,7 +308,8 @@
       flex-shrink: 0;
     }
 
-    .contact-settings-card {
+    .contact-settings-card,
+    .contract-wallet-card {
       padding: 14px;
       border-radius: 14px;
       background: rgba(20, 27, 45, 0.72);
@@ -299,10 +322,12 @@
       gap: 6px;
       flex-shrink: 0;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .edit-prod-btn,
-    .confirm-action-btn {
+    .confirm-action-btn,
+    .done-wish-btn {
       border: 1px solid rgba(56, 189, 248, 0.45);
       background: rgba(56, 189, 248, 0.16);
       color: #bae6fd;
@@ -315,7 +340,8 @@
     }
 
     .edit-prod-btn:hover,
-    .confirm-action-btn:hover {
+    .confirm-action-btn:hover,
+    .done-wish-btn:hover {
       background: rgba(56, 189, 248, 0.28);
       transform: translateY(-1px);
     }
@@ -389,34 +415,11 @@
       transform: translateY(-2px);
     }
 
+    /* Chats Section: Vertical Column User List Below Chat Box */
     .chat-layout {
       display: flex;
       flex-direction: column;
       gap: 12px;
-    }
-
-    .customer-thread-list {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .customer-pill-btn {
-      padding: 8px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .customer-pill-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.2);
     }
 
     .chat-thread-box {
@@ -465,13 +468,147 @@
       color: var(--text);
       font-size: 13px;
     }
+
+        .customer-thread-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .customer-list-row-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .customer-list-row-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #172136;
+    }
+
+    .customer-list-row-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .customer-row-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .unread-count-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    /* Customers Section */
+    .customer-email-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .customer-email-btn {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .customer-email-btn:hover {
+      border-color: var(--accent);
+      background: #172238;
+    }
+
+    .customer-detail-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      z-index: 10020;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .customer-detail-modal-backdrop.open {
+      display: flex;
+    }
+
+    .customer-detail-modal {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.98), rgba(10, 15, 26, 0.99));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      padding: 18px 16px;
+      box-shadow: var(--shadow), var(--shadow-glow);
+    }
+
+    .customer-detail-kv {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.12);
+      font-size: 13px;
+    }
+
+    .customer-detail-kv:last-of-type {
+      border-bottom: none;
+    }
+
+    .customer-detail-label {
+      color: var(--muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .customer-detail-val {
+      color: #f8fafc;
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
   </style>
 </head>
 <body>
   <main class="container">
     <section class="admin-gate-card" id="adminGateCard">
       <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
-      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, notice board, payments, orders, wishlists, requests, and contacts.</p>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, notice board, payments, orders, wishlists, requests, chats, contracts, customers, and contacts.</p>
       <form id="adminGateForm">
         <div class="field">
           <label for="adminPassInput">Admin Passcode</label>
@@ -494,7 +631,12 @@
         <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="wishlistView">Wishlist (<span id="wishCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="rcView">R/C (<span id="rcCountBadge">0</span>)</button>
-        <button type="button" class="admin-tab-btn" data-view="chatsView">Chats</button>
+        <button type="button" class="admin-tab-btn" id="adminChatsTabBtn" data-view="chatsView">
+          <span>Chats</span>
+          <span class="admin-unread-dot" id="adminChatsUnreadDot" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="admin-tab-btn" data-view="bnContractsView">B/N Contracts</button>
+        <button type="button" class="admin-tab-btn" data-view="customersView">Customers (<span id="customersCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="contactsView">Contacts (<span id="contactsCountBadge">0</span>)</button>
       </div>
 
@@ -530,14 +672,9 @@
               <input type="number" id="prodPrice" min="1" placeholder="1990" required />
             </div>
             <div class="field">
-              <label for="prodOldPrice">Old Price (৳)</label>
-              <input type="number" id="prodOldPrice" min="0" placeholder="2500" />
+              <label for="prodQuantity">Stock Quantity (0 = Out of Stock / Wishlist)</label>
+              <input type="number" id="prodQuantity" min="0" value="10" required />
             </div>
-          </div>
-
-          <div class="field">
-            <label for="prodQuantity">Stock Quantity (0 = Out of Stock / Wishlist)</label>
-            <input type="number" id="prodQuantity" min="0" value="10" required />
           </div>
 
           <div class="field">
@@ -603,7 +740,7 @@
 
       <!-- 5. WISHLIST -->
       <div class="admin-view" id="wishlistView">
-        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Products customers added to Wishlist. Tap any product to open its product page.</p>
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Products customers added to Wishlist. Tap any product to open its product page, or click Done to notify the customer.</p>
         <div id="adminWishlistList"></div>
       </div>
 
@@ -616,18 +753,62 @@
       <!-- 7. CHATS -->
       <div class="admin-view" id="chatsView">
         <div class="chat-layout">
-          <div class="customer-thread-list" id="customerThreadList"></div>
           <div class="chat-thread-box" id="adminChatThreadBox">
-            <div class="meta-row">Select a customer conversation above to view and reply.</div>
+            <div class="meta-row">Select a customer conversation below to view and reply.</div>
           </div>
           <form class="chat-reply-form" id="adminReplyForm">
             <input type="text" id="adminReplyInput" placeholder="Write a message to customer..." required />
             <button type="submit" class="btn-primary">Send</button>
           </form>
+          <div style="margin-top:4px;">
+            <div class="meta-row" style="font-weight:700; color:var(--text); margin-bottom:8px;">Customer Accounts</div>
+            <div class="customer-thread-list" id="customerThreadList"></div>
+          </div>
         </div>
       </div>
 
-      <!-- 8. CONTACTS MANAGER -->
+      <!-- 8. B/N CONTRACTS -->
+      <div class="admin-view" id="bnContractsView">
+        <p class="meta-row" style="font-size:12px; margin-bottom:12px;">Configure the bKash and Nagad transaction Type and Account Number displayed in payment instructions on the Wallet Verify page.</p>
+
+        <form id="bnContractsForm">
+          <div class="contract-wallet-card">
+            <strong style="font-size:13.5px; color:#7dd3fc; display:block; margin-bottom:10px;">bKash Contract Details</strong>
+            <div class="field">
+              <label for="bkashContractType">Type (e.g., Send Money, Cash Out, Payment)</label>
+              <input type="text" id="bkashContractType" placeholder="Send Money" required />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="bkashContractNumber">Account Number</label>
+              <input type="tel" id="bkashContractNumber" placeholder="01700000000" required />
+            </div>
+          </div>
+
+          <div class="contract-wallet-card">
+            <strong style="font-size:13.5px; color:#7dd3fc; display:block; margin-bottom:10px;">Nagad Contract Details</strong>
+            <div class="field">
+              <label for="nagadContractType">Type (e.g., Send Money, Cash Out, Payment)</label>
+              <input type="text" id="nagadContractType" placeholder="Send Money" required />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="nagadContractNumber">Account Number</label>
+              <input type="tel" id="nagadContractNumber" placeholder="01800000000" required />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Save B/N Contracts</button>
+        </form>
+      </div>
+
+      <!-- 9. CUSTOMERS -->
+      <div class="admin-view" id="customersView">
+        <p class="meta-row" style="font-size:12px; margin-bottom:12px;">Registered customer email addresses. Select any email to inspect account details and manage password.</p>
+        <div class="customer-email-list" id="adminCustomerEmailList">
+          <div class="meta-row">Loading registered customers...</div>
+        </div>
+      </div>
+
+      <!-- 10. CONTACTS MANAGER -->
       <div class="admin-view" id="contactsView">
         <div class="contact-settings-card">
           <strong style="font-size:14px; display:block; margin-bottom:4px;">Primary Gmail Address</strong>
@@ -683,7 +864,27 @@
     </section>
   </main>
 
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <!-- Customer Detail Modal -->
+  <div class="customer-detail-modal-backdrop" id="customerDetailModalBackdrop" aria-hidden="true">
+    <div class="customer-detail-modal" role="dialog" aria-modal="true" aria-label="Customer Account Details">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+        <strong style="font-size:15px; color:#7dd3fc;">Customer Account Details</strong>
+        <button type="button" class="edit-prod-btn" id="closeCustomerDetailModalBtn">Close</button>
+      </div>
+
+      <div id="customerDetailBody"></div>
+
+      <form id="adminUpdateCustomerPassForm" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(96, 165, 250, 0.15);">
+        <div class="field">
+          <label for="adminCustomerPassInput">Update Login Password</label>
+          <input type="text" id="adminCustomerPassInput" placeholder="Enter new password (min. 6 chars)" required />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;">Save Password</button>
+      </form>
+    </div>
+  </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/products.js?v=41"></script>
   <script src="js/firebase-init.js?v=41"></script>
@@ -693,6 +894,8 @@
     const MAX_PHOTOS = 10;
     const MAX_DESC_WORDS = 200;
     const CONTACTS_LOCAL_KEY = "anStoreContactSettings";
+    const CONTRACTS_LOCAL_KEY = "anStoreBnContracts";
+    const ADMIN_READ_CHATS_KEY = "anAdminReadChatCounts";
 
     const PLATFORM_META = {
       whatsapp: {
@@ -746,7 +949,11 @@
       }
     };
 
+    const SVG_CLOSE_X = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    const SVG_CHEVRON_RIGHT = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
+
     let selectedCustomerEmail = "";
+    let activeCustomerDetailEmail = "";
     let allChatMessages = [];
     let knownOrderIds = new Set();
     let initialOrdersLoaded = false;
@@ -759,6 +966,11 @@
       channels: []
     };
     let editingChannelId = "";
+
+    let bnContractsSettings = {
+      bkash: { type: "Send Money", accountNumber: "01700000000" },
+      nagad: { type: "Send Money", accountNumber: "01800000000" }
+    };
 
     function countWords(text) {
       const trimmed = String(text || "").trim();
@@ -859,8 +1071,267 @@
           btn.classList.add("active");
           const target = document.getElementById(btn.dataset.view);
           if (target) target.classList.add("active");
+
+          if (btn.dataset.view === "customersView") {
+            renderAdminCustomersList();
+          }
         });
       });
+    }
+
+    /* ---------- B/N CONTRACTS MANAGER ---------- */
+    async function loadBnContracts() {
+      try {
+        const local = JSON.parse(localStorage.getItem(CONTRACTS_LOCAL_KEY) || "null");
+        if (local && typeof local === "object") {
+          bnContractsSettings = {
+            bkash: {
+              type: (local.bkash && local.bkash.type) || "Send Money",
+              accountNumber: (local.bkash && local.bkash.accountNumber) || "01700000000"
+            },
+            nagad: {
+              type: (local.nagad && local.nagad.type) || "Send Money",
+              accountNumber: (local.nagad && local.nagad.accountNumber) || "01800000000"
+            }
+          };
+        }
+      } catch {}
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          const snap = await db.collection("storeSettings").doc("bnContracts").get();
+          if (snap.exists) {
+            const data = snap.data() || {};
+            bnContractsSettings = {
+              bkash: {
+                type: (data.bkash && data.bkash.type) || bnContractsSettings.bkash.type,
+                accountNumber: (data.bkash && data.bkash.accountNumber) || bnContractsSettings.bkash.accountNumber
+              },
+              nagad: {
+                type: (data.nagad && data.nagad.type) || bnContractsSettings.nagad.type,
+                accountNumber: (data.nagad && data.nagad.accountNumber) || bnContractsSettings.nagad.accountNumber
+              }
+            };
+            localStorage.setItem(CONTRACTS_LOCAL_KEY, JSON.stringify(bnContractsSettings));
+          }
+        } catch {}
+      }
+
+      const bTypeEl = document.getElementById("bkashContractType");
+      const bNumEl = document.getElementById("bkashContractNumber");
+      const nTypeEl = document.getElementById("nagadContractType");
+      const nNumEl = document.getElementById("nagadContractNumber");
+      if (bTypeEl) bTypeEl.value = bnContractsSettings.bkash.type;
+      if (bNumEl) bNumEl.value = bnContractsSettings.bkash.accountNumber;
+      if (nTypeEl) nTypeEl.value = bnContractsSettings.nagad.type;
+      if (nNumEl) nNumEl.value = bnContractsSettings.nagad.accountNumber;
+    }
+
+    async function initBnContractsManager() {
+      await loadBnContracts();
+
+      document.getElementById("bnContractsForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const bkashType = document.getElementById("bkashContractType").value.trim() || "Send Money";
+        const bkashNumber = document.getElementById("bkashContractNumber").value.trim();
+        const nagadType = document.getElementById("nagadContractType").value.trim() || "Send Money";
+        const nagadNumber = document.getElementById("nagadContractNumber").value.trim();
+
+        if (!bkashNumber || !nagadNumber) {
+          showToast("Enter both bKash and Nagad account numbers.");
+          return;
+        }
+
+        const payload = {
+          bkash: { type: bkashType, accountNumber: bkashNumber },
+          nagad: { type: nagadType, accountNumber: nagadNumber },
+          updatedAtMs: Date.now()
+        };
+
+        bnContractsSettings = {
+          bkash: payload.bkash,
+          nagad: payload.nagad
+        };
+
+        try {
+          localStorage.setItem(CONTRACTS_LOCAL_KEY, JSON.stringify(bnContractsSettings));
+          if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+            await db.collection("storeSettings").doc("bnContracts").set(payload, { merge: true });
+          }
+          showToast("B/N Contracts saved for Wallet Verify.");
+        } catch (err) {
+          showToast("Could not save B/N Contracts: " + err.message);
+        }
+      });
+    }
+
+    /* ---------- CUSTOMERS MANAGER ---------- */
+    function collectAllRegisteredCustomers() {
+      const map = new Map();
+      let users = [];
+      let detailsAll = {};
+      try {
+        if (typeof getRegisteredUsers === "function") {
+          users = getRegisteredUsers();
+        } else {
+          users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]");
+        }
+      } catch {
+        users = [];
+      }
+      try {
+        detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+      } catch {
+        detailsAll = {};
+      }
+
+      if (Array.isArray(users)) {
+        users.forEach((u) => {
+          const email = String((u && u.email) || "").trim().toLowerCase();
+          if (!email) return;
+          const extra = detailsAll[email] || {};
+          map.set(email, {
+            email,
+            name: (u && u.name) || extra.name || "Customer",
+            phone: (u && u.phone) || extra.phone || "Not added",
+            address: (u && u.address) || extra.address || "Not added",
+            password: (u && u.password) || ""
+          });
+        });
+      }
+
+      Object.keys(detailsAll || {}).forEach((k) => {
+        const email = String(k || "").trim().toLowerCase();
+        if (!email) return;
+        const extra = detailsAll[email] || {};
+        if (!map.has(email)) {
+          map.set(email, {
+            email,
+            name: extra.name || "Customer",
+            phone: extra.phone || "Not added",
+            address: extra.address || "Not added",
+            password: ""
+          });
+        } else {
+          const existing = map.get(email);
+          existing.name = existing.name || extra.name || "Customer";
+          existing.phone = existing.phone !== "Not added" ? existing.phone : (extra.phone || "Not added");
+          existing.address = existing.address !== "Not added" ? existing.address : (extra.address || "Not added");
+        }
+      });
+
+      return Array.from(map.values());
+    }
+
+    function openCustomerDetailModal(email) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      const customers = collectAllRegisteredCustomers();
+      const customer = customers.find((c) => c.email === cleanEmail);
+      if (!customer) return;
+
+      activeCustomerDetailEmail = cleanEmail;
+      const bodyEl = document.getElementById("customerDetailBody");
+      const passInput = document.getElementById("adminCustomerPassInput");
+
+      bodyEl.innerHTML =
+        '<div class="customer-detail-kv"><span class="customer-detail-label">Name</span><span class="customer-detail-val">' + escapeHtml(customer.name) + "</span></div>" +
+        '<div class="customer-detail-kv"><span class="customer-detail-label">Phone Number</span><span class="customer-detail-val">' + escapeHtml(customer.phone) + "</span></div>" +
+        '<div class="customer-detail-kv"><span class="customer-detail-label">Email</span><span class="customer-detail-val">' + escapeHtml(customer.email) + "</span></div>" +
+        '<div class="customer-detail-kv"><span class="customer-detail-label">Login Password</span><span class="customer-detail-val">' + escapeHtml(customer.password || "(Not set)") + "</span></div>";
+
+      if (passInput) passInput.value = customer.password || "";
+
+      const backdrop = document.getElementById("customerDetailModalBackdrop");
+      backdrop.classList.add("open");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeCustomerDetailModal() {
+      activeCustomerDetailEmail = "";
+      const backdrop = document.getElementById("customerDetailModalBackdrop");
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("aria-hidden", "true");
+    }
+
+        function renderAdminCustomersList() {
+      const listEl = document.getElementById("adminCustomerEmailList");
+      const badgeEl = document.getElementById("customersCountBadge");
+      const customers = collectAllRegisteredCustomers();
+      if (badgeEl) badgeEl.textContent = String(customers.length);
+      if (!listEl) return;
+
+      if (customers.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No registered customers found yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      customers.forEach((cust) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "customer-email-btn";
+        btn.innerHTML =
+          '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(cust.email) + "</span>" +
+          '<span style="color:var(--accent); flex-shrink:0; display:inline-flex; align-items:center;">' + SVG_CHEVRON_RIGHT + "</span>";
+        btn.addEventListener("click", () => openCustomerDetailModal(cust.email));
+        listEl.appendChild(btn);
+      });
+    }
+
+    function initCustomersManager() {
+      renderAdminCustomersList();
+
+      document.getElementById("closeCustomerDetailModalBtn")?.addEventListener("click", closeCustomerDetailModal);
+      document.getElementById("customerDetailModalBackdrop")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "customerDetailModalBackdrop") {
+          closeCustomerDetailModal();
+        }
+      });
+
+      document.getElementById("adminUpdateCustomerPassForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!activeCustomerDetailEmail) return;
+        const passInput = document.getElementById("adminCustomerPassInput");
+        const newPass = (passInput && passInput.value) || "";
+        if (newPass.length < 6) {
+          showToast("Password must be at least 6 characters.");
+          return;
+        }
+
+        let users = [];
+        try {
+          users = typeof getRegisteredUsers === "function"
+            ? getRegisteredUsers()
+            : JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]");
+        } catch {
+          users = [];
+        }
+
+        const idx = users.findIndex((u) => String((u && u.email) || "").trim().toLowerCase() === activeCustomerDetailEmail);
+        if (idx >= 0) {
+          users[idx].password = newPass;
+        } else {
+          users.push({
+            email: activeCustomerDetailEmail,
+            name: "Customer",
+            phone: "",
+            address: "",
+            password: newPass
+          });
+        }
+
+        if (typeof saveRegisteredUsers === "function") {
+          saveRegisteredUsers(users);
+        } else {
+          localStorage.setItem("anRegisteredUsers", JSON.stringify(users));
+        }
+
+        showToast("Customer password updated.");
+        openCustomerDetailModal(activeCustomerDetailEmail);
+        renderAdminCustomersList();
+      });
+
+      window.addEventListener("storage", renderAdminCustomersList);
     }
 
     /* ---------- CONTACTS MANAGER ---------- */
@@ -990,7 +1461,7 @@
           document.getElementById("saveContactChannelBtn").textContent = "Save Changes";
           document.getElementById("cancelContactEditBtn").style.display = "inline-block";
         });
-    
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "delete-prod-btn";
@@ -1065,9 +1536,9 @@
           showToast("Could not save contact: " + err.message);
         }
       });
-    }
+            }
 
-    /* ---------- N BOARD MANAGER ---------- */
+       /* ---------- N BOARD MANAGER ---------- */
     async function refreshNoticeManageList() {
       const wrap = document.getElementById("cloudNoticeManageList");
       const badge = document.getElementById("nBoardCountBadge");
@@ -1224,7 +1695,7 @@
         const rmBtn = document.createElement("button");
         rmBtn.type = "button";
         rmBtn.className = "thumb-remove-mini";
-        rmBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        rmBtn.innerHTML = SVG_CLOSE_X;
         rmBtn.addEventListener("click", () => {
           selectedPhotos.splice(index, 1);
           renderSelectedPhotosPreview();
@@ -1258,7 +1729,6 @@
 
       document.getElementById("prodName").value = prod.name || "";
       document.getElementById("prodPrice").value = prod.price || "";
-      document.getElementById("prodOldPrice").value = prod.oldPrice || "";
       document.getElementById("prodQuantity").value = String(prod.quantity ?? 0);
       document.getElementById("prodDesc").value = prod.desc || "";
       document.getElementById("prodPhotoFile").value = "";
@@ -1301,7 +1771,7 @@
               '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + stockLabel + "</div>" +
             "</div>" +
           "</div>";
-    
+
         const actions = document.createElement("div");
         actions.className = "row-action-btns";
 
@@ -1381,7 +1851,6 @@
           name: document.getElementById("prodName").value.trim(),
           images: selectedPhotos.slice(0, MAX_PHOTOS),
           price: Number(document.getElementById("prodPrice").value || 0),
-          oldPrice: Number(document.getElementById("prodOldPrice").value || 0),
           quantity: Math.max(0, Math.floor(Number(document.getElementById("prodQuantity").value || 0))),
           desc: clampedDesc
         };
@@ -1410,6 +1879,7 @@
       return items.map((it) => escapeHtml(it.name) + " ×" + Number(it.qty || 1)).join(", ");
     }
 
+    /* ---------- ORDERS & B/N PAYMENTS ---------- */
     function listenToOrdersAndBnPayments() {
       const ordersListEl = document.getElementById("adminOrdersList");
       const bnListEl = document.getElementById("bnPaymentList");
@@ -1427,7 +1897,7 @@
       db.collection("orders")
         .orderBy("createdAtMs", "desc")
         .onSnapshot((snap) => {
-          const orders = snap.docs.map((d) => d.data());
+          const orders = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
           const bnPending = orders.filter(
             (o) =>
               (o.paymentMethod === "bKash" || o.paymentMethod === "Nagad" || o.paymentMethod === "bKash / Nagad") &&
@@ -1449,9 +1919,9 @@
                 }
               }
             });
-          }
+    }
 
-          knownOrderIds = new Set(orders.map((o) => o.orderId));
+        knownOrderIds = new Set(orders.map((o) => o.orderId));
           initialOrdersLoaded = true;
 
           if (bnPending.length === 0) {
@@ -1472,7 +1942,7 @@
                 '<button type="button" class="confirm-action-btn">Confirm Delivery (Move to To Ship)</button>';
 
               card.querySelector(".confirm-action-btn").addEventListener("click", async () => {
-                await db.collection("orders").doc(String(ord.orderId)).update({
+                await db.collection("orders").doc(String(ord.orderId || ord.docId)).update({
                   stage: "to_ship",
                   status: "Confirmed — To Ship",
                   deliveryStatus: "Ready to Ship",
@@ -1491,13 +1961,14 @@
             orders.forEach((ord) => {
               const card = document.createElement("div");
               card.className = "order-card-item";
+              const isDelivered = ord.stage === "delivered" || String(ord.status || "").toLowerCase() === "delivered";
               const stageLabel =
                 ord.stage === "pending"
                   ? "Pending (B/N Review)"
                   : ord.stage === "to_ship"
                     ? "To Ship"
-                    : ord.stage === "delivered"
-                      ? "Delivered (Write Review)"
+                    : isDelivered
+                      ? "Delivered"
                       : ord.stage === "cancelled_refunded"
                         ? "Refunded / Cancelled"
                         : ord.status || "Active";
@@ -1512,28 +1983,107 @@
                 '<div class="meta-row" style="font-size:12px;">Payment: ' + escapeHtml(ord.paymentMethod) + (ord.trxId ? " • TrxID: " + escapeHtml(ord.trxId) : "") + "</div>" +
                 '<div class="meta-row" style="font-size:12px; margin-bottom:8px;">Items: ' + renderItemsSummary(ord.items) + "</div>";
 
+              const btnGroup = document.createElement("div");
+              btnGroup.className = "row-action-btns";
+
               if (ord.stage === "to_ship") {
                 const deliverBtn = document.createElement("button");
                 deliverBtn.type = "button";
                 deliverBtn.className = "confirm-action-btn";
-                deliverBtn.textContent = "Mark Delivered (Move to Write Review)";
+                deliverBtn.textContent = "Mark Delivered";
                 deliverBtn.addEventListener("click", async () => {
-                  await db.collection("orders").doc(String(ord.orderId)).update({
+                  await db.collection("orders").doc(String(ord.orderId || ord.docId)).update({
                     stage: "delivered",
                     status: "Delivered",
                     deliveryStatus: "Delivered",
                     deliveredAtMs: Date.now(),
                     updatedAtMs: Date.now()
                   });
-                  showToast("Order " + ord.orderId + " moved to Write Review & Recent Orders.");
+                  showToast("Order " + ord.orderId + " marked as Delivered.");
                 });
-                card.appendChild(deliverBtn);
+                btnGroup.appendChild(deliverBtn);
+              }
+
+              if (isDelivered) {
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "delete-prod-btn";
+                removeBtn.textContent = "Remove";
+                removeBtn.addEventListener("click", async () => {
+                  await db.collection("orders").doc(String(ord.orderId || ord.docId)).delete();
+                  showToast("Delivered order " + ord.orderId + " removed.");
+                });
+                btnGroup.appendChild(removeBtn);
+              }
+
+              if (btnGroup.children.length > 0) {
+                card.appendChild(btnGroup);
               }
 
               ordersListEl.appendChild(card);
             });
           }
         });
+    }
+
+    /* ---------- WISHLIST & TARGETED NOTIFICATION ---------- */
+    async function sendWishlistAvailableNotification(wishItem) {
+      const targetEmail = String(wishItem.customerEmail || wishItem.userEmail || "").trim().toLowerCase();
+      const targetUserId = String(wishItem.userId || targetEmail || "").trim();
+      const prodName = String(wishItem.name || "Requested Product").trim();
+      const targetProductId = String(wishItem.productId || wishItem.id || "").trim();
+      const targetDocId = String(wishItem.productDocId || wishItem.docId || "").trim();
+
+      const productPayload = {
+        id: targetProductId,
+        docId: targetDocId,
+        name: prodName,
+        price: Number(wishItem.price || 0),
+        imageUrl: wishItem.imageUrl || ""
+      };
+
+      const messageText = "Your requested product '" + prodName + "' is now available!";
+      const notifRecord = {
+        id: "wish_avail_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+        type: "wishlist_available",
+        title: "Product Available",
+        message: messageText,
+        userId: targetUserId,
+        userEmail: targetEmail,
+        targetEmail,
+        targetUserId,
+        productId: targetProductId,
+        productDocId: targetDocId,
+        productName: prodName,
+        productData: productPayload,
+        read: false,
+        createdAtMs: Date.now(),
+        createdAt: new Date().toLocaleString()
+      };
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          await db.collection("notifications").add(notifRecord);
+        } catch {}
+      }
+
+      try {
+        const key = "anUserNotifications_" + (targetEmail || targetUserId || "guest");
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        const list = Array.isArray(existing) ? existing : [];
+        list.unshift(notifRecord);
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch {}
+
+      try {
+        const globalKey = "anStoreNotifications";
+        const gExisting = JSON.parse(localStorage.getItem(globalKey) || "[]");
+        const gList = Array.isArray(gExisting) ? gExisting : [];
+        gList.unshift(notifRecord);
+        localStorage.setItem(globalKey, JSON.stringify(gList));
+      } catch {}
+
+      window.dispatchEvent(new Event("an:notifications-updated"));
     }
 
     function listenToWishlistsLive() {
@@ -1544,7 +2094,7 @@
       db.collection("wishlists")
         .orderBy("addedAtMs", "desc")
         .onSnapshot((snap) => {
-          const wishes = snap.docs.map((d) => d.data());
+          const wishes = snap.docs.map((d) => ({ wishDocId: d.id, ...d.data() }));
           badgeEl.textContent = String(wishes.length);
 
           if (wishes.length === 0) {
@@ -1556,31 +2106,50 @@
           wishes.forEach((w) => {
             const row = document.createElement("div");
             row.className = "cloud-product-row";
-            row.style.cursor = "pointer";
 
             const thumbHtml = w.imageUrl
               ? '<img src="' + escapeHtml(w.imageUrl) + '" alt="' + escapeHtml(w.name) + '" class="cloud-row-thumb" />'
               : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px;">1:1</div>';
 
-            row.innerHTML =
-              '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
-                thumbHtml +
-                '<div style="min-width:0;">' +
-                  '<div style="font-size:13px; font-weight:700;">' + escapeHtml(w.name) + "</div>" +
-                  '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(w.price || 0) + " • Wishlisted by " + escapeHtml(w.customerName || w.customerEmail || "Customer") + "</div>" +
-                "</div>" +
-              "</div>" +
-              '<span class="view-all" style="font-size:12px;">View</span>';
-
-            row.addEventListener("click", () => {
+            const leftInfo = document.createElement("div");
+            leftInfo.style.cssText = "display:flex; align-items:center; gap:10px; min-width:0; flex:1; cursor:pointer;";
+            leftInfo.innerHTML =
+              thumbHtml +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(w.name) + "</div>" +
+                '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(w.price || 0) + " • " + escapeHtml(w.customerEmail || w.customerName || "Customer") + "</div>" +
+              "</div>";
+            leftInfo.addEventListener("click", () => {
               openProductDetailsPage(w);
             });
 
+            const actions = document.createElement("div");
+            actions.className = "row-action-btns";
+
+            const doneBtn = document.createElement("button");
+            doneBtn.type = "button";
+            doneBtn.className = "done-wish-btn";
+            doneBtn.textContent = "Done";
+            doneBtn.addEventListener("click", async (e) => {
+              e.stopPropagation();
+              await sendWishlistAvailableNotification(w);
+              if (w.wishDocId) {
+                try {
+                  await db.collection("wishlists").doc(w.wishDocId).delete();
+                } catch {}
+              }
+              showToast("Notification sent to " + (w.customerEmail || "customer") + ".");
+            });
+
+            actions.appendChild(doneBtn);
+            row.appendChild(leftInfo);
+            row.appendChild(actions);
             listEl.appendChild(row);
           });
         });
     }
 
+    /* ---------- R/C MANAGER ---------- */
     function listenToReturnCancelRequests() {
       const listEl = document.getElementById("adminRcList");
       const badgeEl = document.getElementById("rcCountBadge");
@@ -1602,6 +2171,8 @@
           reqs.forEach((req) => {
             const card = document.createElement("div");
             card.className = "order-card-item";
+            const isCompleted = req.status === "Completed";
+
             card.innerHTML =
               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">' +
                 "<strong>" + escapeHtml(req.requestType) + " • Order " + escapeHtml(req.orderId) + "</strong>" +
@@ -1612,11 +2183,14 @@
               '<div class="meta-row" style="font-size:12px;">Products: ' + renderItemsSummary(req.items) + "</div>" +
               (req.reason ? '<div class="meta-row" style="font-size:12px; margin-top:4px;">Note: ' + escapeHtml(req.reason) + "</div>" : "");
 
-            if (req.status !== "Completed") {
+            const actions = document.createElement("div");
+            actions.className = "row-action-btns";
+            actions.style.marginTop = "8px";
+
+            if (!isCompleted) {
               const finishBtn = document.createElement("button");
               finishBtn.type = "button";
               finishBtn.className = "delete-prod-btn";
-              finishBtn.style.marginTop = "8px";
               finishBtn.textContent = "Complete Refund & Cancel Order";
               finishBtn.addEventListener("click", async () => {
                 await db.collection("returnRequests").doc(req.reqDocId).update({
@@ -1637,36 +2211,106 @@
 
                 showToast("Order " + req.orderId + " refunded/cancelled and removed from active lists.");
               });
-              card.appendChild(finishBtn);
+              actions.appendChild(finishBtn);
+            } else {
+              const removeCompletedBtn = document.createElement("button");
+              removeCompletedBtn.type = "button";
+              removeCompletedBtn.className = "delete-prod-btn";
+              removeCompletedBtn.textContent = "Remove";
+              removeCompletedBtn.addEventListener("click", async () => {
+                await db.collection("returnRequests").doc(req.reqDocId).delete();
+                showToast("Completed request removed.");
+              });
+              actions.appendChild(removeCompletedBtn);
             }
 
+            card.appendChild(actions);
             listEl.appendChild(card);
           });
         });
+                                                   }
+
+       /* ---------- CHATS WITH UNREAD PRIORITY & RED DOTS ---------- */
+    function getReadChatCountsMap() {
+      try {
+        return JSON.parse(localStorage.getItem(ADMIN_READ_CHATS_KEY) || "{}") || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveReadChatCountsMap(mapObj) {
+      try {
+        localStorage.setItem(ADMIN_READ_CHATS_KEY, JSON.stringify(mapObj || {}));
+      } catch {}
+    }
+
+    function getCustomerIncomingCount(messages) {
+      return messages.filter((m) => m.sender !== "admin").length;
+    }
+
+    function getCustomerUnreadCount(email, messages) {
+      const incoming = getCustomerIncomingCount(messages);
+      const readMap = getReadChatCountsMap();
+      const readCount = Number(readMap[email] || 0);
+      return Math.max(0, incoming - readCount);
+    }
+
+    function markCustomerThreadRead(email, messages) {
+      if (!email) return;
+      const readMap = getReadChatCountsMap();
+      readMap[email] = getCustomerIncomingCount(messages);
+      saveReadChatCountsMap(readMap);
+    }
+
+    function updateAdminChatsTabUnreadDot(customers) {
+      const dotEl = document.getElementById("adminChatsUnreadDot");
+      if (!dotEl) return;
+      const hasAnyUnread = customers.some((c) => getCustomerUnreadCount(c.email, c.messages) > 0);
+      if (hasAnyUnread) {
+        dotEl.classList.add("visible");
+      } else {
+        dotEl.classList.remove("visible");
+      }
     }
 
     function renderAdminChatThreads() {
-      const pillsEl = document.getElementById("customerThreadList");
+      const listEl = document.getElementById("customerThreadList");
       const boxEl = document.getElementById("adminChatThreadBox");
 
       const map = new Map();
       allChatMessages.forEach((m) => {
         if (!m.customerEmail) return;
-        if (!map.has(m.customerEmail)) {
-          map.set(m.customerEmail, {
-            email: m.customerEmail,
-            name: m.customerName || m.customerEmail,
+        const cleanEmail = String(m.customerEmail).trim().toLowerCase();
+        if (!map.has(cleanEmail)) {
+          map.set(cleanEmail, {
+            email: cleanEmail,
+            name: m.customerName || cleanEmail,
             messages: []
           });
         }
-        map.get(m.customerEmail).messages.push(m);
+        map.get(cleanEmail).messages.push(m);
       });
 
       const customers = Array.from(map.values());
-      pillsEl.innerHTML = "";
+
+      // Sort unread accounts to the top; keep read accounts below
+      customers.sort((a, b) => {
+        const unreadA = getCustomerUnreadCount(a.email, a.messages);
+        const unreadB = getCustomerUnreadCount(b.email, b.messages);
+        if (unreadA > 0 && unreadB === 0) return -1;
+        if (unreadA === 0 && unreadB > 0) return 1;
+        if (unreadA !== unreadB) return unreadB - unreadA;
+        const lastA = a.messages.length ? Number(a.messages[a.messages.length - 1].createdAtMs || 0) : 0;
+        const lastB = b.messages.length ? Number(b.messages[b.messages.length - 1].createdAtMs || 0) : 0;
+        return lastB - lastA;
+      });
+
+      updateAdminChatsTabUnreadDot(customers);
+      listEl.innerHTML = "";
 
       if (customers.length === 0) {
-        pillsEl.innerHTML = '<span class="meta-row">No customer chats yet.</span>';
+        listEl.innerHTML = '<span class="meta-row">No customer chats yet.</span>';
         boxEl.innerHTML = '<div class="meta-row">When a customer sends a message, it appears here.</div>';
         return;
       }
@@ -1675,19 +2319,48 @@
         selectedCustomerEmail = customers[0].email;
       }
 
+      const activeThread = map.get(selectedCustomerEmail);
+      const chatsTabActive = document.getElementById("chatsView")?.classList.contains("active");
+      if (activeThread && chatsTabActive) {
+        markCustomerThreadRead(activeThread.email, activeThread.messages);
+        updateAdminChatsTabUnreadDot(customers);
+      }
+
       customers.forEach((c) => {
+        const unread = getCustomerUnreadCount(c.email, c.messages);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "customer-pill-btn" + (c.email === selectedCustomerEmail ? " active" : "");
-        btn.textContent = c.name + " (" + c.email + ")";
+        btn.className = "customer-list-row-btn" + (c.email === selectedCustomerEmail ? " active" : "");
+
+        const labelSpan = document.createElement("span");
+        labelSpan.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
+        labelSpan.textContent = c.name + " (" + c.email + ")";
+
+        const metaSpan = document.createElement("span");
+        metaSpan.className = "customer-row-meta";
+
+        if (unread > 0) {
+          const pill = document.createElement("span");
+          pill.className = "unread-count-pill";
+          pill.textContent = String(unread);
+          metaSpan.appendChild(pill);
+
+          const redDot = document.createElement("span");
+          redDot.className = "admin-unread-dot visible";
+          metaSpan.appendChild(redDot);
+        }
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(metaSpan);
+
         btn.addEventListener("click", () => {
           selectedCustomerEmail = c.email;
+          markCustomerThreadRead(c.email, c.messages);
           renderAdminChatThreads();
         });
-        pillsEl.appendChild(btn);
+        listEl.appendChild(btn);
       });
 
-      const activeThread = map.get(selectedCustomerEmail);
       boxEl.innerHTML = "";
       activeThread.messages.forEach((msg) => {
         const bubble = document.createElement("div");
@@ -1700,8 +2373,8 @@
         boxEl.appendChild(bubble);
       });
       boxEl.scrollTop = boxEl.scrollHeight;
-                                       }
-    
+    }
+
     function listenToChatsLive() {
       if (!firebaseReady || !db) return;
       db.collection("chats")
@@ -1732,6 +2405,8 @@
       initAdminTabs();
       initAddProductForm();
       initNBoardManager();
+      initBnContractsManager();
+      initCustomersManager();
       initContactsManager();
       listenToOrdersAndBnPayments();
       listenToWishlistsLive();
@@ -1763,3 +2438,4 @@
   </script>
 </body>
 </html>
+                  
