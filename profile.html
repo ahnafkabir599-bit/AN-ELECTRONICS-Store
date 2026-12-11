@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Profile — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     @keyframes profileRise {
       0% {
@@ -179,29 +179,35 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
-    function getSavedAvatar(email) {
-      const key = (email || "default").toLowerCase();
+    function getSavedAvatar(userKey) {
+      const cleanKey = String(userKey || "").trim().toLowerCase();
+      if (!cleanKey) return "";
       try {
-        const map = JSON.parse(localStorage.getItem("anProfileAvatars") || "{}");
-        return map[key] || "";
+        const map = JSON.parse(localStorage.getItem("anProfileAvatars_v2") || "{}");
+        if (map && map[cleanKey]) return map[cleanKey];
+        const legacy = JSON.parse(localStorage.getItem("anProfileAvatars") || "{}");
+        return legacy[cleanKey] || "";
       } catch {
         return "";
       }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    function renderProfilePage() {
       if (!enforceSessionGuard(true)) {
         return;
       }
 
       const container = document.getElementById("profileContainer");
+      if (!container) return;
+
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
       const info = getProfileDeliveryInfo();
       const initial = (info.name || "U").trim().charAt(0).toUpperCase();
-      const avatarDataUrl = getSavedAvatar(info.email);
+      const avatarDataUrl = getSavedAvatar(info.email || identity.key);
 
       const avatarInnerHtml = avatarDataUrl
         ? '<img src="' + escapeHtml(avatarDataUrl) + '" alt="' + escapeHtml(info.name || "Profile") + '" />'
@@ -232,9 +238,17 @@
         "</section>";
 
       document.getElementById("profileSignOutBtn")?.addEventListener("click", () => {
-        signOutToLogin();
+        if (typeof signOutUser === "function") {
+          signOutUser("login.html");
+        } else {
+          signOutToLogin();
+        }
       });
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderProfilePage);
+    window.addEventListener("pageshow", renderProfilePage);
+    window.addEventListener("an:session-changed", renderProfilePage);
   </script>
 </body>
 </html>
