@@ -73,7 +73,7 @@
   <header class="site-header">
     <div class="container">
       <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
+        <a href="index.html" id="headerHomeReplaceLink" class="brand">AN ELECTRONICS</a>
         <a href="orders.html" class="view-all">Orders →</a>
       </div>
     </div>
@@ -106,14 +106,42 @@
       </div>
 
       <div class="confirmed-actions">
-        <a href="orders.html" class="btn-primary" style="text-align:center;">View Orders</a>
-        <a href="index.html" class="btn-outline" style="text-align:center;">Back to Store</a>
+        <a href="orders.html" id="viewOrdersFromConfirmedBtn" class="btn-primary" style="text-align:center;">View Orders</a>
+        <a href="index.html" id="backToStoreBtn" class="btn-outline" style="text-align:center;">Back to Store</a>
       </div>
     </section>
   </main>
 
   <script src="js/products.js?v=41"></script>
   <script>
+    function completeOrderFlowAndReplaceHome() {
+      try {
+        sessionStorage.removeItem("anLatestConfirmedOrder");
+        sessionStorage.removeItem("anPendingWalletOrder");
+        sessionStorage.removeItem("anActiveOrderSession");
+        sessionStorage.setItem(
+          "anCompletedOrderSession",
+          JSON.stringify({ completedAtMs: Date.now() })
+        );
+      } catch {}
+
+      if (typeof window.anMarkOrderCompleted === "function") {
+        window.anMarkOrderCompleted();
+      }
+
+      window.location.replace("index.html");
+    }
+
+    function isOrderConfirmationAlreadyCompleted() {
+      try {
+        if (sessionStorage.getItem("anCompletedOrderSession")) return true;
+        const latest = sessionStorage.getItem("anLatestConfirmedOrder");
+        return !latest || !latest.trim();
+      } catch {
+        return true;
+      }
+    }
+
     function renderConfirmedOrderState() {
       const headingEl = document.getElementById("orderConfirmHeading");
       const descEl = document.getElementById("orderConfirmDesc");
@@ -124,6 +152,11 @@
 
       const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
       const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+      if (isOrderConfirmationAlreadyCompleted()) {
+        window.location.replace("index.html");
+        return;
+      }
 
       let ord = null;
       try {
@@ -141,12 +174,7 @@
       }
 
       if (!ord || (typeof orderBelongsToUser === "function" && !orderBelongsToUser(ord, identity))) {
-        headingEl.textContent = "Order Status";
-        descEl.textContent = "No recent checkout session found for your account. Open Orders to check Pending or To Ship items.";
-        idEl.textContent = "—";
-        stageEl.textContent = "—";
-        methodEl.textContent = "—";
-        totalEl.textContent = formatPrice(0);
+        window.location.replace("index.html");
         return;
       }
 
@@ -173,7 +201,34 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", renderConfirmedOrderState);
+    document.addEventListener("DOMContentLoaded", () => {
+      renderConfirmedOrderState();
+
+      document.getElementById("backToStoreBtn")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        completeOrderFlowAndReplaceHome();
+      });
+
+      document.getElementById("headerHomeReplaceLink")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        completeOrderFlowAndReplaceHome();
+      });
+
+      document.getElementById("viewOrdersFromConfirmedBtn")?.addEventListener("click", () => {
+        try {
+          sessionStorage.removeItem("anLatestConfirmedOrder");
+          sessionStorage.setItem(
+            "anCompletedOrderSession",
+            JSON.stringify({ completedAtMs: Date.now() })
+          );
+        } catch {}
+      });
+    });
+
+    window.addEventListener("pageshow", () => {
+      renderConfirmedOrderState();
+    });
+
     window.addEventListener("an:session-changed", renderConfirmedOrderState);
   </script>
 </body>
