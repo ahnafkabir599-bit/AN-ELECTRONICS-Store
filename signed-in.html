@@ -303,13 +303,13 @@
         <div class="full-profile-line"><span>📍</span><span id="signedAddress">—</span></div>
       </div>
 
-      <a href="index.html" class="btn-primary continue-shopping-cta">Continue to the Shopping</a>
+      <a href="index.html" id="continueShoppingReplaceLink" class="btn-primary continue-shopping-cta">Continue to the Shopping</a>
     </section>
   </main>
 
   <script src="js/products.js?v=11"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    function initSignedInScreen() {
       if (!enforceSessionGuard(true)) {
         return;
       }
@@ -341,8 +341,19 @@
         photoEl.style.display = "block";
         initialEl.style.display = "none";
       }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initSignedInScreen();
+      document.getElementById("continueShoppingReplaceLink")?.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.location.replace("index.html");
+      });
+    });
+
+    window.addEventListener("pageshow", () => {
+      initSignedInScreen();
     });
   </script>
 </body>
-  </html>
-  
+</html>
