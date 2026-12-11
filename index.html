@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=42" />
   <style>
     .scrolling-search-wrap {
       margin-bottom: 12px;
@@ -59,7 +59,8 @@
       display: flex;
       width: 100%;
       height: 100%;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
     }
 
     .notice-slide {
@@ -72,7 +73,6 @@
       position: relative;
     }
 
-    /* Image-only notice fills the 1:1 box cleanly */
     .notice-slide.image-only .notice-img-area {
       width: 100%;
       height: 100%;
@@ -85,7 +85,6 @@
       display: block;
     }
 
-    /* Image + Text notice splits image top & scrollable text bottom inside 1:1 box */
     .notice-slide.image-and-text .notice-img-area {
       flex: 0 0 54%;
       width: 100%;
@@ -112,7 +111,6 @@
       word-break: break-word;
     }
 
-    /* Text-only notice fills the 1:1 box with scrollable formatted text */
     .notice-slide.text-only .notice-text-area {
       width: 100%;
       height: 100%;
@@ -162,7 +160,6 @@
       flex-wrap: wrap;
       gap: 5px;
       z-index: 3;
-      pointer-events: auto;
     }
 
     .notice-dot {
@@ -256,10 +253,11 @@
     }
 
     .half-size-product-grid .add-btn {
-      padding: 4px 6px;
+      padding: 5px 6px;
       font-size: 10px;
       border-radius: 7px;
       margin-top: 4px;
+      touch-action: manipulation;
     }
 
     .wishlist-card-btn {
@@ -268,7 +266,6 @@
       color: #fbcfe8 !important;
     }
 
-    /* Search history & suggestions */
     .search-history-block {
       display: none;
       margin-bottom: 12px;
@@ -363,7 +360,7 @@
 <body>
   <main class="container">
     <div class="scrolling-search-wrap">
-      <form class="search-box" data-search-form id="homeSearchForm">
+      <form class="search-box" id="homeSearchForm">
         <input
           type="search"
           name="q"
@@ -394,7 +391,6 @@
     </section>
 
     <div class="home-content-wrap" id="homeContentWrap">
-      <!-- 1:1 Square Notice Board Auto-Carousel directly above Products -->
       <section class="notice-board-section" id="noticeBoardSection" style="display:none;" aria-label="Notice Board">
         <div class="notice-board-header">
           <h2 class="notice-board-title">Notice Board</h2>
@@ -415,28 +411,29 @@
         </div>
       </section>
 
-      <!-- Products Section -->
       <section class="section" style="margin-top:4px;">
         <div class="section-header" style="margin-bottom:8px;">
           <h2 class="section-title" style="font-size:15px;">Products</h2>
         </div>
-        <div class="half-size-product-grid" id="trendingGrid"></div>
+        <div class="half-size-product-grid" id="trendingGrid">
+          <div class="meta-row" style="padding:8px 2px;">Loading products...</div>
+        </div>
       </section>
     </div>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=42"></script>
+  <script src="js/firebase-init.js?v=42"></script>
+  <script src="js/layout-shell.js?v=42"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
     let noticeTimer = null;
+    let searchInputDebounce = null;
 
-    /* ---------- 1:1 NOTICE BOARD CAROUSEL ---------- */
     function initNoticeBoardCarousel(notices) {
       const section = document.getElementById("noticeBoardSection");
       const track = document.getElementById("noticeSlidesTrack");
@@ -445,6 +442,11 @@
       const frame = document.getElementById("noticeSquareFrame");
       const prevBtn = document.getElementById("noticePrevBtn");
       const nextBtn = document.getElementById("noticeNextBtn");
+
+      if (noticeTimer) {
+        clearInterval(noticeTimer);
+        noticeTimer = null;
+      }
 
       if (!Array.isArray(notices) || notices.length === 0) {
         section.style.display = "none";
@@ -466,12 +468,12 @@
         if (hasImg && hasText) {
           slide.className = "notice-slide image-and-text";
           slide.innerHTML =
-            '<div class="notice-img-area"><img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice ' + (idx + 1) + '" /></div>' +
+            '<div class="notice-img-area"><img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice ' + (idx + 1) + '" loading="lazy" /></div>' +
             '<div class="notice-text-area">' + escapeHtml(notice.text) + "</div>";
         } else if (hasImg) {
           slide.className = "notice-slide image-only";
           slide.innerHTML =
-            '<div class="notice-img-area"><img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice ' + (idx + 1) + '" /></div>';
+            '<div class="notice-img-area"><img src="' + escapeHtml(notice.imageUrl) + '" alt="Notice ' + (idx + 1) + '" loading="lazy" /></div>';
         } else {
           slide.className = "notice-slide text-only";
           slide.innerHTML =
@@ -497,7 +499,7 @@
 
       function goToSlide(idx) {
         currentIndex = ((idx % total) + total) % total;
-        track.style.transform = "translateX(-" + currentIndex * 100 + "%)";
+        track.style.transform = "translate3d(-" + currentIndex * 100 + "%, 0, 0)";
         counterPill.textContent = currentIndex + 1 + " / " + total;
         Array.from(dotsBar.children).forEach((d, i) => {
           d.classList.toggle("active", i === currentIndex);
@@ -508,36 +510,39 @@
         if (noticeTimer) clearInterval(noticeTimer);
         if (total <= 1) return;
         noticeTimer = setInterval(() => {
+          if (document.hidden) return;
           goToSlide(currentIndex + 1);
-        }, 4200);
+        }, 4500);
       }
 
-      prevBtn.addEventListener("click", () => {
+      prevBtn.onclick = () => {
         goToSlide(currentIndex - 1);
         restartAutoPlay();
-      });
+      };
 
-      nextBtn.addEventListener("click", () => {
+      nextBtn.onclick = () => {
         goToSlide(currentIndex + 1);
         restartAutoPlay();
-      });
+      };
 
-      // Touch swipe support
-      let startX = 0;
-      frame.addEventListener("touchstart", (e) => {
-        if (e.touches && e.touches[0]) {
-          startX = e.touches[0].clientX;
-        }
-      }, { passive: true });
+      if (!frame.dataset.swipeBound) {
+        frame.dataset.swipeBound = "true";
+        let startX = 0;
+        frame.addEventListener("touchstart", (e) => {
+          if (e.touches && e.touches[0]) {
+            startX = e.touches[0].clientX;
+          }
+        }, { passive: true });
 
-      frame.addEventListener("touchend", (e) => {
-        if (!e.changedTouches || !e.changedTouches[0]) return;
-        const dx = e.changedTouches[0].clientX - startX;
-        if (Math.abs(dx) > 40) {
-          goToSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
-          restartAutoPlay();
-        }
-      }, { passive: true });
+        frame.addEventListener("touchend", (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          if (Math.abs(dx) > 40) {
+            goToSlide(dx < 0 ? currentIndex + 1 : currentIndex - 1);
+            restartAutoPlay();
+          }
+        }, { passive: true });
+      }
 
       goToSlide(0);
       restartAutoPlay();
@@ -598,10 +603,9 @@
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
-      card.style.animationDelay = Math.min(idx * 0.015, 0.14) + "s";
 
       const thumb = document.createElement("a");
-      thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
+      thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id || "");
       thumb.className = "product-thumb";
 
       const coverSrc = getProductCoverPhoto(item);
@@ -610,6 +614,8 @@
         img.src = coverSrc;
         img.alt = item.name || "Product";
         img.className = "product-card-photo";
+        img.loading = idx > 5 ? "lazy" : "eager";
+        img.decoding = "async";
         thumb.appendChild(img);
       } else {
         const noImgSpan = document.createElement("span");
@@ -628,9 +634,9 @@
       body.className = "product-body";
 
       const titleLink = document.createElement("a");
-      titleLink.href = "gear-details.html?id=" + encodeURIComponent(item.id) + "&query=" + encodeURIComponent(item.name);
+      titleLink.href = "gear-details.html?id=" + encodeURIComponent(item.id || "");
       titleLink.className = "product-title";
-      titleLink.textContent = item.name;
+      titleLink.textContent = item.name || "Product";
       titleLink.addEventListener("click", (ev) => {
         ev.preventDefault();
         openProductDetailsPage(item);
@@ -663,39 +669,29 @@
 
       if (qtyAvailable > 0) {
         btn.textContent = "Add to Cart";
-        btn.addEventListener("click", () => {
-          const cart = getCart();
-          const existing = cart.find(
-            (c) => (item.docId && c.docId === item.docId) || (Number(c.id) === Number(item.id) && c.name === item.name)
-          );
-          const nextQty = (existing ? Number(existing.qty || 1) : 0) + 1;
-      if (nextQty > qtyAvailable) {
-            showToast("Only " + qtyAvailable + " available in stock.");
-            return;
+        btn.addEventListener("click", (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (typeof addToCart === "function") {
+            addToCart(item, 1);
           }
-          if (existing) {
-            existing.qty = nextQty;
-          } else {
-            cart.push({
-              id: item.id,
-              docId: item.docId || "",
-              name: item.name,
-              price: Number(item.price || 0),
-              imageUrl: coverSrc,
-              maxQty: qtyAvailable,
-              qty: 1
-            });
-          }
-          saveCart(cart);
-          if (window.updateShellCartBadge) window.updateShellCartBadge();
-          showToast(item.name + " added to cart");
         });
       } else {
         btn.textContent = "Wishlist";
         btn.classList.add("wishlist-card-btn");
-        btn.addEventListener("click", async () => {
-          await addProductToWishlist(item);
-          showToast(item.name + " added to Wishlist");
+        btn.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          try {
+            if (typeof isUserAuthenticated === "function" && !isUserAuthenticated()) {
+              showToast("Please sign in to save items to your Wishlist.");
+              return;
+            }
+            await addProductToWishlist(item);
+            showToast((item.name || "Item") + " added to Wishlist");
+          } catch (err) {
+            showToast(err && err.message ? err.message : "Could not add to Wishlist.");
+          }
         });
       }
 
@@ -709,18 +705,26 @@
       return card;
     }
 
-    function renderHomeGrids(productsList) {
+    function renderHomeGrids(productsList, isLoading = false) {
       const trendingGrid = document.getElementById("trendingGrid");
-      trendingGrid.innerHTML = "";
+      if (!trendingGrid) return;
+
+      if (isLoading) {
+        trendingGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">Loading products...</div>';
+        return;
+      }
 
       if (!Array.isArray(productsList) || productsList.length === 0) {
         trendingGrid.innerHTML = '<div class="meta-row" style="padding:8px 2px;">No products published yet.</div>';
         return;
       }
 
+      const fragment = document.createDocumentFragment();
       productsList.forEach((item, idx) => {
-        trendingGrid.appendChild(buildProductCard(item, idx));
+        fragment.appendChild(buildProductCard(item, idx));
       });
+      trendingGrid.innerHTML = "";
+      trendingGrid.appendChild(fragment);
     }
 
     function initHomeSearchFocus() {
@@ -790,8 +794,8 @@
         const matches = q
           ? activeStoreProducts.filter(
               (p) =>
-                p.name.toLowerCase().includes(q) ||
-                (p.desc || "").toLowerCase().includes(q)
+                String(p.name || "").toLowerCase().includes(q) ||
+                String(p.desc || "").toLowerCase().includes(q)
             )
           : activeStoreProducts.slice(0, 6);
 
@@ -805,12 +809,12 @@
 
         matches.forEach((item) => {
           const row = document.createElement("a");
-          row.href = "gear-details.html?id=" + encodeURIComponent(item.id);
+          row.href = "gear-details.html?id=" + encodeURIComponent(item.id || "");
           row.className = "suggest-item";
 
           const coverSrc = getProductCoverPhoto(item);
           const visualHtml = coverSrc
-            ? '<img src="' + escapeHtml(coverSrc) + '" alt="' + escapeHtml(item.name) + '" class="suggest-photo-thumb" />'
+            ? '<img src="' + escapeHtml(coverSrc) + '" alt="' + escapeHtml(item.name) + '" class="suggest-photo-thumb" loading="lazy" />'
             : '<span class="meta-row" style="font-size:11px;">No Img</span>';
 
           row.innerHTML =
@@ -858,9 +862,12 @@
         searchInput.addEventListener("focus", enterSearchFocus);
         searchInput.addEventListener("click", enterSearchFocus);
         searchInput.addEventListener("input", () => {
-          if (!document.body.classList.contains("search-focus-active")) enterSearchFocus();
-          renderSearchHistory(searchInput.value);
-          renderRecommendations(searchInput.value);
+          if (searchInputDebounce) clearTimeout(searchInputDebounce);
+          searchInputDebounce = setTimeout(() => {
+            if (!document.body.classList.contains("search-focus-active")) enterSearchFocus();
+            renderSearchHistory(searchInput.value);
+            renderRecommendations(searchInput.value);
+          }, 90);
         });
       }
 
@@ -874,7 +881,7 @@
 
     document.addEventListener("DOMContentLoaded", async () => {
       resetHomeSearchBar();
-      renderHomeGrids([]);
+      renderHomeGrids([], true);
       initHomeSearchFocus();
 
       const [cloudNotices, cloudProducts] = await Promise.all([
@@ -884,7 +891,9 @@
 
       initNoticeBoardCarousel(cloudNotices);
       activeStoreProducts = Array.isArray(cloudProducts) ? cloudProducts : [];
-      renderHomeGrids(activeStoreProducts);
+      window.PRODUCTS = activeStoreProducts;
+      window.ELECTRONICS_PRODUCTS = activeStoreProducts;
+      renderHomeGrids(activeStoreProducts, false);
     });
 
     window.addEventListener("pageshow", resetHomeSearchBar);
