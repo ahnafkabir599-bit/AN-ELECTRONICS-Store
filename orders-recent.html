@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Recent Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=45" />
   <style>
     .recent-order-card {
       padding: 13px;
@@ -31,6 +31,8 @@
       aspect-ratio: 1 / 1;
       border-radius: 8px;
       object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface);
     }
   </style>
 </head>
@@ -47,76 +49,197 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=45"></script>
+  <script src="js/firebase-init.js?v=45"></script>
+  <script src="js/layout-shell.js?v=45"></script>
   <script>
-    async function renderPersonalRecentOrders() {
-      const listEl = document.getElementById("recentCompletedList");
-      if (!listEl) return;
+    let isRenderingRecent = false;
+    let queuedRecentRender = false;
+    let recentRenderTimer = null;
+    let cachedRecentCloudMap = null;
 
-      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
-      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+    function buildRecentPhotoMap(productsList) {
+      const map = {};
+      (Array.isArray(productsList) ? productsList : []).forEach((p) => {
+        const cover = (Array.isArray(p.images) && p.images[0]) || p.imageUrl || "";
+        if (!cover) return;
+        if (p.docId) map[String(p.docId)] = cover;
+        if (p.id !== undefined && p.id !== null) map[String(p.id)] = cover;
+        if (p.name) map[String(p.name)] = cover;
+      });
+      return map;
+    }
 
-      if (!authed || !identity.key) {
-        listEl.innerHTML =
-          '<div class="recent-order-card">' +
-            '<div class="meta-row" style="font-size:12.5px; margin-bottom:8px;">Sign in to view completed orders for your account.</div>' +
-            '<a href="login.html" class="btn-primary" style="display:inline-block; text-decoration:none; padding:7px 14px; font-size:12px;">Sign In</a>' +
-          "</div>";
-        return;
+    async function getRecentCloudPhotoMap() {
+      if (cachedRecentCloudMap) return cachedRecentCloudMap;
+      if (typeof fetchCloudProducts !== "function") {
+        cachedRecentCloudMap = {};
+        return cachedRecentCloudMap;
       }
-
-      const orders = await fetchCustomerOrders();
-      const completed = (Array.isArray(orders) ? orders : [])
-        .filter(
-          (o) =>
-            o.stage === "delivered" &&
-            (typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true)
-        )
-        .sort((a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0));
-
-      if (completed.length === 0) {
-        listEl.innerHTML = '<div class="meta-row">No orders found for your account</div>';
-        return;
+      try {
+        const list = await fetchCloudProducts();
+        cachedRecentCloudMap = buildRecentPhotoMap(list);
+      } catch {
+        cachedRecentCloudMap = {};
       }
+      return cachedRecentCloudMap;
+    }
 
-      listEl.innerHTML = "";
-      completed.forEach((ord) => {
-        const card = document.createElement("div");
-        card.className = "recent-order-card";
-        card.innerHTML =
-          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
-            "<strong>Order " + escapeHtml(ord.orderId) + "</strong>" +
-            '<span class="flash-badge">Completed</span>' +
-          "</div>" +
-          '<div class="meta-row" style="font-size:12px; margin-top:4px;">Date: ' + escapeHtml(ord.createdAt || "") + " • " + escapeHtml(ord.paymentMethod) + " • Total: " + formatPrice(ord.totalAmount || 0) + "</div>";
+    function resolveRecentItemImage(item, cloudPhotoMap = {}) {
+      if (item && item.imageUrl) return item.imageUrl;
+      const key = String((item && (item.docId || item.id || item.name)) || "");
+      const sessionThumbs = typeof getSessionCartThumbs === "function" ? getSessionCartThumbs() : {};
+      if (key && sessionThumbs[key]) return sessionThumbs[key];
+      if (key && cloudPhotoMap[key]) return cloudPhotoMap[key];
+      return "";
+    }
 
-        (ord.items || []).forEach((item) => {
-          const row = document.createElement("div");
-          row.className = "recent-item-row";
-          const imgHtml = item.imageUrl
-            ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="recent-item-img" />'
-            : '<div class="recent-item-img" style="display:flex; align-items:center; justify-content:center; font-size:10px;">1:1</div>';
-          row.innerHTML =
-            imgHtml +
-            "<div>" +
-              '<div style="font-size:13px; font-weight:700;">' + escapeHtml(item.name) + "</div>" +
-              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(item.price) + " × " + Number(item.qty || 1) + "</div>" +
-            "</div>";
-          row.addEventListener("click", () => openProductDetailsPage(item));
-          card.appendChild(row);
-        });
+    function deduplicateRecentOrders(ordersList) {
+      const sorted = (Array.isArray(ordersList) ? ordersList : [])
+        .slice()
+        .sort((a, b) => Number((b && b.createdAtMs) || 0) - Number((a && a.createdAtMs) || 0));
 
-        listEl.appendChild(card);
+      const seen = [];
+      return sorted.filter((ord) => {
+        if (!ord) return false;
+        const itemsSig = (ord.items || [])
+          .map((it) => `${it.name || ""}:${it.price || 0}:${it.qty || 1}`)
+          .join("|");
+        const total = Number(ord.totalAmount || 0);
+        const ms = Number(ord.createdAtMs || 0);
+
+        const isDup = seen.some(
+          (prev) =>
+            prev.total === total &&
+            prev.itemsSig === itemsSig &&
+            Math.abs(prev.ms - ms) <= 15000
+        );
+        if (isDup) return false;
+        seen.push({ total, itemsSig, ms });
+        return true;
       });
     }
 
-    document.addEventListener("DOMContentLoaded", renderPersonalRecentOrders);
-    window.addEventListener("pageshow", renderPersonalRecentOrders);
-    window.addEventListener("storage", renderPersonalRecentOrders);
-    window.addEventListener("an:session-changed", renderPersonalRecentOrders);
-    window.addEventListener("an:orders-updated", renderPersonalRecentOrders);
+    async function renderPersonalRecentOrders() {
+      if (isRenderingRecent) {
+        queuedRecentRender = true;
+        return;
+      }
+      isRenderingRecent = true;
+      queuedRecentRender = false;
+
+      try {
+        const listEl = document.getElementById("recentCompletedList");
+        if (!listEl) return;
+
+        const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+        const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+        if (!authed || !identity.key) {
+          listEl.innerHTML =
+            '<div class="recent-order-card">' +
+              '<div class="meta-row" style="font-size:12.5px; margin-bottom:8px;">Sign in to view completed orders for your account.</div>' +
+              '<a href="login.html" class="btn-primary" style="display:inline-block; text-decoration:none; padding:7px 14px; font-size:12px;">Sign In</a>' +
+            "</div>";
+          return;
+        }
+
+        const orders = typeof fetchCustomerOrders === "function" ? await fetchCustomerOrders() : [];
+        const filtered = (Array.isArray(orders) ? orders : []).filter(
+          (o) =>
+            o &&
+            o.stage === "delivered" &&
+            (typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true)
+        );
+        const completed = deduplicateRecentOrders(filtered);
+
+        if (completed.length === 0) {
+          listEl.innerHTML = '<div class="meta-row">No orders found for your account</div>';
+          return;
+        }
+
+        const needsCloudPhotos = completed.some((o) =>
+          (o.items || []).some((it) => !it || !it.imageUrl)
+        );
+        const cloudPhotoMap = needsCloudPhotos ? await getRecentCloudPhotoMap() : {};
+
+        const fragment = document.createDocumentFragment();
+
+        completed.forEach((ord) => {
+          const card = document.createElement("div");
+          card.className = "recent-order-card";
+          card.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              "<strong>Order " + escapeHtml(ord.orderId) + "</strong>" +
+              '<span class="flash-badge">Completed</span>' +
+            "</div>" +
+            '<div class="meta-row" style="font-size:12px; margin-top:4px;">Date: ' +
+              escapeHtml(ord.createdAt || "") +
+              " • " +
+              escapeHtml(ord.paymentMethod || "Cash on Delivery") +
+              " • Total: " +
+              formatPrice(ord.totalAmount || 0) +
+            "</div>";
+
+          (ord.items || []).forEach((item) => {
+            if (!item) return;
+            const row = document.createElement("div");
+            row.className = "recent-item-row";
+
+            const imgSrc = resolveRecentItemImage(item, cloudPhotoMap);
+            const imgHtml = imgSrc
+              ? '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name || "Product") + '" class="recent-item-img" loading="lazy" decoding="async" />'
+              : '<div class="recent-item-img" style="display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--muted);">' + escapeHtml(item.icon || "⚡") + "</div>";
+
+            row.innerHTML =
+              imgHtml +
+              "<div style='min-width:0;'>" +
+                '<div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.name || "Product") + "</div>" +
+                '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(item.price || 0) + " × " + Number(item.qty || 1) + "</div>" +
+              "</div>";
+
+            row.addEventListener("click", () => {
+              if (typeof openProductDetailsPage === "function") {
+                openProductDetailsPage(item);
+              }
+            });
+
+            card.appendChild(row);
+          });
+
+          fragment.appendChild(card);
+        });
+
+        listEl.innerHTML = "";
+        listEl.appendChild(fragment);
+      } finally {
+        isRenderingRecent = false;
+        if (queuedRecentRender) {
+          queuedRecentRender = false;
+          scheduleRecentRender(250);
+        }
+      }
+    }
+
+    function scheduleRecentRender(delayMs = 150) {
+      if (recentRenderTimer) clearTimeout(recentRenderTimer);
+      recentRenderTimer = setTimeout(() => {
+        recentRenderTimer = null;
+        renderPersonalRecentOrders();
+      }, delayMs);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => scheduleRecentRender(0));
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) scheduleRecentRender(120);
+    });
+    window.addEventListener("storage", (e) => {
+      if (!e.key || e.key.startsWith("anElectronicsOrders") || e.key === "anStoreSession") {
+        scheduleRecentRender(250);
+      }
+    });
+    window.addEventListener("an:session-changed", () => scheduleRecentRender(120));
+    window.addEventListener("an:orders-updated", () => scheduleRecentRender(250));
   </script>
 </body>
 </html>
