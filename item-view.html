@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Product View — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=14" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .item-view-card {
       position: relative;
@@ -72,8 +72,17 @@
 
   <main class="container" id="itemViewMain"></main>
 
-  <script src="js/products.js?v=14"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
+    function safeItemText(val) {
+      if (typeof escapeHtml === "function") return escapeHtml(val);
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const id = Number(params.get("id") || 1);
@@ -83,23 +92,26 @@
         searchInput.value = chosenQuery;
       }
 
-      const product = ELECTRONICS_PRODUCTS.find((p) => p.id === id) || ELECTRONICS_PRODUCTS[0];
+      const catalog = Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [];
+      const product = catalog.find((p) => Number(p.id) === id) || catalog[0];
       const main = document.getElementById("itemViewMain");
+
+      if (!product || !main) return;
 
       main.innerHTML =
         '<section class="item-view-card">' +
           '<div class="item-view-grid">' +
-            '<div class="item-view-art"><span>' + product.icon + "</span></div>" +
+            '<div class="item-view-art"><span>' + safeItemText(product.icon || "⚡") + "</span></div>" +
             "<div>" +
-              '<span class="flash-badge">' + product.categoryLabel + "</span>" +
-              '<h1 style="font-size:22px; font-weight:900; margin:8px 0 6px;">' + product.name + "</h1>" +
+              '<span class="flash-badge">' + safeItemText(product.categoryLabel || "Electronics") + "</span>" +
+              '<h1 style="font-size:22px; font-weight:900; margin:8px 0 6px;">' + safeItemText(product.name) + "</h1>" +
               '<div class="price-row" style="margin-bottom:8px;">' +
                 '<span class="price-now" style="font-size:19px;">' + formatPrice(product.price) + "</span>" +
                 '<span class="price-old">' + formatPrice(product.oldPrice) + "</span>" +
-                '<span class="meta-row">' + product.discount + "</span>" +
+                '<span class="meta-row">' + safeItemText(product.discount || "") + "</span>" +
               "</div>" +
-              '<div class="meta-row" style="margin-bottom:10px; font-size:12px;">' + product.rating + " • " + product.sold + "</div>" +
-              '<p style="font-size:13.5px; color:#cbd5e1; line-height:1.55;">' + product.desc + "</p>" +
+              '<div class="meta-row" style="margin-bottom:10px; font-size:12px;">' + safeItemText(product.rating || "") + " • " + safeItemText(product.sold || "") + "</div>" +
+              '<p style="font-size:13.5px; color:#cbd5e1; line-height:1.55;">' + safeItemText(product.desc || "") + "</p>" +
               '<div class="item-view-btns">' +
                 '<button type="button" class="btn-primary" id="itemAddBtn">Add to Cart</button>' +
                 '<a href="index.html" class="btn-outline">Back to Home</a>' +
