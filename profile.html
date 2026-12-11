@@ -196,6 +196,18 @@
       }
     }
 
+    function performLogoutAndGoHome() {
+      try {
+        localStorage.removeItem("anStoreSession");
+      } catch {}
+      try {
+        sessionStorage.removeItem("anLatestConfirmedOrder");
+        sessionStorage.removeItem("anPendingWalletOrder");
+      } catch {}
+      window.dispatchEvent(new Event("an:session-changed"));
+      window.location.replace("index.html");
+    }
+
     function renderProfilePage() {
       if (!enforceSessionGuard(true)) {
         return;
@@ -239,10 +251,11 @@
 
       document.getElementById("profileSignOutBtn")?.addEventListener("click", () => {
         if (typeof signOutUser === "function") {
-          signOutUser("login.html");
-        } else {
-          signOutToLogin();
+          try {
+            signOutUser("index.html");
+          } catch {}
         }
+        performLogoutAndGoHome();
       });
     }
 
