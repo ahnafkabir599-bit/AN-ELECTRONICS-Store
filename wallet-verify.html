@@ -6,6 +6,55 @@
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
   <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
+    .bn-instruction-card {
+      margin-bottom: 14px;
+      padding: 14px 15px;
+      border-radius: 13px;
+      background: rgba(14, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      font-size: 13px;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    .bn-instruction-steps {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bn-copy-number-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .bn-copied-badge {
+      display: none;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #bbf7d0;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .bn-copied-badge.show {
+      display: inline-block;
+    }
+
     .wallet-choice-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -50,6 +99,14 @@
       color: var(--text);
       font-size: 13.5px;
     }
+
+    .verify-input[readonly],
+    .verify-input:disabled {
+      background: rgba(15, 23, 42, 0.85);
+      color: #bae6fd;
+      font-weight: 700;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body>
@@ -58,6 +115,23 @@
       <div class="section-header">
         <h1 class="section-title">bKash / Nagad Payment</h1>
         <span class="flash-badge">Pending Review</span>
+      </div>
+
+      <div class="bn-instruction-card" id="bnPaymentInstructionsBox">
+        <ol class="bn-instruction-steps">
+          <li>আপনার bKash / Nagad অ্যাপটি ওপেন করুন</li>
+          <li><strong id="bnInstrTypeText">Send Money</strong> অপশনটি সিলেক্ট করুন</li>
+          <li>
+            এই অ্যাকাউন্ট নম্বরটি দিন:
+            <button type="button" class="bn-copy-number-btn" id="bnCopyNumberBtn" title="কপি করতে ক্লিক করুন">
+              <span id="bnInstrNumberText">01700000000</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <span class="bn-copied-badge" id="bnCopiedBadge">Copied!</span>
+          </li>
+          <li>নির্ধারিত মোট টাকা (Amount) লিখুন</li>
+          <li>পেমেন্ট সম্পন্ন করার পর নিচের তথ্যগুলো পূরণ করে Submit for Review বাটনে ক্লিক করুন। রিভিউ সম্পন্ন হওয়ার পর আপনার ডেলিভারি কনফার্ম করা হবে।</li>
+        </ol>
       </div>
 
       <div class="wallet-choice-row" id="walletChoiceRow">
@@ -73,7 +147,7 @@
 
         <div class="verify-field">
           <label for="walletAmountInput">Total Payable Amount (৳)</label>
-          <input type="number" id="walletAmountInput" class="verify-input" readonly />
+          <input type="number" id="walletAmountInput" class="verify-input" readonly disabled aria-readonly="true" />
         </div>
 
         <div class="verify-field">
@@ -92,7 +166,7 @@
   <script src="js/firebase-init.js?v=41"></script>
   <script src="js/layout-shell.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       if (!isUserAuthenticated()) {
         sessionStorage.setItem("anReturnAfterAuth", "wallet-verify.html");
         window.location.replace("login.html");
@@ -116,16 +190,95 @@
         window.anSetActiveOrderSession(draft);
       }
 
+      let contracts = {
+        bkash: { type: "Send Money", accountNumber: "01700000000" },
+        nagad: { type: "Send Money", accountNumber: "01800000000" }
+      };
+
+      try {
+        const local = JSON.parse(localStorage.getItem("anStoreBnContracts") || "null");
+        if (local && typeof local === "object") {
+          contracts = {
+            bkash: {
+              type: (local.bkash && local.bkash.type) || contracts.bkash.type,
+              accountNumber: (local.bkash && local.bkash.accountNumber) || contracts.bkash.accountNumber
+            },
+            nagad: {
+              type: (local.nagad && local.nagad.type) || contracts.nagad.type,
+              accountNumber: (local.nagad && local.nagad.accountNumber) || contracts.nagad.accountNumber
+            }
+          };
+        }
+      } catch {}
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          const snap = await db.collection("storeSettings").doc("bnContracts").get();
+          if (snap.exists) {
+            const data = snap.data() || {};
+            contracts = {
+              bkash: {
+                type: (data.bkash && data.bkash.type) || contracts.bkash.type,
+                accountNumber: (data.bkash && data.bkash.accountNumber) || contracts.bkash.accountNumber
+              },
+              nagad: {
+                type: (data.nagad && data.nagad.type) || contracts.nagad.type,
+                accountNumber: (data.nagad && data.nagad.accountNumber) || contracts.nagad.accountNumber
+              }
+            };
+          }
+        } catch {}
+      }
+
       const user = getCurrentUserIdentity();
-      document.getElementById("walletAmountInput").value = String(draft.totalAmount || 0);
+      const lockedTotal = String(Number(draft.totalAmount || 0));
+      const amountInput = document.getElementById("walletAmountInput");
+      amountInput.value = lockedTotal;
+      amountInput.readOnly = true;
+      amountInput.disabled = true;
 
       let selectedWallet = "bKash";
+      const typeEl = document.getElementById("bnInstrTypeText");
+      const numEl = document.getElementById("bnInstrNumberText");
+      const copyBtn = document.getElementById("bnCopyNumberBtn");
+      const copiedBadge = document.getElementById("bnCopiedBadge");
+
+      function updateInstructionContractView() {
+        const activeContract = selectedWallet === "Nagad" ? contracts.nagad : contracts.bkash;
+        if (typeEl) typeEl.textContent = activeContract.type || "Send Money";
+        if (numEl) numEl.textContent = activeContract.accountNumber || "";
+      }
+
+      updateInstructionContractView();
+
+      copyBtn?.addEventListener("click", async () => {
+        const numToCopy = (numEl && numEl.textContent) || "";
+        if (!numToCopy) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(numToCopy);
+          } else {
+            const tmp = document.createElement("textarea");
+            tmp.value = numToCopy;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand("copy");
+            document.body.removeChild(tmp);
+          }
+          if (copiedBadge) {
+            copiedBadge.classList.add("show");
+            setTimeout(() => copiedBadge.classList.remove("show"), 1800);
+          }
+        } catch {}
+      });
+
       const btns = Array.from(document.querySelectorAll(".wallet-choice-btn"));
       btns.forEach((b) => {
         b.addEventListener("click", () => {
           btns.forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
           selectedWallet = b.dataset.wallet;
+          updateInstructionContractView();
         });
       });
 
@@ -146,6 +299,7 @@
           paymentMethod: selectedWallet,
           walletAccount: accountNumber,
           trxId,
+          totalAmount: Number(draft.totalAmount || 0),
           stage: "pending",
           status: "Order in Review",
           deliveryStatus: "Waiting for Payment Verification"
