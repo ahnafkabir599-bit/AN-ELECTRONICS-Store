@@ -44,15 +44,16 @@ function normalizeProductImages(data) {
 
 function getCurrentUserIdentity() {
   try {
-    const auth = JSON.parse(localStorage.getItem("anElectronicsAuth") || "null");
-    if (auth && auth.email) {
-      return {
-        email: String(auth.email).trim().toLowerCase(),
-        name: String(auth.name || auth.email).trim()
-      };
+    const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+    if (session && session.loggedIn === true && (session.email || session.uid || session.userId)) {
+      const email = String(session.email || "").trim().toLowerCase();
+      const uid = String(session.uid || session.userId || email || "").trim();
+      const name = String(session.name || session.email || uid).trim();
+      const key = (email || uid).toLowerCase();
+      return { uid, email, name, key };
     }
   } catch {}
-  return { email: "guest@anelectronics.local", name: "Guest Customer" };
+  return { uid: "", email: "", name: "", key: "" };
 }
 
 function openProductDetailsPage(item) {
@@ -211,25 +212,43 @@ async function decrementProductQuantities(items) {
   }
 }
 
-/* ---------- WISHLIST ---------- */
+/* ---------- WISHLIST (PER-ACCOUNT) ---------- */
+
+function getWishlistStorageKey(identity = getCurrentUserIdentity()) {
+  if (!identity || !identity.key) return "";
+  return "anElectronicsWishlist_v2__" + encodeURIComponent(identity.key);
+}
 
 function getLocalWishlist() {
+  const user = getCurrentUserIdentity();
+  if (!user.key) return [];
+  const key = getWishlistStorageKey(user);
   try {
-    const list = JSON.parse(localStorage.getItem("anElectronicsWishlist") || "[]");
-    return Array.isArray(list) ? list : [];
+    const list = JSON.parse(localStorage.getItem(key) || "[]");
+    if (!Array.isArray(list)) return [];
+    return list.filter((w) => {
+      const owner = String(w.customerEmail || w.userEmail || w.userId || "").trim().toLowerCase();
+      return !owner || owner === user.key || (user.email && owner === user.email) || (user.uid && owner === user.uid.toLowerCase());
+    });
   } catch {
     return [];
   }
 }
 
 function saveLocalWishlist(list) {
+  const user = getCurrentUserIdentity();
+  if (!user.key) return;
+  const key = getWishlistStorageKey(user);
   try {
-    localStorage.setItem("anElectronicsWishlist", JSON.stringify(list));
+    localStorage.setItem(key, JSON.stringify(Array.isArray(list) ? list : []));
   } catch {}
 }
 
 async function addProductToWishlist(product) {
   const user = getCurrentUserIdentity();
+  if (!user.key) {
+    throw new Error("Please sign in to save items to your wishlist.");
+  }
   const cover = (Array.isArray(product.images) && product.images[0]) || product.imageUrl || "";
   const entry = {
     id: product.id || 0,
@@ -241,7 +260,9 @@ async function addProductToWishlist(product) {
     desc: product.desc || "",
     images: Array.isArray(product.images) ? product.images : cover ? [cover] : [],
     imageUrl: cover,
-    customerEmail: user.email,
+    userId: user.uid || user.key,
+    userEmail: user.email || "",
+    customerEmail: user.email || user.key,
     customerName: user.name,
     addedAtMs: Date.now()
   };
@@ -253,20 +274,21 @@ async function addProductToWishlist(product) {
   saveLocalWishlist(local);
 
   if (firebaseReady && db) {
-    const wishDocId = (user.email + "_" + (entry.docId || entry.id)).replace(/[^a-zA-Z0-9_-]/g, "_");
+    const wishDocId = (user.key + "_" + (entry.docId || entry.id)).replace(/[^a-zA-Z0-9_-]/g, "_");
     await db.collection("wishlists").doc(wishDocId).set(entry, { merge: true });
   }
 }
 
 async function removeProductFromWishlist(docIdOrId) {
   const user = getCurrentUserIdentity();
+  if (!user.key) return;
   const local = getLocalWishlist().filter(
     (w) => String(w.docId) !== String(docIdOrId) && String(w.id) !== String(docIdOrId)
   );
   saveLocalWishlist(local);
 
   if (firebaseReady && db) {
-    const wishDocId = (user.email + "_" + docIdOrId).replace(/[^a-zA-Z0-9_-]/g, "_");
+    const wishDocId = (user.key + "_" + docIdOrId).replace(/[^a-zA-Z0-9_-]/g, "_");
     try {
       await db.collection("wishlists").doc(wishDocId).delete();
     } catch {}
@@ -275,9 +297,10 @@ async function removeProductFromWishlist(docIdOrId) {
 
 async function fetchUserWishlist() {
   const user = getCurrentUserIdentity();
+  if (!user.key) return [];
   if (firebaseReady && db) {
     try {
-      const snap = await db.collection("wishlists").where("customerEmail", "==", user.email).get();
+      const snap = await db.collection("wishlists").where("customerEmail", "==", user.email || user.key).get();
       if (!snap.empty) {
         const list = snap.docs.map((d) => d.data());
         saveLocalWishlist(list);
@@ -288,37 +311,65 @@ async function fetchUserWishlist() {
   return getLocalWishlist();
 }
 
-/* ---------- ORDERS ---------- */
+/* ---------- ORDERS (PER-ACCOUNT) ---------- */
 
 function getLocalOrders() {
-  try {
-    const list = JSON.parse(localStorage.getItem("anElectronicsOrders") || "[]");
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
+  const user = getCurrentUserIdentity();
+  if (!user.key) return [];
+  if (typeof window.getUserOrders === "function") {
+    return window.getUserOrders(user.key);
   }
+  return [];
 }
 
 function saveLocalOrders(list) {
-  try {
-    localStorage.setItem("anElectronicsOrders", JSON.stringify(list));
-  } catch {}
+  const user = getCurrentUserIdentity();
+  if (!user.key) return;
+  if (typeof window.saveUserOrders === "function") {
+    window.saveUserOrders(list, user.key);
+  }
 }
 
 async function saveCloudOrder(orderObj) {
   if (!orderObj || !orderObj.orderId) return false;
   const user = getCurrentUserIdentity();
+  if (!user.key) return false;
+
+  const ownerEmail = String(orderObj.userEmail || orderObj.customerEmail || user.email || "").trim().toLowerCase();
+  const ownerUid = String(orderObj.userId || user.uid || ownerEmail || user.key).trim();
+
   const normalized = {
     ...orderObj,
-    customerEmail: String(orderObj.customerEmail || user.email).toLowerCase(),
+    userId: ownerUid,
+    userEmail: ownerEmail,
+    customerEmail: ownerEmail,
     stage: orderObj.stage || (orderObj.paymentMethod === "Cash on Delivery" ? "to_ship" : "pending"),
     createdAtMs: orderObj.createdAtMs || Date.now(),
     updatedAtMs: Date.now()
   };
 
-  const local = getLocalOrders().filter((o) => o.orderId !== normalized.orderId);
-  local.unshift(normalized);
-  saveLocalOrders(local);
+  if (typeof window.createUserOrder === "function") {
+    const existing = getLocalOrders().filter((o) => String(o.orderId) !== String(normalized.orderId));
+    existing.unshift(normalized);
+    saveLocalOrders(existing);
+    if (typeof window.pushUserNotification === "function") {
+      window.pushUserNotification(
+        {
+          id: "ord_placed_" + String(normalized.orderId),
+          title: "Order Placed (" + normalized.orderId + ")",
+          message:
+            "Your order of " +
+            (typeof formatPrice === "function" ? formatPrice(normalized.totalAmount || 0) : normalized.totalAmount) +
+            " is now " +
+            (normalized.status || normalized.stage || "pending") +
+            ".",
+          type: "order",
+          orderId: String(normalized.orderId)
+        },
+        user.key
+      );
+    }
+  }
 
   if (firebaseReady && db) {
     try {
@@ -328,34 +379,47 @@ async function saveCloudOrder(orderObj) {
       console.warn("Order cloud save error:", err);
     }
   }
-  return false;
+  return true;
 }
 
 async function fetchCustomerOrders() {
   const user = getCurrentUserIdentity();
+  if (!user.key) return [];
+
+  const localMine = getLocalOrders();
+
   if (firebaseReady && db) {
     try {
       const snap = await db.collection("orders").orderBy("createdAtMs", "desc").get();
       if (!snap.empty) {
         const all = snap.docs.map((d) => d.data());
-        const mine =
-          user.email === "guest@anelectronics.local"
-            ? all
-            : all.filter((o) => String(o.customerEmail || "").toLowerCase() === user.email);
-        if (mine.length > 0) {
-          saveLocalOrders(mine);
-          return mine;
-        }
+        const remoteMine = all.filter((o) =>
+          typeof window.orderBelongsToUser === "function"
+            ? window.orderBelongsToUser(o, user)
+            : String(o.customerEmail || o.userEmail || "").trim().toLowerCase() === user.email
+        );
+
+        const merged = new Map();
+        localMine.forEach((o) => merged.set(String(o.orderId), o));
+        remoteMine.forEach((o) => merged.set(String(o.orderId), o));
+
+        const finalList = Array.from(merged.values()).sort(
+          (a, b) => Number(b.createdAtMs || 0) - Number(a.createdAtMs || 0)
+        );
+        saveLocalOrders(finalList);
+        return finalList;
       }
     } catch {}
   }
-  return getLocalOrders();
+
+  return localMine;
 }
 
 /* ---------- REVIEWS ---------- */
 
 async function submitProductReview({ orderId, productDocId, productId, productName, rating, comment }) {
   const user = getCurrentUserIdentity();
+  if (!user.key) throw new Error("Please sign in to submit a review.");
   const cleanComment = String(comment || "").trim();
   if (!cleanComment) throw new Error("Please write a comment.");
 
@@ -364,7 +428,8 @@ async function submitProductReview({ orderId, productDocId, productId, productNa
     productDocId: String(productDocId || ""),
     productId: Number(productId || 0),
     productName: String(productName || "Product"),
-    customerEmail: user.email,
+    userId: user.uid || user.key,
+    customerEmail: user.email || user.key,
     customerName: user.name,
     rating: Math.min(5, Math.max(1, Number(rating || 5))),
     comment: cleanComment,
@@ -399,25 +464,20 @@ async function fetchProductReviews(product) {
 
 async function submitReturnCancelRequest({ requestType, orderNumber, reason }) {
   const user = getCurrentUserIdentity();
+  if (!user.key) throw new Error("Please sign in to submit a request.");
   const cleanOrderNo = String(orderNumber || "").trim().toUpperCase();
   if (!cleanOrderNo) throw new Error("Please enter the Order Number.");
 
-  let matchedOrder = null;
-  if (firebaseReady && db) {
-    const orderSnap = await db.collection("orders").doc(cleanOrderNo).get();
-    if (orderSnap.exists) {
-      matchedOrder = orderSnap.data();
-    }
-  }
-  if (!matchedOrder) {
-    matchedOrder = getLocalOrders().find((o) => String(o.orderId).toUpperCase() === cleanOrderNo) || null;
-  }
+  const mineOrders = await fetchCustomerOrders();
+  const matchedOrder =
+    mineOrders.find((o) => String(o.orderId || "").toUpperCase() === cleanOrderNo) || null;
 
   const reqPayload = {
     requestType: requestType === "Cancellation" ? "Cancellation" : "Return/Refund",
     orderId: cleanOrderNo,
     reason: String(reason || "").trim(),
-    customerEmail: (matchedOrder && matchedOrder.customerEmail) || user.email,
+    userId: user.uid || user.key,
+    customerEmail: (matchedOrder && (matchedOrder.userEmail || matchedOrder.customerEmail)) || user.email || user.key,
     customerName: (matchedOrder && matchedOrder.recipientName) || user.name,
     customerPhone: (matchedOrder && matchedOrder.recipientPhone) || "",
     deliveryPlace: (matchedOrder && matchedOrder.deliveryPlace) || "",
@@ -452,5 +512,5 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
     createdAtMs: Date.now()
   });
   return true;
-  }
-  
+                               }
+                                   
