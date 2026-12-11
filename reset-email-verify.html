@@ -44,7 +44,7 @@
       }
 
       if (!acc || !acc.email) {
-        replacePage("forgot-password-lookup.html");
+        window.location.replace("forgot-password-lookup.html");
         return;
       }
 
@@ -57,7 +57,7 @@
         if (!code) return;
 
         sessionStorage.setItem("anEmailVerifiedForReset", "true");
-        window.location.href = "set-new-password.html";
+        window.location.replace("set-new-password.html");
       });
     });
   </script>
