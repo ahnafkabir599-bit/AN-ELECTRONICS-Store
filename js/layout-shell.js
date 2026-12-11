@@ -15,13 +15,27 @@
     cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
   };
 
-  const aiMessages = [
-    {
-      role: "assistant",
-      text: "Hi! I'm the AN ELECTRONICS AI Assistant. Ask me about products, orders, delivery, or reviews."
-    }
-  ];
+  const DEFAULT_AI_GREETING = {
+    role: "assistant",
+    text: "Hi! I'm the AN ELECTRONICS AI Assistant. Ask me about products, orders, delivery, or reviews."
+  };
+
+  let aiMessages = [{ ...DEFAULT_AI_GREETING }];
   let isAiThinking = false;
+  let lastRenderedUserKey = "";
+
+  function resetAiConversationForSession() {
+    const currentKey =
+      typeof window.getCurrentUserIdentity === "function"
+        ? window.getCurrentUserIdentity().key
+        : "";
+    if (currentKey !== lastRenderedUserKey) {
+      lastRenderedUserKey = currentKey;
+      aiMessages = [{ ...DEFAULT_AI_GREETING }];
+      isAiThinking = false;
+      renderAiMessages();
+    }
+  }
 
   function escapeText(str) {
     if (typeof window.escapeHtml === "function") return window.escapeHtml(str);
@@ -240,6 +254,23 @@
         justify-content: center;
       }
 
+      .an-notif-badge {
+        position: absolute;
+        top: 6px;
+        right: calc(50% - 21px);
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #ef4444;
+        color: #ffffff;
+        font-size: 10px;
+        font-weight: 800;
+        display: none;
+        align-items: center;
+        justify-content: center;
+      }
+
       /* Slide-out Menu Drawer */
       .an-drawer-backdrop {
         position: fixed;
@@ -308,7 +339,7 @@
   function getActiveBottomTab() {
     const p = window.location.pathname.toLowerCase();
     if (p.endsWith("customer-service.html")) return "chats";
-    if (p.endsWith("notifications.html")) return "notifications";
+    if (p.endsWith("notifications.html") || p.endsWith("alerts-feed.html")) return "notifications";
     if (p.endsWith("cart.html")) return "cart";
     if (p.endsWith("index.html") || p === "/" || p.endsWith("/")) return "home";
     return "";
@@ -325,6 +356,27 @@
       }
     } catch {}
     badge.textContent = String(total);
+  }
+
+  function updateShellNotificationBadge() {
+    const badge = document.getElementById("anFixedNotificationBadge");
+    if (!badge) return;
+
+    const authed =
+      typeof window.isUserAuthenticated === "function" ? window.isUserAuthenticated() : false;
+    if (!authed) {
+      badge.textContent = "0";
+      badge.style.display = "none";
+      return;
+    }
+
+    const unread =
+      typeof window.getUnreadNotificationCount === "function"
+        ? Number(window.getUnreadNotificationCount() || 0)
+        : 0;
+
+    badge.textContent = unread > 99 ? "99+" : String(unread);
+    badge.style.display = unread > 0 ? "inline-flex" : "none";
   }
 
   function renderAiMessages() {
@@ -350,23 +402,29 @@
     const q = String(promptText || "").toLowerCase();
 
     if (q.includes("order") || q.includes("track") || q.includes("deliver")) {
-      if (typeof window.fetchCustomerOrders === "function") {
-        try {
-          const orders = await window.fetchCustomerOrders();
-          if (Array.isArray(orders) && orders.length > 0) {
-            const latest = orders[0];
-            return (
-              "You have " +
-              orders.length +
-              " order(s). Latest order (" +
-              (latest.orderId || "N/A") +
-              ") status: " +
-              (latest.stage || "processing") +
-              ". Open Orders from the menu for full tracking."
-            );
-          }
-        } catch {}
+      const authed =
+        typeof window.isUserAuthenticated === "function" ? window.isUserAuthenticated() : false;
+      if (!authed) {
+        return "Please sign in to your account first so I can check your personal orders.";
       }
+
+      if (typeof window.getUserOrders === "function") {
+        const orders = window.getUserOrders();
+        if (Array.isArray(orders) && orders.length > 0) {
+          const latest = orders[0];
+          return (
+            "You have " +
+            orders.length +
+            " order(s) on your account. Latest order (" +
+            (latest.orderId || "N/A") +
+            ") status: " +
+            (latest.stage || latest.status || "processing") +
+            ". Open Orders from the menu for full tracking."
+          );
+        }
+        return "No orders found for your account yet. Once you place an order, you can track it here or on the Orders page.";
+      }
+
       return "You can track your orders and delivery status on the Orders page from the top-left menu.";
     }
 
@@ -379,8 +437,13 @@
     }
 
     if (q.includes("product") || q.includes("price") || q.includes("buy") || q.includes("electronics")) {
-      if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length > 0) {
-        const names = window.PRODUCTS.slice(0, 4).map((p) => p && p.name).filter(Boolean);
+      const catalog = Array.isArray(window.PRODUCTS)
+        ? window.PRODUCTS
+        : typeof ELECTRONICS_PRODUCTS !== "undefined" && Array.isArray(ELECTRONICS_PRODUCTS)
+          ? ELECTRONICS_PRODUCTS
+          : [];
+      if (catalog.length > 0) {
+        const names = catalog.slice(0, 4).map((p) => p && p.name).filter(Boolean);
         if (names.length > 0) {
           return "Featured items include " + names.join(", ") + ". Tap any product card to view details or add to your cart.";
         }
@@ -388,13 +451,14 @@
       return "Browse available electronics, prices, and flash deals right from the Home catalog.";
     }
 
-    return "I can help with order status, product reviews, store items, or point you to Customer Service. What would you like to know?";
+    return "I can help with your account's order status, product reviews, store items, or point you to Customer Service. What would you like to know?";
   }
 
   async function handleAiSend(text) {
     const clean = String(text || "").trim();
     if (!clean || isAiThinking) return;
 
+    resetAiConversationForSession();
     aiMessages.push({ role: "user", text: clean });
     isAiThinking = true;
     renderAiMessages();
@@ -431,6 +495,7 @@
   }
 
   function openAiChatDrawer() {
+    resetAiConversationForSession();
     const backdrop = document.getElementById("anAiChatBackdrop");
     const chatBtn = document.getElementById("anBottomChatBtn");
     if (!backdrop) return;
@@ -514,8 +579,10 @@
   function mountUnifiedShell() {
     injectGlobalShellStyles();
 
-    // Remove any legacy site-header or site-footer to keep layout uniform
-    document.querySelectorAll("header.site-header, footer.site-footer").forEach((el) => el.remove());
+    // Remove any legacy site-header, site-footer, or duplicate docks to keep layout uniform
+    document
+      .querySelectorAll("header.site-header, footer.site-footer, footer.site-bottom-dock")
+      .forEach((el) => el.remove());
 
     document.body.classList.add(isAdminPage ? "an-admin-shell" : "an-has-fixed-shell");
 
@@ -601,6 +668,7 @@
         '<a href="notifications.html" class="an-bottom-link' + (activeTab === "notifications" ? " active" : "") + '">' +
           '<span class="an-bottom-icon">' + SVG_ICONS.notifications + "</span>" +
           "<span>Notifications</span>" +
+          '<span class="an-notif-badge" id="anFixedNotificationBadge">0</span>' +
         "</a>" +
         '<a href="cart.html" class="an-bottom-link' + (activeTab === "cart" ? " active" : "") + '">' +
           '<span class="an-bottom-icon">' + SVG_ICONS.cart + "</span>" +
@@ -610,11 +678,17 @@
 
       document.body.appendChild(nav);
       document.getElementById("anBottomChatBtn")?.addEventListener("click", openAiChatDrawer);
+      lastRenderedUserKey =
+        typeof window.getCurrentUserIdentity === "function"
+          ? window.getCurrentUserIdentity().key
+          : "";
       updateShellCartBadge();
+      updateShellNotificationBadge();
     }
   }
 
   window.updateShellCartBadge = updateShellCartBadge;
+  window.updateShellNotificationBadge = updateShellNotificationBadge;
   window.openAnAiChat = openAiChatDrawer;
   window.closeAnAiChat = closeAiChatDrawer;
 
@@ -624,6 +698,21 @@
     mountUnifiedShell();
   }
 
-  window.addEventListener("pageshow", updateShellCartBadge);
-  window.addEventListener("storage", updateShellCartBadge);
+  window.addEventListener("pageshow", () => {
+    resetAiConversationForSession();
+    updateShellCartBadge();
+    updateShellNotificationBadge();
+  });
+
+  window.addEventListener("storage", () => {
+    resetAiConversationForSession();
+    updateShellCartBadge();
+    updateShellNotificationBadge();
+  });
+
+  window.addEventListener("an:notifications-updated", updateShellNotificationBadge);
+  window.addEventListener("an:session-changed", () => {
+    resetAiConversationForSession();
+    updateShellNotificationBadge();
+  });
 })();
