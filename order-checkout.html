@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=40" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .locked-address-box {
       padding: 15px 16px;
@@ -160,9 +160,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=40"></script>
-  <script src="js/firebase-init.js?v=40"></script>
-  <script src="js/layout-shell.js?v=40"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       if (!isUserAuthenticated()) {
@@ -178,6 +178,7 @@
       }
 
       const profileInfo = getProfileDeliveryInfo();
+      const user = getCurrentUserIdentity();
       document.getElementById("lockedAddressBox").innerHTML =
         '<div class="checkout-detail-row"><span class="checkout-detail-label">Recipient Name</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.name) + "</span></div>" +
         '<div class="checkout-detail-row"><span class="checkout-detail-label">Phone Number</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.phone) + "</span></div>" +
@@ -217,6 +218,10 @@
       updateTotals();
 
       document.getElementById("confirmOrderBtn").addEventListener("click", async () => {
+        if (!isUserAuthenticated() || !user.key) {
+          window.location.replace("login.html");
+          return;
+        }
         if (!profileInfo.hasCompleteDeliveryInfo) {
           showToast("Complete your Name, Phone, and Address on your profile first.");
           return;
@@ -227,13 +232,16 @@
         }
 
         const totalAmount = subtotal + chosenZone.charge + chosenPayment.extraCharge;
-        const user = getCurrentUserIdentity();
+        const ownerEmail = String(profileInfo.email || user.email || "").trim().toLowerCase();
+        const ownerUid = String(user.uid || ownerEmail || user.key).trim();
 
         const draftOrder = {
           orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
           createdAt: new Date().toLocaleString(),
           createdAtMs: Date.now(),
-          customerEmail: profileInfo.email || user.email,
+          userId: ownerUid,
+          userEmail: ownerEmail,
+          customerEmail: ownerEmail,
           deliveryZone: chosenZone.zone,
           deliveryCharge: chosenZone.charge,
           deliveryPlace: profileInfo.address,
