@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Search Results — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=46" />
   <style>
     .filter-toolbar {
       display: flex;
@@ -48,6 +48,13 @@
       font-size: 12.5px;
       font-weight: 700;
       outline: none;
+    }
+
+    .result-card-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
   </style>
 </head>
@@ -119,7 +126,12 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=41"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=46"></script>
+  <script src="js/firebase-init.js?v=46"></script>
+  <script src="js/layout-shell.js?v=46"></script>
+  <script src="js/search-autocomplete.js?v=46"></script>
   <script>
     function safeText(val) {
       if (typeof escapeHtml === "function") return escapeHtml(val);
@@ -130,7 +142,7 @@
         .replace(/"/g, "&quot;");
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const params = new URLSearchParams(window.location.search);
       const initialQ = params.get("q") || sessionStorage.getItem("anLastSearchQuery") || "";
       const initialCat = params.get("category") || "all";
@@ -170,9 +182,32 @@
         renderFilteredProducts();
       });
 
+      window.runCatalogSearch = function (nextQuery) {
+        if (searchInput && typeof nextQuery === "string") {
+          searchInput.value = nextQuery;
+        }
+        try {
+          sessionStorage.setItem("anLastSearchQuery", (searchInput ? searchInput.value : "").trim());
+        } catch {}
+        renderFilteredProducts();
+      };
+
+      function getCatalogItems() {
+        if (Array.isArray(window.ELECTRONICS_PRODUCTS) && window.ELECTRONICS_PRODUCTS.length > 0) {
+          return window.ELECTRONICS_PRODUCTS;
+        }
+        if (Array.isArray(window.CLOUD_PRODUCTS) && window.CLOUD_PRODUCTS.length > 0) {
+          return window.CLOUD_PRODUCTS;
+        }
+        if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length > 0) {
+          return window.PRODUCTS;
+        }
+        return [];
+      }
+
       function renderFilteredProducts() {
         const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-        const catalog = Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [];
+        const catalog = getCatalogItems();
         let list = catalog.filter((item) => {
           const catMatch = activeCategory === "all" || item.category === activeCategory;
           const textMatch =
@@ -210,9 +245,14 @@
             "&query=" +
             encodeURIComponent(q || item.name);
 
+          const cover = (Array.isArray(item.images) && item.images[0]) || item.imageUrl || "";
+          const thumbInner = cover
+            ? '<img src="' + safeText(cover) + '" alt="' + safeText(item.name) + '" class="result-card-photo" loading="lazy" decoding="async" />'
+            : "<span>" + safeText(item.icon || "⚡") + "</span>";
+
           card.innerHTML =
             '<a href="' + detailUrl + '" class="product-thumb">' +
-              "<span>" + safeText(item.icon) + "</span>" +
+              thumbInner +
               (item.discount ? '<span class="discount-tag">' + safeText(item.discount) + "</span>" : "") +
             "</a>" +
             '<div class="product-body">' +
@@ -221,16 +261,20 @@
                 '<span class="price-now">' + formatPrice(item.price) + "</span>" +
                 '<span class="price-old">' + formatPrice(item.oldPrice) + "</span>" +
               "</div>" +
-              '<div class="meta-row">' + safeText(item.categoryLabel) + " • " + safeText(item.rating) + "</div>" +
+              '<div class="meta-row">' + safeText(item.categoryLabel || "Electronics") + (item.rating ? " • " + safeText(item.rating) : "") + "</div>" +
               '<button type="button" class="add-btn">Add to Cart</button>' +
             "</div>";
 
-          card.querySelector(".add-btn").addEventListener("click", () => addToCart(item.id, 1));
+          card.querySelector(".add-btn").addEventListener("click", () => addToCart(item, 1));
           grid.appendChild(card);
         });
       }
 
       renderFilteredProducts();
+      if (typeof fetchCloudProducts === "function") {
+        await fetchCloudProducts();
+        renderFilteredProducts();
+      }
     });
   </script>
 </body>
