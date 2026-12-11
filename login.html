@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sign In — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=25" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     @keyframes pureFadeIn {
       0% { opacity: 0; }
@@ -197,7 +197,7 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=25"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const form = document.getElementById("loginForm");
@@ -265,18 +265,32 @@
         const fullName = matchedUser.name || profileExtra.name || "Customer";
         const phone = matchedUser.phone || profileExtra.phone || "";
         const address = matchedUser.address || profileExtra.address || "";
+        const uid = String(matchedUser.uid || matchedUser.userId || matchedUser.email).trim();
 
-        localStorage.setItem(
-          "anStoreSession",
-          JSON.stringify({
+        if (typeof setActiveSession === "function") {
+          setActiveSession({
+            uid,
             name: fullName,
             email: matchedUser.email,
             phone,
             address,
             loggedIn: true,
             registered: true
-          })
-        );
+          });
+        } else {
+          localStorage.setItem(
+            "anStoreSession",
+            JSON.stringify({
+              uid,
+              name: fullName,
+              email: matchedUser.email,
+              phone,
+              address,
+              loggedIn: true,
+              registered: true
+            })
+          );
+        }
 
         localStorage.setItem(
           "anStoreProfile",
