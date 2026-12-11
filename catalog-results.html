@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Search Results — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=17" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .filter-toolbar {
       display: flex;
@@ -119,14 +119,24 @@
     </div>
   </footer>
 
-  <script src="js/products.js?v=17"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
+    function safeText(val) {
+      if (typeof escapeHtml === "function") return escapeHtml(val);
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search);
       const initialQ = params.get("q") || sessionStorage.getItem("anLastSearchQuery") || "";
       const initialCat = params.get("category") || "all";
 
       const searchInput = document.getElementById("resultsSearchInput");
+      const searchForm = document.getElementById("resultsSearchForm");
       const sortSelect = document.getElementById("sortSelect");
       const grid = document.getElementById("resultsGrid");
       const subtext = document.getElementById("resultsSubtext");
@@ -135,6 +145,14 @@
       let activeCategory = initialCat;
       if (searchInput && initialQ) {
         searchInput.value = initialQ;
+      }
+
+      if (searchForm) {
+        searchForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          sessionStorage.setItem("anLastSearchQuery", (searchInput ? searchInput.value : "").trim());
+          renderFilteredProducts();
+        });
       }
 
       pills.forEach((pill) => {
@@ -154,20 +172,21 @@
 
       function renderFilteredProducts() {
         const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-        let list = ELECTRONICS_PRODUCTS.filter((item) => {
+        const catalog = Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [];
+        let list = catalog.filter((item) => {
           const catMatch = activeCategory === "all" || item.category === activeCategory;
           const textMatch =
             !q ||
-            item.name.toLowerCase().includes(q) ||
-            item.categoryLabel.toLowerCase().includes(q) ||
-            item.desc.toLowerCase().includes(q);
+            String(item.name || "").toLowerCase().includes(q) ||
+            String(item.categoryLabel || "").toLowerCase().includes(q) ||
+            String(item.desc || "").toLowerCase().includes(q);
           return catMatch && textMatch;
         });
 
         if (sortSelect.value === "price-low") {
-          list = [...list].sort((a, b) => a.price - b.price);
+          list = [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
         } else if (sortSelect.value === "price-high") {
-          list = [...list].sort((a, b) => b.price - a.price);
+          list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
         }
 
         subtext.textContent = q
@@ -193,16 +212,16 @@
 
           card.innerHTML =
             '<a href="' + detailUrl + '" class="product-thumb">' +
-              "<span>" + item.icon + "</span>" +
-              (item.discount ? '<span class="discount-tag">' + item.discount + "</span>" : "") +
+              "<span>" + safeText(item.icon) + "</span>" +
+              (item.discount ? '<span class="discount-tag">' + safeText(item.discount) + "</span>" : "") +
             "</a>" +
             '<div class="product-body">' +
-              '<a href="' + detailUrl + '" class="product-title">' + item.name + "</a>" +
+              '<a href="' + detailUrl + '" class="product-title">' + safeText(item.name) + "</a>" +
               '<div class="price-row">' +
                 '<span class="price-now">' + formatPrice(item.price) + "</span>" +
                 '<span class="price-old">' + formatPrice(item.oldPrice) + "</span>" +
               "</div>" +
-              '<div class="meta-row">' + item.categoryLabel + " • " + item.rating + "</div>" +
+              '<div class="meta-row">' + safeText(item.categoryLabel) + " • " + safeText(item.rating) + "</div>" +
               '<button type="button" class="add-btn">Add to Cart</button>' +
             "</div>";
 
@@ -216,4 +235,3 @@
   </script>
 </body>
 </html>
-  
