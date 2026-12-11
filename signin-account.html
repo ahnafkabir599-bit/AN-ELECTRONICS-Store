@@ -86,7 +86,23 @@
 
   <script src="js/products.js?v=23"></script>
   <script>
+    function checkSigninLoggedInGuard() {
+      try {
+        const s = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        if (s && s.loggedIn === true) {
+          window.location.replace("index.html");
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    checkSigninLoggedInGuard();
+    window.addEventListener("pageshow", checkSigninLoggedInGuard);
+
     document.addEventListener("DOMContentLoaded", () => {
+      if (checkSigninLoggedInGuard()) return;
+
       const badge = document.getElementById("signinStatusBadge");
       const resetDone = sessionStorage.getItem("anPasswordResetSuccess");
       if (resetDone) {
@@ -120,7 +136,11 @@
         sessionStorage.setItem("anSignedUpToast", "Successfully signed up & signed in");
         const nextPage = sessionStorage.getItem("anReturnAfterAuth") || "order-checkout.html";
         sessionStorage.removeItem("anReturnAfterAuth");
-        window.location.href = nextPage;
+        if (!nextPage || nextPage === "index.html") {
+          window.location.replace("index.html");
+        } else {
+          window.location.replace(nextPage);
+        }
       });
     });
   </script>
