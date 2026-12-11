@@ -11,6 +11,11 @@
       100% { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes forgotNoticePulse {
+      0% { opacity: 0; transform: translateY(8px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
     .contact-card {
       margin-top: 10px;
       background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
@@ -19,6 +24,51 @@
       padding: 18px 16px;
       box-shadow: var(--shadow), var(--shadow-glow);
       animation: contactFadeIn 0.4s var(--ease-silk) both;
+    }
+
+    .forgot-pass-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 11px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      color: #e0f2fe;
+      animation: forgotNoticePulse 0.3s var(--ease-silk) both;
+    }
+
+    .forgot-pass-banner.visible {
+      display: flex;
+    }
+
+    .forgot-pass-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .forgot-pass-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 2px;
+    }
+
+    .forgot-pass-desc {
+      font-size: 12px;
+      font-weight: 600;
+      color: #bae6fd;
+      line-height: 1.48;
     }
 
     .gmail-card-box {
@@ -31,6 +81,7 @@
       border-radius: 14px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
+      text-decoration: none;
       transition: border-color 0.2s ease, transform 0.2s var(--ease-spring);
     }
 
@@ -104,6 +155,22 @@
 <body>
   <main class="container">
     <section class="contact-card">
+      <!-- Shown ONLY when user comes from Forgot Password -->
+      <div class="forgot-pass-banner" id="forgotPasswordBanner" role="status" aria-live="polite">
+        <span class="forgot-pass-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </span>
+        <div style="min-width:0;">
+          <div class="forgot-pass-title">Password Recovery Assistance</div>
+          <div class="forgot-pass-desc">
+            Forgot your password? Contact Admin using the options below — Admin will verify your account details and provide your password.
+          </div>
+        </div>
+      </div>
+
       <div class="section-header" style="margin-bottom:6px;">
         <h1 class="section-title">Contact Us</h1>
         <a href="index.html" class="view-all">← Home</a>
@@ -148,6 +215,26 @@
       tiktok: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>'
     };
 
+    function applyForgotPasswordBannerVisibility() {
+      const banner = document.getElementById("forgotPasswordBanner");
+      if (!banner) return;
+
+      const params = new URLSearchParams(window.location.search || "");
+      const hasQueryFlag = params.get("forgot") === "1";
+
+      let hasSessionFlag = false;
+      try {
+        hasSessionFlag = sessionStorage.getItem("anForgotPasswordFlow") === "true";
+        if (hasSessionFlag) sessionStorage.removeItem("anForgotPasswordFlow");
+      } catch {}
+
+      if (hasQueryFlag || hasSessionFlag) {
+        banner.classList.add("visible");
+      } else {
+        banner.classList.remove("visible");
+      }
+    }
+
     function renderContactPage(settings) {
       const gmail = (settings && settings.gmail && settings.gmail.trim()) || DEFAULT_GMAIL;
       const gmailLink = document.getElementById("contactGmailLink");
@@ -185,6 +272,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
+      applyForgotPasswordBannerVisibility();
+
       try {
         const cached = JSON.parse(localStorage.getItem(CONTACTS_LOCAL_KEY) || "null");
         if (cached) renderContactPage(cached);
