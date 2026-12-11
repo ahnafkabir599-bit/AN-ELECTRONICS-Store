@@ -3,6 +3,7 @@ const NOTIFICATIONS_STORAGE_PREFIX = "anElectronicsNotifications_v2__";
 const LEGACY_SHARED_ORDERS_KEY = "anElectronicsOrders";
 const LEGACY_SHARED_NOTIFICATIONS_KEY = "anElectronicsNotifications";
 const CART_STORAGE_KEY = "anElectronicsCart";
+const CART_THUMBS_SESSION_KEY = "anCartThumbMap_v1";
 
 window.__anMemoryCart = Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : [];
 
@@ -19,9 +20,32 @@ function formatPrice(amount) {
   return "৳" + Number(amount || 0).toLocaleString();
 }
 
-function sanitizeCartImage(src) {
+function getSessionCartThumbs() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(CART_THUMBS_SESSION_KEY) || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSessionCartThumb(key, dataUrl) {
+  if (!key || !dataUrl) return;
+  try {
+    const map = getSessionCartThumbs();
+    map[String(key)] = String(dataUrl);
+    sessionStorage.setItem(CART_THUMBS_SESSION_KEY, JSON.stringify(map));
+  } catch {}
+}
+
+function sanitizeCartImage(src, itemKey = "") {
   const s = String(src || "").trim();
-  if (!s || s.startsWith("data:") || s.length > 500) return "";
+  if (!s) return "";
+  if (s.startsWith("data:")) {
+    if (itemKey) saveSessionCartThumb(itemKey, s);
+    return "";
+  }
+  if (s.length > 500) return "";
   return s;
 }
 
@@ -52,10 +76,13 @@ function getCart() {
 }
 
 function saveCart(cart) {
-  const safeCart = (Array.isArray(cart) ? cart : []).map((item) => ({
-    ...item,
-    imageUrl: sanitizeCartImage(item.imageUrl)
-  }));
+  const safeCart = (Array.isArray(cart) ? cart : []).map((item) => {
+    const key = String(item.docId || item.id || item.name || "");
+    return {
+      ...item,
+      imageUrl: sanitizeCartImage(item.imageUrl, key)
+    };
+  });
 
   window.__anMemoryCart = safeCart;
 
@@ -139,11 +166,12 @@ function addToCart(productOrId, qty = 1) {
     return false;
   }
 
+  const cartKey = String(product.docId || product.id || product.name || "");
   const rawCover =
     (Array.isArray(product.images) && product.images[0]) ||
     product.imageUrl ||
     "";
-  const coverSrc = sanitizeCartImage(rawCover);
+  const coverSrc = sanitizeCartImage(rawCover, cartKey);
 
   const cart = getCart().slice();
   const existingIndex = cart.findIndex(
