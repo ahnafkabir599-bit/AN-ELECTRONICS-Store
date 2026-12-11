@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Write Review — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=46" />
   <style>
     .review-target-card {
       padding: 13px;
@@ -13,25 +13,15 @@
       border: 1px solid var(--border);
       margin-bottom: 10px;
       cursor: pointer;
-      transition: opacity 0.2s ease, border-color 0.2s ease;
+      transition: border-color 0.2s ease, transform 0.14s ease;
     }
 
-    .review-target-card.reviewed-disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      border-color: rgba(148, 163, 184, 0.22);
-      background: rgba(15, 23, 42, 0.65);
+    .review-target-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
     }
 
-    .reviewed-pill {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #94a3b8;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+    .review-target-card:active {
+      transform: scale(0.99);
     }
 
     .review-form-panel {
@@ -114,9 +104,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=46"></script>
+  <script src="js/firebase-init.js?v=46"></script>
+  <script src="js/layout-shell.js?v=46"></script>
   <script>
     const REVIEWED_STORAGE_PREFIX = "anReviewedOrderItems_v2__";
 
@@ -125,6 +115,7 @@
     let chosenStars = 5;
     let reviewedKeys = new Set();
     let currentAccountOrders = [];
+    let isRefreshingReview = false;
 
     function getUserReviewedStorageKey() {
       const user = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
@@ -132,7 +123,7 @@
     }
 
     function buildReviewItemKey(orderId, item) {
-      const prodPart = item.docId || item.id || item.name || "";
+      const prodPart = (item && (item.docId || item.id || item.name)) || "";
       return String(orderId || "").trim() + "__" + String(prodPart).trim();
     }
 
@@ -161,7 +152,7 @@
     }
 
     async function loadCloudReviewedKeys() {
-      if (!firebaseReady || !db) return;
+      if (typeof firebaseReady === "undefined" || !firebaseReady || typeof db === "undefined" || !db) return;
       const user = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
       if (!user || !user.key) return;
       try {
@@ -204,65 +195,70 @@
 
       const delivered = (Array.isArray(orders) ? orders : []).filter(
         (o) =>
+          o &&
           o.stage === "delivered" &&
           (typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true)
       );
 
-      if (delivered.length === 0) {
-        listEl.innerHTML = '<div class="meta-row">No orders found for your account</div>';
-        return;
-      }
-
-      listEl.innerHTML = "";
-      let totalItems = 0;
-
+      const pendingReviewRows = [];
       delivered.forEach((ord) => {
         (ord.items || []).forEach((item) => {
-          totalItems += 1;
+          if (!item) return;
           const itemKey = buildReviewItemKey(ord.orderId, item);
-          const isAlreadyReviewed = reviewedKeys.has(itemKey);
-
-          const card = document.createElement("div");
-          card.className = "review-target-card" + (isAlreadyReviewed ? " reviewed-disabled" : "");
-          card.setAttribute("aria-disabled", isAlreadyReviewed ? "true" : "false");
-
-          card.innerHTML =
-            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-              "<strong>" + escapeHtml(item.name) + "</strong>" +
-              (isAlreadyReviewed
-                ? '<span class="reviewed-pill">Reviewed</span>'
-                : '<span class="view-all" style="font-size:12px;">Tap to Review</span>') +
-            "</div>" +
-            '<div class="meta-row" style="font-size:12px; margin-top:4px;">Order: ' + escapeHtml(ord.orderId) + " • " + formatPrice(item.price) + "</div>";
-
-          if (!isAlreadyReviewed) {
-            card.addEventListener("click", () => {
-              chosenOrderId = ord.orderId;
-              chosenProduct = item;
-              document.getElementById("reviewProductHeading").textContent =
-                "Review: " + item.name + " (" + ord.orderId + ")";
-              document.getElementById("reviewFormPanel").classList.add("show");
-              document.getElementById("reviewFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
-            });
-          }
-
-          listEl.appendChild(card);
+          if (reviewedKeys.has(itemKey)) return;
+          pendingReviewRows.push({ ord, item });
         });
       });
 
-      if (totalItems === 0) {
-        listEl.innerHTML = '<div class="meta-row">No orders found for your account</div>';
+      if (pendingReviewRows.length === 0) {
+        if (panelEl) panelEl.classList.remove("show");
+        listEl.innerHTML = '<div class="meta-row">No unreviewed delivered products found for your account.</div>';
+        return;
       }
+
+      const fragment = document.createDocumentFragment();
+
+      pendingReviewRows.forEach(({ ord, item }) => {
+        const card = document.createElement("div");
+        card.className = "review-target-card";
+
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+            "<strong>" + escapeHtml(item.name || "Product") + "</strong>" +
+            '<span class="view-all" style="font-size:12px;">Tap to Review</span>' +
+          "</div>" +
+          '<div class="meta-row" style="font-size:12px; margin-top:4px;">Order: ' + escapeHtml(ord.orderId) + " • " + formatPrice(item.price || 0) + "</div>";
+
+        card.addEventListener("click", () => {
+          chosenOrderId = ord.orderId;
+          chosenProduct = item;
+          document.getElementById("reviewProductHeading").textContent =
+            "Review: " + (item.name || "Product") + " (" + ord.orderId + ")";
+          document.getElementById("reviewFormPanel").classList.add("show");
+          document.getElementById("reviewFormPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        fragment.appendChild(card);
+      });
+
+      listEl.innerHTML = "";
+      listEl.appendChild(fragment);
     }
 
     async function refreshReviewPage() {
-      chosenOrderId = "";
-      chosenProduct = null;
-      document.getElementById("reviewFormPanel")?.classList.remove("show");
-      loadLocalReviewedKeys();
-      await loadCloudReviewedKeys();
-      currentAccountOrders = await fetchCustomerOrders();
-      renderDeliveredReviewItems(currentAccountOrders);
+      if (isRefreshingReview) return;
+      isRefreshingReview = true;
+      try {
+        chosenOrderId = "";
+        chosenProduct = null;
+        document.getElementById("reviewFormPanel")?.classList.remove("show");
+        loadLocalReviewedKeys();
+        await loadCloudReviewedKeys();
+        currentAccountOrders = typeof fetchCustomerOrders === "function" ? await fetchCustomerOrders() : [];
+        renderDeliveredReviewItems(currentAccountOrders);
+      } finally {
+        isRefreshingReview = false;
+      }
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -307,7 +303,7 @@
           chosenProduct = null;
           panelEl.classList.remove("show");
           renderDeliveredReviewItems(currentAccountOrders);
-          showToast("Review submitted. Product is now marked as Reviewed.");
+          showToast("Review submitted and removed from pending reviews.");
         } catch (err) {
           showToast("Could not submit review: " + err.message);
         } finally {
@@ -317,7 +313,11 @@
     });
 
     window.addEventListener("an:session-changed", refreshReviewPage);
-    window.addEventListener("storage", refreshReviewPage);
+    window.addEventListener("storage", (e) => {
+      if (!e.key || e.key.startsWith("anReviewedOrderItems") || e.key.startsWith("anElectronicsOrders") || e.key === "anStoreSession") {
+        refreshReviewPage();
+      }
+    });
   </script>
 </body>
 </html>
