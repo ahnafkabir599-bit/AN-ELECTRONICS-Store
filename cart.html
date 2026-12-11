@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shopping Cart — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=43" />
+  <link rel="stylesheet" href="css/style.css?v=45" />
   <style>
     .cart-photo-thumb {
-      width: 56px;
-      height: 56px;
+      width: 58px;
+      height: 58px;
       aspect-ratio: 1 / 1;
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--border);
       flex-shrink: 0;
-      background: var(--surface-elevated);
+      background: var(--surface);
     }
 
     .cart-row-card {
@@ -27,6 +27,18 @@
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       margin-bottom: 10px;
+      transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+
+    .cart-row-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .cart-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .cart-qty-btn {
@@ -38,6 +50,57 @@
       color: var(--text);
       font-weight: 800;
       cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .cart-qty-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .cart-qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .cart-remove-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+
+    .cart-summary-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .cart-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .cart-subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      margin-bottom: 12px;
+      border-top: 1px solid var(--border);
     }
   </style>
 </head>
@@ -51,8 +114,12 @@
 
       <div id="cartItemsList"></div>
 
-      <div id="cartCheckoutBar" style="display:none; margin-top:16px; padding:14px; border-radius:14px; background:var(--surface-elevated); border:1px solid var(--border);">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div class="cart-summary-box" id="cartCheckoutBar" style="display:none;">
+        <div class="cart-summary-row">
+          <span class="meta-row">Total Items</span>
+          <strong id="cartTotalItemsText">0</strong>
+        </div>
+        <div class="cart-subtotal-row">
           <span style="font-size:14px; font-weight:700;">Subtotal</span>
           <strong id="cartSubtotalText" style="font-size:17px; color:var(--accent);">৳0</strong>
         </div>
@@ -61,12 +128,25 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=43"></script>
-  <script src="js/layout-shell.js?v=43"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=45"></script>
+  <script src="js/firebase-init.js?v=45"></script>
+  <script src="js/layout-shell.js?v=45"></script>
   <script>
-    function renderCartPage() {
+    function resolveCartItemImage(item, cloudMap = {}) {
+      if (item.imageUrl) return item.imageUrl;
+      const key = String(item.docId || item.id || item.name || "");
+      const sessionThumbs = typeof getSessionCartThumbs === "function" ? getSessionCartThumbs() : {};
+      if (key && sessionThumbs[key]) return sessionThumbs[key];
+      if (key && cloudMap[key]) return cloudMap[key];
+      return "";
+    }
+
+    async function renderCartPage() {
       const listEl = document.getElementById("cartItemsList");
       const barEl = document.getElementById("cartCheckoutBar");
+      const itemsCountEl = document.getElementById("cartTotalItemsText");
       const subEl = document.getElementById("cartSubtotalText");
       const cart = getCart();
 
@@ -78,33 +158,54 @@
         return;
       }
 
+      const cloudMap = {};
+      if (typeof fetchCloudProducts === "function") {
+        try {
+          const cloudProducts = await fetchCloudProducts();
+          if (Array.isArray(cloudProducts)) {
+            cloudProducts.forEach((p) => {
+              const cover = (Array.isArray(p.images) && p.images[0]) || p.imageUrl || "";
+              if (!cover) return;
+              if (p.docId) cloudMap[String(p.docId)] = cover;
+              if (p.id !== undefined) cloudMap[String(p.id)] = cover;
+              if (p.name) cloudMap[String(p.name)] = cover;
+            });
+          }
+        } catch {}
+      }
+
       listEl.innerHTML = "";
       let subtotal = 0;
+      let totalItems = 0;
 
       cart.forEach((item, idx) => {
-        const qty = Number(item.qty || 1);
+        const qty = Math.max(1, Number(item.qty || 1));
+        const maxAllowed = Math.max(1, Number(item.maxQty || 99));
         const lineTotal = Number(item.price || 0) * qty;
         subtotal += lineTotal;
+        totalItems += qty;
 
         const row = document.createElement("div");
         row.className = "cart-row-card";
 
-        const photoHtml = item.imageUrl
-          ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="cart-photo-thumb" />'
-          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--muted);">' + escapeHtml(item.icon || "⚡") + "</div>";
+        const imgSrc = resolveCartItemImage(item, cloudMap);
+        const photoHtml = imgSrc
+          ? '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="cart-photo-thumb" loading="lazy" />'
+          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--muted);">' + escapeHtml(item.icon || "⚡") + "</div>";
 
         row.innerHTML =
-          '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">' +
             photoHtml +
             '<div style="min-width:0;">' +
               '<div style="font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.name) + "</div>" +
               '<div class="meta-row" style="font-size:12px;">' + formatPrice(item.price) + " × " + qty + " = " + formatPrice(lineTotal) + "</div>" +
             "</div>" +
           "</div>" +
-          '<div style="display:flex; align-items:center; gap:6px;">' +
-            '<button type="button" class="cart-qty-btn" data-act="dec">−</button>' +
+          '<div class="cart-qty-controls">' +
+            '<button type="button" class="cart-qty-btn" data-act="dec" aria-label="Decrease quantity">−</button>' +
             '<span style="font-size:13px; font-weight:700; min-width:18px; text-align:center;">' + qty + "</span>" +
-            '<button type="button" class="cart-qty-btn" data-act="inc">+</button>' +
+            '<button type="button" class="cart-qty-btn" data-act="inc" aria-label="Increase quantity"' + (qty >= maxAllowed ? " disabled" : "") + ">+</button>" +
+            '<button type="button" class="cart-remove-btn" data-act="rem" aria-label="Remove item">×</button>' +
           "</div>";
 
         row.querySelector('[data-act="dec"]').addEventListener("click", () => {
@@ -120,7 +221,6 @@
 
         row.querySelector('[data-act="inc"]').addEventListener("click", () => {
           const nextCart = getCart().slice();
-          const maxAllowed = Number(item.maxQty || 999);
           if (qty < maxAllowed) {
             nextCart[idx] = { ...nextCart[idx], qty: qty + 1 };
             saveCart(nextCart);
@@ -130,9 +230,18 @@
           }
         });
 
+        row.querySelector('[data-act="rem"]').addEventListener("click", () => {
+          const nextCart = getCart().slice();
+          nextCart.splice(idx, 1);
+          saveCart(nextCart);
+          showToast((item.name || "Item") + " removed from cart");
+          renderCartPage();
+        });
+
         listEl.appendChild(row);
       });
 
+      itemsCountEl.textContent = String(totalItems);
       subEl.textContent = formatPrice(subtotal);
       barEl.style.display = "block";
     }
