@@ -513,4 +513,4 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
   });
   return true;
                                }
-                                   
+
