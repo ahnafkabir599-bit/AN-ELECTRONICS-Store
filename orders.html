@@ -4,36 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=42" />
   <style>
     @keyframes ordersCardRise {
       0% {
         opacity: 0;
-        transform: translateY(18px) scale(0.96);
+        transform: translateY(10px);
       }
       100% {
         opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    @keyframes borderSweep {
-      0% {
-        background-position: 0% 50%;
-      }
-      100% {
-        background-position: 200% 50%;
-      }
-    }
-
-    @keyframes pulseDot {
-      0%, 100% {
-        transform: scale(1);
-        opacity: 0.9;
-      }
-      50% {
-        transform: scale(1.35);
-        opacity: 0.45;
+        transform: translateY(0);
       }
     }
 
@@ -46,7 +26,7 @@
       border: 1px solid rgba(56, 189, 248, 0.34);
       box-shadow: var(--shadow), var(--shadow-glow);
       overflow: hidden;
-      animation: ordersCardRise 0.45s var(--ease-silk) both;
+      animation: ordersCardRise 0.3s ease-out both;
     }
 
     .orders-hero-banner::after {
@@ -57,8 +37,6 @@
       bottom: 0;
       height: 2px;
       background: linear-gradient(90deg, transparent, #38bdf8, #818cf8, #38bdf8, transparent);
-      background-size: 200% 100%;
-      animation: borderSweep 4s linear infinite;
     }
 
     .orders-top-bar {
@@ -79,13 +57,12 @@
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.25);
-      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
     .orders-back-link:hover {
       border-color: var(--accent);
       background: rgba(56, 189, 248, 0.18);
-      transform: translateX(-2px);
     }
 
     .orders-empty-banner {
@@ -119,15 +96,6 @@
       background: rgba(20, 27, 45, 0.85);
       border: 1px solid rgba(96, 165, 250, 0.18);
       text-align: center;
-      animation: ordersCardRise 0.5s var(--ease-silk) both;
-    }
-
-    .summary-stat-pill:nth-child(2) {
-      animation-delay: 0.06s;
-    }
-
-    .summary-stat-pill:nth-child(3) {
-      animation-delay: 0.12s;
     }
 
     .summary-stat-num {
@@ -136,6 +104,7 @@
       font-weight: 900;
       color: var(--accent);
       line-height: 1.2;
+      font-variant-numeric: tabular-nums;
     }
 
     .summary-stat-label {
@@ -156,8 +125,6 @@
     }
 
     .orders-menu-card {
-      --mouse-x: 50%;
-      --mouse-y: 50%;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -170,47 +137,15 @@
       text-decoration: none;
       min-height: 106px;
       overflow: hidden;
-      opacity: 0;
-      animation: ordersCardRise 0.48s var(--ease-silk) forwards;
-      transition:
-        transform 0.26s var(--ease-spring),
-        border-color 0.22s ease,
-        box-shadow 0.26s ease;
-    }
-
-    .orders-menu-card:nth-child(1) { animation-delay: 0.06s; }
-    .orders-menu-card:nth-child(2) { animation-delay: 0.12s; }
-    .orders-menu-card:nth-child(3) { animation-delay: 0.18s; }
-    .orders-menu-card:nth-child(4) { animation-delay: 0.24s; }
-    .orders-menu-card:nth-child(5) { animation-delay: 0.30s; }
-    .orders-menu-card:nth-child(6) { animation-delay: 0.36s; }
-
-    .orders-menu-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(
-        circle 120px at var(--mouse-x) var(--mouse-y),
-        rgba(56, 189, 248, 0.2),
-        transparent 75%
-      );
-      opacity: 0;
-      transition: opacity 0.24s ease;
-    }
-
-    .orders-menu-card:hover::before {
-      opacity: 1;
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .orders-menu-card:hover {
-      transform: translateY(-4px) scale(1.015);
       border-color: var(--accent);
-      box-shadow: 0 12px 26px rgba(2, 132, 199, 0.24);
     }
 
     .orders-menu-card:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .card-top-row {
@@ -231,24 +166,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.28s var(--ease-spring), background 0.22s ease, color 0.22s ease;
-    }
-
-    .orders-menu-card:hover .card-icon-badge {
-      transform: scale(1.1) rotate(-4deg);
-      background: linear-gradient(135deg, #2563eb, #38bdf8);
-      color: #ffffff;
     }
 
     .card-arrow-icon {
       color: var(--muted);
       display: inline-flex;
-      transition: transform 0.24s var(--ease-spring), color 0.2s ease;
-    }
-
-    .orders-menu-card:hover .card-arrow-icon {
-      color: var(--accent);
-      transform: translateX(4px);
     }
 
     .orders-menu-title {
@@ -270,13 +192,13 @@
       height: 6px;
       border-radius: 50%;
       background: var(--accent);
-      animation: pulseDot 2s ease-in-out infinite;
     }
 
     .orders-menu-count {
       font-size: 12px;
       font-weight: 700;
       color: var(--accent);
+      font-variant-numeric: tabular-nums;
     }
   </style>
 </head>
@@ -424,135 +346,150 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=42"></script>
+  <script src="js/firebase-init.js?v=42"></script>
+  <script src="js/layout-shell.js?v=42"></script>
   <script>
-    function animateCounter(el, targetVal, suffix) {
+    let isRefreshingOrders = false;
+    let refreshOrdersTimer = null;
+    let refreshGeneration = 0;
+
+    function setStatText(id, value, suffix) {
+      const el = document.getElementById(id);
       if (!el) return;
-      const end = Math.max(0, Number(targetVal || 0));
-      const duration = 420;
-      const startTime = performance.now();
-
-      function tick(now) {
-        const progress = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const current = Math.round(eased * end);
-        el.textContent = suffix ? current + " " + suffix : String(current);
-        if (progress < 1) {
-          requestAnimationFrame(tick);
-        }
+      const safeNum = Math.max(0, Math.floor(Number(value) || 0));
+      const nextText = suffix ? safeNum + " " + suffix : String(safeNum);
+      if (el.textContent !== nextText) {
+        el.textContent = nextText;
       }
-
-      requestAnimationFrame(tick);
     }
 
-    function attachCardSpotlight() {
-      document.querySelectorAll(".orders-menu-card").forEach((card) => {
-        if (card.dataset.spotlightBound) return;
-        card.dataset.spotlightBound = "true";
-        card.addEventListener("pointermove", (e) => {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          card.style.setProperty("--mouse-x", x + "px");
-          card.style.setProperty("--mouse-y", y + "px");
-        });
-      });
+    function applyOrderCounts(counts) {
+      const total = Math.max(0, Math.floor(Number(counts.total) || 0));
+      const pending = Math.max(0, Math.floor(Number(counts.pending) || 0));
+      const toShip = Math.max(0, Math.floor(Number(counts.toShip) || 0));
+      const delivered = Math.max(0, Math.floor(Number(counts.delivered) || 0));
+      const wishlist = Math.max(0, Math.floor(Number(counts.wishlist) || 0));
+
+      setStatText("totalOrdersStat", total, "");
+      setStatText("activeOrdersStat", pending + toShip, "");
+      setStatText("completedOrdersStat", delivered, "");
+      setStatText("pendingCountText", pending, "order(s)");
+      setStatText("toShipCountText", toShip, "order(s)");
+      setStatText("reviewCountText", delivered, "order(s)");
+      setStatText("wishlistCountText", wishlist, "product(s)");
+      setStatText("recentCountText", delivered, "completed");
     }
 
-    function resetOrderStatsToZero() {
-      animateCounter(document.getElementById("totalOrdersStat"), 0, "");
-      animateCounter(document.getElementById("activeOrdersStat"), 0, "");
-      animateCounter(document.getElementById("completedOrdersStat"), 0, "");
-      animateCounter(document.getElementById("pendingCountText"), 0, "order(s)");
-      animateCounter(document.getElementById("toShipCountText"), 0, "order(s)");
-      animateCounter(document.getElementById("reviewCountText"), 0, "order(s)");
-      animateCounter(document.getElementById("wishlistCountText"), 0, "product(s)");
-      animateCounter(document.getElementById("recentCountText"), 0, "completed");
+    function computeStageCounts(ordersList) {
+      const activeOrders = (Array.isArray(ordersList) ? ordersList : []).filter(
+        (o) => String(o && o.stage || "").toLowerCase() !== "cancelled_refunded"
+      );
+      const pending = activeOrders.filter((o) => String(o.stage || "").toLowerCase() === "pending").length;
+      const toShip = activeOrders.filter((o) => String(o.stage || "").toLowerCase() === "to_ship").length;
+      const delivered = activeOrders.filter((o) => String(o.stage || "").toLowerCase() === "delivered").length;
+      return {
+        total: activeOrders.length,
+        pending,
+        toShip,
+        delivered
+      };
+    }
+
+    function scheduleOrdersRefresh(delayMs = 120) {
+      if (refreshOrdersTimer) clearTimeout(refreshOrdersTimer);
+      refreshOrdersTimer = setTimeout(() => {
+        refreshOrdersTimer = null;
+        refreshMyOrdersOverview();
+      }, delayMs);
     }
 
     async function refreshMyOrdersOverview() {
-      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
-      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
-      const subtitleEl = document.getElementById("ordersAccountSubtitle");
-      const noticeEl = document.getElementById("ordersAccountNotice");
-      const noticeTextEl = document.getElementById("ordersAccountNoticeText");
-      const loginCtaEl = document.getElementById("ordersLoginCta");
+      if (isRefreshingOrders) return;
+      isRefreshingOrders = true;
+      const gen = ++refreshGeneration;
 
-      if (!authed || !identity.key) {
-        resetOrderStatsToZero();
-        if (subtitleEl) subtitleEl.textContent = "Sign in to view orders for your account";
-        if (noticeEl) noticeEl.classList.add("show");
-        if (noticeTextEl) noticeTextEl.textContent = "No orders found for your account — sign in to view your orders.";
-        if (loginCtaEl) loginCtaEl.style.display = "inline-flex";
-        return;
-      }
+      try {
+        const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+        const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
+        const subtitleEl = document.getElementById("ordersAccountSubtitle");
+        const noticeEl = document.getElementById("ordersAccountNotice");
+        const noticeTextEl = document.getElementById("ordersAccountNoticeText");
+        const loginCtaEl = document.getElementById("ordersLoginCta");
 
-      if (subtitleEl) {
-        subtitleEl.textContent = "Account: " + (identity.email || identity.key);
-      }
-      if (loginCtaEl) loginCtaEl.style.display = "none";
-
-      let rawOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
-      if (typeof fetchCustomerOrders === "function") {
-        try {
-          const remote = await fetchCustomerOrders();
-          if (Array.isArray(remote)) {
-            rawOrders = remote.filter((o) =>
-              typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
-            );
-          }
-        } catch {}
-      }
-
-      let rawWishlist = [];
-      if (typeof fetchUserWishlist === "function") {
-        try {
-          const w = await fetchUserWishlist();
-          if (Array.isArray(w)) {
-            rawWishlist = w.filter((item) => {
-              const wOwner = String(item.customerEmail || item.userEmail || item.userId || "").trim().toLowerCase();
-              return !wOwner || wOwner === identity.key || (identity.email && wOwner === identity.email);
-            });
-          }
-        } catch {}
-      }
-
-      const activeOrders = rawOrders.filter((o) => o.stage !== "cancelled_refunded");
-      const pendingCount = activeOrders.filter((o) => o.stage === "pending").length;
-      const toShipCount = activeOrders.filter((o) => o.stage === "to_ship").length;
-      const deliveredCount = activeOrders.filter((o) => o.stage === "delivered").length;
-
-      animateCounter(document.getElementById("totalOrdersStat"), activeOrders.length, "");
-      animateCounter(document.getElementById("activeOrdersStat"), pendingCount + toShipCount, "");
-      animateCounter(document.getElementById("completedOrdersStat"), deliveredCount, "");
-
-      animateCounter(document.getElementById("pendingCountText"), pendingCount, "order(s)");
-      animateCounter(document.getElementById("toShipCountText"), toShipCount, "order(s)");
-      animateCounter(document.getElementById("reviewCountText"), deliveredCount, "order(s)");
-      animateCounter(document.getElementById("wishlistCountText"), rawWishlist.length, "product(s)");
-      animateCounter(document.getElementById("recentCountText"), deliveredCount, "completed");
-
-      if (noticeEl && noticeTextEl) {
-        if (activeOrders.length === 0) {
-          noticeEl.classList.add("show");
-          noticeTextEl.textContent = "No orders found for your account";
-        } else {
-          noticeEl.classList.remove("show");
+        if (!authed || !identity.key) {
+          applyOrderCounts({ total: 0, pending: 0, toShip: 0, delivered: 0, wishlist: 0 });
+          if (subtitleEl) subtitleEl.textContent = "Sign in to view orders for your account";
+          if (noticeEl) noticeEl.classList.add("show");
+          if (noticeTextEl) noticeTextEl.textContent = "No orders found for your account — sign in to view your orders.";
+          if (loginCtaEl) loginCtaEl.style.display = "inline-flex";
+          return;
         }
+
+        if (subtitleEl) {
+          subtitleEl.textContent = "Account: " + (identity.email || identity.key);
+        }
+        if (loginCtaEl) loginCtaEl.style.display = "none";
+
+        // 1. Render local cached counts immediately with zero animation oscillation
+        let rawOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
+        let counts = computeStageCounts(rawOrders);
+        applyOrderCounts({ ...counts, wishlist: 0 });
+
+        // 2. Fetch remote orders & wishlist in parallel once per refresh
+        const [remoteOrders, remoteWishlist] = await Promise.all([
+          typeof fetchCustomerOrders === "function"
+            ? fetchCustomerOrders().catch(() => null)
+            : Promise.resolve(null),
+          typeof fetchUserWishlist === "function"
+            ? fetchUserWishlist().catch(() => null)
+            : Promise.resolve(null)
+        ]);
+
+        if (gen !== refreshGeneration) return;
+
+        if (Array.isArray(remoteOrders)) {
+          rawOrders = remoteOrders.filter((o) =>
+            typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
+          );
+          counts = computeStageCounts(rawOrders);
+        }
+
+        let wishlistCount = 0;
+        if (Array.isArray(remoteWishlist)) {
+          wishlistCount = remoteWishlist.filter((item) => {
+            const wOwner = String(item.customerEmail || item.userEmail || item.userId || "").trim().toLowerCase();
+            return !wOwner || wOwner === identity.key || (identity.email && wOwner === identity.email);
+          }).length;
+        }
+
+        applyOrderCounts({ ...counts, wishlist: wishlistCount });
+
+        if (noticeEl && noticeTextEl) {
+          if (counts.total === 0) {
+            noticeEl.classList.add("show");
+            noticeTextEl.textContent = "No orders found for your account";
+          } else {
+            noticeEl.classList.remove("show");
+          }
+        }
+      } finally {
+        isRefreshingOrders = false;
       }
     }
 
     document.addEventListener("DOMContentLoaded", () => {
-      attachCardSpotlight();
       refreshMyOrdersOverview();
     });
 
-    window.addEventListener("pageshow", refreshMyOrdersOverview);
-    window.addEventListener("storage", refreshMyOrdersOverview);
-    window.addEventListener("an:session-changed", refreshMyOrdersOverview);
-    window.addEventListener("an:orders-updated", refreshMyOrdersOverview);
+    window.addEventListener("pageshow", () => scheduleOrdersRefresh(80));
+    window.addEventListener("storage", (e) => {
+      if (!e.key || e.key.startsWith("anElectronicsOrders") || e.key === "anStoreSession") {
+        scheduleOrdersRefresh(150);
+      }
+    });
+    window.addEventListener("an:session-changed", () => scheduleOrdersRefresh(80));
+    window.addEventListener("an:orders-updated", () => scheduleOrdersRefresh(150));
   </script>
 </body>
 </html>
