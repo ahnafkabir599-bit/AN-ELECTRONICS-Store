@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=42" />
+  <link rel="stylesheet" href="css/style.css?v=45" />
   <style>
     @keyframes ordersCardRise {
       0% {
@@ -346,13 +346,35 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=42"></script>
-  <script src="js/firebase-init.js?v=42"></script>
-  <script src="js/layout-shell.js?v=42"></script>
+  <script src="js/products.js?v=45"></script>
+  <script src="js/firebase-init.js?v=45"></script>
+  <script src="js/layout-shell.js?v=45"></script>
   <script>
     let isRefreshingOrders = false;
+    let queuedRefreshAfterCurrent = false;
     let refreshOrdersTimer = null;
     let refreshGeneration = 0;
+
+    function getCachedWishlistCount(userKey) {
+      if (!userKey) return 0;
+      try {
+        const raw = sessionStorage.getItem("anWishlistCount__" + encodeURIComponent(userKey));
+        const num = Number(raw);
+        return Number.isFinite(num) && num >= 0 ? Math.floor(num) : 0;
+      } catch {
+        return 0;
+      }
+    }
+
+    function setCachedWishlistCount(userKey, count) {
+      if (!userKey) return;
+      try {
+        sessionStorage.setItem(
+          "anWishlistCount__" + encodeURIComponent(userKey),
+          String(Math.max(0, Math.floor(Number(count) || 0)))
+        );
+      } catch {}
+    }
 
     function setStatText(id, value, suffix) {
       const el = document.getElementById(id);
@@ -383,11 +405,11 @@
 
     function computeStageCounts(ordersList) {
       const activeOrders = (Array.isArray(ordersList) ? ordersList : []).filter(
-        (o) => String(o && o.stage || "").toLowerCase() !== "cancelled_refunded"
+        (o) => String((o && o.stage) || "").toLowerCase() !== "cancelled_refunded"
       );
-      const pending = activeOrders.filter((o) => String(o.stage || "").toLowerCase() === "pending").length;
-      const toShip = activeOrders.filter((o) => String(o.stage || "").toLowerCase() === "to_ship").length;
-      const delivered = activeOrders.filter((o) => String(o.stage || "").toLowerCase() === "delivered").length;
+      const pending = activeOrders.filter((o) => String((o && o.stage) || "").toLowerCase() === "pending").length;
+      const toShip = activeOrders.filter((o) => String((o && o.stage) || "").toLowerCase() === "to_ship").length;
+      const delivered = activeOrders.filter((o) => String((o && o.stage) || "").toLowerCase() === "delivered").length;
       return {
         total: activeOrders.length,
         pending,
@@ -396,7 +418,7 @@
       };
     }
 
-    function scheduleOrdersRefresh(delayMs = 120) {
+    function scheduleOrdersRefresh(delayMs = 150) {
       if (refreshOrdersTimer) clearTimeout(refreshOrdersTimer);
       refreshOrdersTimer = setTimeout(() => {
         refreshOrdersTimer = null;
@@ -405,8 +427,12 @@
     }
 
     async function refreshMyOrdersOverview() {
-      if (isRefreshingOrders) return;
+      if (isRefreshingOrders) {
+        queuedRefreshAfterCurrent = true;
+        return;
+      }
       isRefreshingOrders = true;
+      queuedRefreshAfterCurrent = false;
       const gen = ++refreshGeneration;
 
       try {
@@ -431,12 +457,11 @@
         }
         if (loginCtaEl) loginCtaEl.style.display = "none";
 
-        // 1. Render local cached counts immediately with zero animation oscillation
+        const cachedWishlist = getCachedWishlistCount(identity.key);
         let rawOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
         let counts = computeStageCounts(rawOrders);
-        applyOrderCounts({ ...counts, wishlist: 0 });
+        applyOrderCounts({ ...counts, wishlist: cachedWishlist });
 
-        // 2. Fetch remote orders & wishlist in parallel once per refresh
         const [remoteOrders, remoteWishlist] = await Promise.all([
           typeof fetchCustomerOrders === "function"
             ? fetchCustomerOrders().catch(() => null)
@@ -455,12 +480,13 @@
           counts = computeStageCounts(rawOrders);
         }
 
-        let wishlistCount = 0;
+        let wishlistCount = cachedWishlist;
         if (Array.isArray(remoteWishlist)) {
           wishlistCount = remoteWishlist.filter((item) => {
-            const wOwner = String(item.customerEmail || item.userEmail || item.userId || "").trim().toLowerCase();
+            const wOwner = String((item && (item.customerEmail || item.userEmail || item.userId)) || "").trim().toLowerCase();
             return !wOwner || wOwner === identity.key || (identity.email && wOwner === identity.email);
           }).length;
+          setCachedWishlistCount(identity.key, wishlistCount);
         }
 
         applyOrderCounts({ ...counts, wishlist: wishlistCount });
@@ -475,6 +501,10 @@
         }
       } finally {
         isRefreshingOrders = false;
+        if (queuedRefreshAfterCurrent) {
+          queuedRefreshAfterCurrent = false;
+          scheduleOrdersRefresh(250);
+        }
       }
     }
 
@@ -482,14 +512,16 @@
       refreshMyOrdersOverview();
     });
 
-    window.addEventListener("pageshow", () => scheduleOrdersRefresh(80));
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) scheduleOrdersRefresh(120);
+    });
     window.addEventListener("storage", (e) => {
       if (!e.key || e.key.startsWith("anElectronicsOrders") || e.key === "anStoreSession") {
-        scheduleOrdersRefresh(150);
+        scheduleOrdersRefresh(250);
       }
     });
-    window.addEventListener("an:session-changed", () => scheduleOrdersRefresh(80));
-    window.addEventListener("an:orders-updated", () => scheduleOrdersRefresh(150));
+    window.addEventListener("an:session-changed", () => scheduleOrdersRefresh(120));
+    window.addEventListener("an:orders-updated", () => scheduleOrdersRefresh(250));
   </script>
 </body>
 </html>
