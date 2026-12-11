@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Account Verified — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=10" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     @keyframes pureFadeIn {
       0% {
@@ -174,42 +174,62 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=10"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    function renderVerifiedAccountCard() {
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
+
       let session = null;
-      let detailsAll = {};
-      let avatarsAll = {};
       try {
         session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-        detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
-        avatarsAll = JSON.parse(localStorage.getItem("anStoreAvatar") || "{}");
       } catch {}
 
-      if (!session || !session.email) {
-        window.location.href = "login.html";
+      const activeEmail = String((session && session.email) || identity.email || "").trim().toLowerCase();
+      if (!authed || !activeEmail || session?.loggedIn === false) {
+        window.location.replace("login.html");
         return;
       }
 
-      const d = detailsAll[session.email] || {};
-      const photo = avatarsAll[session.email] || "";
-      const name = session.name || "Member";
+      let detailsAll = {};
+      let avatarsAll = {};
+      try {
+        detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
+        avatarsAll = JSON.parse(localStorage.getItem("anProfileAvatars_v2") || "{}");
+        if (!avatarsAll[activeEmail]) {
+          const legacyAvatars = JSON.parse(localStorage.getItem("anStoreAvatar") || localStorage.getItem("anProfileAvatars") || "{}");
+          if (legacyAvatars && legacyAvatars[activeEmail]) {
+            avatarsAll[activeEmail] = legacyAvatars[activeEmail];
+          }
+        }
+      } catch {}
+
+      const d = detailsAll[activeEmail] || {};
+      const photo = avatarsAll[activeEmail] || "";
+      const name = (session && session.name) || d.name || "Member";
 
       document.getElementById("verifiedName").textContent = name;
-      document.getElementById("verifiedEmail").textContent = session.email;
-      document.getElementById("verifiedPhone").textContent = d.phone || "Not added";
-      document.getElementById("verifiedAddress").textContent = d.address || "Not added";
+      document.getElementById("verifiedEmail").textContent = activeEmail;
+      document.getElementById("verifiedPhone").textContent = d.phone || session.phone || "Not added";
+      document.getElementById("verifiedAddress").textContent = d.address || session.address || "Not added";
 
       const initialEl = document.getElementById("verifiedInitial");
       const photoEl = document.getElementById("verifiedPhoto");
-      initialEl.textContent = name.trim().charAt(0).toUpperCase();
+      initialEl.textContent = name.trim().charAt(0).toUpperCase() || "U";
 
       if (photo) {
         photoEl.src = photo;
         photoEl.style.display = "block";
         initialEl.style.display = "none";
+      } else {
+        photoEl.removeAttribute("src");
+        photoEl.style.display = "none";
+        initialEl.style.display = "flex";
       }
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderVerifiedAccountCard);
+    window.addEventListener("an:session-changed", renderVerifiedAccountCard);
   </script>
 </body>
 </html>
