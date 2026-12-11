@@ -96,7 +96,23 @@
 
   <script src="js/products.js?v=23"></script>
   <script>
+    function checkSignupLoggedInGuard() {
+      try {
+        const s = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        if (s && s.loggedIn === true) {
+          window.location.replace("index.html");
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    checkSignupLoggedInGuard();
+    window.addEventListener("pageshow", checkSignupLoggedInGuard);
+
     document.addEventListener("DOMContentLoaded", () => {
+      if (checkSignupLoggedInGuard()) return;
+
       document.getElementById("signupForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const name = document.getElementById("regName").value.trim();
@@ -119,7 +135,11 @@
 
         const nextPage = sessionStorage.getItem("anReturnAfterAuth") || "order-checkout.html";
         sessionStorage.removeItem("anReturnAfterAuth");
-        window.location.href = nextPage;
+        if (!nextPage || nextPage === "index.html") {
+          window.location.replace("index.html");
+        } else {
+          window.location.replace(nextPage);
+        }
       });
     });
   </script>
