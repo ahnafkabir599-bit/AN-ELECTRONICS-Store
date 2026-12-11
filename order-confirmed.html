@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Order Status — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=35" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .confirmed-card {
       margin-top: 18px;
@@ -112,14 +112,9 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=35"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      let ord = null;
-      try {
-        ord = JSON.parse(sessionStorage.getItem("anLatestConfirmedOrder") || "null");
-      } catch {}
-
+    function renderConfirmedOrderState() {
       const headingEl = document.getElementById("orderConfirmHeading");
       const descEl = document.getElementById("orderConfirmDesc");
       const idEl = document.getElementById("confirmOrderId");
@@ -127,9 +122,31 @@
       const methodEl = document.getElementById("confirmPaymentMethod");
       const totalEl = document.getElementById("confirmTotalAmount");
 
-      if (!ord) {
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+      let ord = null;
+      try {
+        ord = JSON.parse(sessionStorage.getItem("anLatestConfirmedOrder") || "null");
+      } catch {}
+
+      if (!authed || !identity.key) {
+        headingEl.textContent = "Sign In Required";
+        descEl.textContent = "Sign in to view order confirmation details for your account.";
+        idEl.textContent = "—";
+        stageEl.textContent = "—";
+        methodEl.textContent = "—";
+        totalEl.textContent = formatPrice(0);
+        return;
+      }
+
+      if (!ord || (typeof orderBelongsToUser === "function" && !orderBelongsToUser(ord, identity))) {
         headingEl.textContent = "Order Status";
-        descEl.textContent = "No recent checkout session found. Open Orders to check Pending or To Ship items.";
+        descEl.textContent = "No recent checkout session found for your account. Open Orders to check Pending or To Ship items.";
+        idEl.textContent = "—";
+        stageEl.textContent = "—";
+        methodEl.textContent = "—";
+        totalEl.textContent = formatPrice(0);
         return;
       }
 
@@ -154,7 +171,10 @@
           (ord.orderId || "") +
           ") is now in To Ship and queued for delivery.";
       }
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderConfirmedOrderState);
+    window.addEventListener("an:session-changed", renderConfirmedOrderState);
   </script>
 </body>
 </html>
