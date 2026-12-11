@@ -186,13 +186,13 @@
         <div class="recovery-title">Need help accessing your account?</div>
         <div class="recovery-actions">
           <a href="register.html" class="btn-outline">Sign Up</a>
-          <a href="forgot-password-lookup.html" class="btn-outline">Forgot Password</a>
+          <a href="contact-us.html?forgot=1" class="btn-outline forgot-password-link">Forgot Password</a>
         </div>
       </div>
 
       <div class="auth-bottom-links">
         <a href="register.html" class="view-all">Sign Up</a>
-        <a href="forgot-password-lookup.html" class="view-all">Forgot Password?</a>
+        <a href="contact-us.html?forgot=1" class="view-all forgot-password-link">Forgot Password?</a>
       </div>
     </section>
   </main>
@@ -230,6 +230,16 @@
     document.addEventListener("DOMContentLoaded", () => {
       if (redirectAuthenticatedUserToHome()) return;
 
+      document.querySelectorAll(".forgot-password-link").forEach((link) => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          try {
+            sessionStorage.setItem("anForgotPasswordFlow", "true");
+          } catch {}
+          window.location.href = "contact-us.html?forgot=1";
+        });
+      });
+
       const form = document.getElementById("loginForm");
       const emailInput = document.getElementById("loginEmail");
       const passwordInput = document.getElementById("loginPassword");
@@ -246,10 +256,6 @@
         sessionStorage.removeItem("anRegistrationSuccess");
         notice.className = "auth-notice info";
         notice.textContent = "Your account has been created. Please sign in with your email and password.";
-      } else if (sessionStorage.getItem("anPasswordResetSuccess") === "true") {
-        sessionStorage.removeItem("anPasswordResetSuccess");
-        notice.className = "auth-notice info";
-        notice.textContent = "Your password has been updated. Please sign in with your new password.";
       }
 
       function showLoginError(message) {
@@ -280,7 +286,7 @@
 
         if (matchedUser.password !== password) {
           showLoginError(
-            "Incorrect email or password. Please try again, reset your password, or sign up for a new account."
+            "Incorrect email or password. Please try again, contact support for your password, or sign up for a new account."
           );
           return;
         }
