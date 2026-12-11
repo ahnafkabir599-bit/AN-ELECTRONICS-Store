@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Notifications — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=22" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .notif-card {
       padding: 13px 14px;
@@ -20,6 +20,7 @@
     <div class="container">
       <div class="main-header">
         <a href="index.html" class="brand">AN ELECTRONICS</a>
+        <a href="orders.html" class="view-all">Orders →</a>
       </div>
     </div>
   </header>
@@ -34,39 +35,67 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=22"></script>
+  <script src="js/products.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    function escapeSafe(str) {
+      if (typeof escapeHtml === "function") return escapeHtml(str);
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderAccountNotifications() {
       const listEl = document.getElementById("notificationsList");
       const badgeEl = document.getElementById("notifCountBadge");
+      if (!listEl || !badgeEl) return;
 
-      let notes = [];
-      try {
-        notes = JSON.parse(localStorage.getItem("anElectronicsNotifications") || "[]");
-      } catch {
-        notes = [];
+      const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+
+      if (!authed || !identity.key) {
+        badgeEl.textContent = "0 Alerts";
+        listEl.innerHTML =
+          '<div class="notif-card">' +
+            '<div class="meta-row" style="font-size:12.5px; margin-bottom:8px;">Sign in to view order notifications for your account.</div>' +
+            '<a href="login.html" class="btn-primary" style="display:inline-block; text-decoration:none; padding:7px 14px; font-size:12px;">Sign In</a>' +
+          "</div>";
+        return;
       }
 
-      badgeEl.textContent = notes.length + (notes.length === 1 ? " Alert" : " Alerts");
+      const notes = typeof window.getUserNotifications === "function" ? window.getUserNotifications(identity.key) : [];
+      const mine = (Array.isArray(notes) ? notes : []).filter((n) => {
+        const owner = String(n.userEmail || n.customerEmail || n.userId || "").trim().toLowerCase();
+        return !owner || owner === identity.key || (identity.email && owner === identity.email);
+      });
 
-      if (!Array.isArray(notes) || notes.length === 0) {
-        listEl.innerHTML = '<div class="meta-row" style="font-size:13px;">No order notifications yet.</div>';
+      badgeEl.textContent = mine.length + (mine.length === 1 ? " Alert" : " Alerts");
+
+      if (mine.length === 0) {
+        listEl.innerHTML = '<div class="meta-row" style="font-size:13px;">No orders or alerts found for your account</div>';
         return;
       }
 
       listEl.innerHTML = "";
-      notes.forEach((n) => {
+      mine.forEach((n) => {
         const card = document.createElement("div");
         card.className = "notif-card";
         card.innerHTML =
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
-            '<strong style="font-size:13.5px; color:var(--text);">' + n.title + "</strong>" +
-            '<span class="meta-row">' + (n.time || "") + "</span>" +
+            '<strong style="font-size:13.5px; color:var(--text);">' + escapeSafe(n.title || "Order Update") + "</strong>" +
+            '<span class="meta-row">' + escapeSafe(n.time || "") + "</span>" +
           "</div>" +
-          '<div class="meta-row" style="font-size:12.5px; color:#cbd5e1; margin-top:5px;">' + n.message + "</div>";
+          '<div class="meta-row" style="font-size:12.5px; color:#cbd5e1; margin-top:5px;">' + escapeSafe(n.message || "") + "</div>";
         listEl.appendChild(card);
       });
-    });
+    }
+
+    document.addEventListener("DOMContentLoaded", renderAccountNotifications);
+    window.addEventListener("pageshow", renderAccountNotifications);
+    window.addEventListener("storage", renderAccountNotifications);
+    window.addEventListener("an:session-changed", renderAccountNotifications);
+    window.addEventListener("an:orders-updated", renderAccountNotifications);
   </script>
 </body>
 </html>
