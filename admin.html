@@ -214,7 +214,7 @@
       border: 1px solid var(--border);
     }
 
-        .photo-gallery-preview.has-photos {
+    .photo-gallery-preview.has-photos {
       display: block;
     }
 
@@ -360,7 +360,7 @@
       padding: 0;
     }
 
-    .order-move-btn:disabled {
+        .order-move-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
@@ -538,7 +538,7 @@
       outline: none;
     }
 
-        .customer-search-input:focus {
+    .customer-search-input:focus {
       border-color: var(--accent);
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
     }
@@ -683,7 +683,7 @@
         <button type="button" class="admin-tab-btn" data-view="contactsView">Contacts (<span id="contactsCountBadge">0</span>)</button>
       </div>
 
-      <!-- 1. PRODUCTS -->
+           <!-- 1. PRODUCTS -->
       <div class="admin-view active" id="productsView">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="productFormHeading" style="font-size:14px;">Add New Product</strong>
@@ -765,7 +765,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn-primary" style="width:100%;">Create Catalog</button>
+          <button type="submit" class="btn-primary" id="createCatalogSubmitBtn" style="width:100%;">Create Catalog</button>
         </form>
 
         <div class="cloud-product-list" id="adminCatalogManageList">
@@ -829,7 +829,7 @@
         <div id="adminRcList"></div>
       </div>
 
-            <!-- 8. CHATS -->
+      <!-- 8. CHATS -->
       <div class="admin-view" id="chatsView">
         <div class="chat-layout">
           <div class="chat-thread-box" id="adminChatThreadBox">
@@ -951,7 +951,7 @@
     </section>
   </main>
 
-  <!-- Customer Detail Modal -->
+    <!-- Customer Detail Modal -->
   <div class="customer-detail-modal-backdrop" id="customerDetailModalBackdrop" aria-hidden="true">
     <div class="customer-detail-modal" role="dialog" aria-modal="true" aria-label="Customer Account Details">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
@@ -977,7 +977,7 @@
   <script src="js/firebase-init.js?v=41"></script>
   <script src="js/layout-shell.js?v=41"></script>
   <script>
-    const ADMIN_PASSCODE = "ADMIN123";
+    const ADMIN_PASSCODE = "ADMIN1234";
     const MAX_PHOTOS = 10;
     const MAX_DESC_WORDS = 200;
     const CONTACTS_LOCAL_KEY = "anStoreContactSettings";
@@ -986,7 +986,6 @@
     const DELETED_EMAILS_KEY = "anDeletedCustomerEmails";
     const ADMIN_READ_CHATS_KEY = "anAdminReadChatCounts";
     const ORDERS_CLEANUP_VERSION_KEY = "anAdminOrdersCleanedV1";
-
 
         const PLATFORM_META = {
       whatsapp: {
@@ -1171,6 +1170,9 @@
           if (btn.dataset.view === "productsView") {
             populateProductCatalogDropdown();
           }
+          if (btn.dataset.view === "catalogView") {
+            renderAdminCatalogList();
+          }
         });
       });
     }
@@ -1179,6 +1181,8 @@
     async function loadStoreCatalogs() {
       if (typeof window.anFetchCatalogs === "function") {
         storeCatalogs = await window.anFetchCatalogs();
+      } else if (typeof anReadCatalogsLocal === "function") {
+        storeCatalogs = anReadCatalogsLocal();
       } else {
         try {
           const local = JSON.parse(localStorage.getItem(CATALOGS_LOCAL_KEY) || "[]");
@@ -1194,7 +1198,7 @@
     function populateProductCatalogDropdown(selectedValue = "") {
       const select = document.getElementById("prodCatalogSelect");
       if (!select) return;
-      const currentVal = selectedValue || select.value;
+      const currentVal = String(selectedValue || select.value || "").trim();
 
       select.innerHTML = '<option value="">Select a catalog</option>';
       storeCatalogs.forEach((cat) => {
@@ -1210,18 +1214,27 @@
       }
     }
 
-    async function persistStoreCatalogs(nextList) {
-      storeCatalogs = Array.isArray(nextList) ? nextList : [];
-      localStorage.setItem(CATALOGS_LOCAL_KEY, JSON.stringify(storeCatalogs));
+    async function persistStoreCatalogs(nextList, selectedDropdownVal = "") {
+      const cleanList = Array.isArray(nextList) ? nextList : [];
+      try {
+        localStorage.setItem(CATALOGS_LOCAL_KEY, JSON.stringify(cleanList));
+      } catch {}
+
       if (typeof window.anSaveCatalogs === "function") {
-        await window.anSaveCatalogs(storeCatalogs);
-      } else if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
-        await db.collection("storeSettings").doc("catalogs").set({
-          items: storeCatalogs,
-          updatedAtMs: Date.now()
-        }, { merge: true });
+        storeCatalogs = await window.anSaveCatalogs(cleanList);
+      } else {
+        storeCatalogs = cleanList;
+        if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+          try {
+            await db.collection("storeSettings").doc("catalogs").set({
+              items: storeCatalogs,
+              updatedAtMs: Date.now()
+            }, { merge: true });
+          } catch {}
+        }
       }
-      populateProductCatalogDropdown();
+
+      populateProductCatalogDropdown(selectedDropdownVal);
       renderAdminCatalogList();
     }
 
@@ -1231,7 +1244,7 @@
       if (badgeEl) badgeEl.textContent = String(storeCatalogs.length);
       if (!listEl) return;
 
-      if (storeCatalogs.length === 0) {
+      if (!Array.isArray(storeCatalogs) || storeCatalogs.length === 0) {
         listEl.innerHTML = '<div class="meta-row">No catalogs created yet.</div>';
         return;
       }
@@ -1241,8 +1254,9 @@
         const row = document.createElement("div");
         row.className = "cloud-product-row";
 
-        const thumbHtml = cat.imageUrl
-          ? '<img src="' + escapeHtml(cat.imageUrl) + '" alt="' + escapeHtml(cat.name) + '" class="cloud-row-thumb" />'
+        const imgSrc = cat.imageUrl || cat.image || "";
+        const thumbHtml = imgSrc
+          ? '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(cat.name) + '" class="cloud-row-thumb" />'
           : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">1:1</div>';
 
         row.innerHTML =
@@ -1268,7 +1282,7 @@
       });
     }
 
-        function initCatalogManager() {
+    function initCatalogManager() {
       const form = document.getElementById("addCatalogForm");
       const nameInput = document.getElementById("catalogNameInput");
       const fileInput = document.getElementById("catalogImageFile");
@@ -1276,55 +1290,75 @@
       const previewImg = document.getElementById("catalogPreviewImg");
       const clearBtn = document.getElementById("clearCatalogImageBtn");
 
-      fileInput?.addEventListener("change", async () => {
-        const file = fileInput.files && fileInput.files[0];
-        if (!file) return;
-        try {
-          pendingCatalogImage = await processSquareHighClarityImage(file, 640, 0.8);
-          previewImg.src = pendingCatalogImage;
-          previewBox.classList.add("has-photos");
-        } catch {
-          showToast("Could not process catalog image.");
-        }
-        fileInput.value = "";
-      });
+      if (fileInput && !fileInput.dataset.bound) {
+        fileInput.dataset.bound = "true";
+        fileInput.addEventListener("change", async () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          try {
+            pendingCatalogImage = await processSquareHighClarityImage(file, 360, 0.72);
+            if (previewImg) previewImg.src = pendingCatalogImage;
+            if (previewBox) previewBox.classList.add("has-photos");
+          } catch {
+            showToast("Could not process catalog image.");
+          }
+          fileInput.value = "";
+        });
+      }
 
-      clearBtn?.addEventListener("click", () => {
-        pendingCatalogImage = "";
-        previewImg.src = "";
-        previewBox.classList.remove("has-photos");
-        fileInput.value = "";
-      });
+      if (clearBtn && !clearBtn.dataset.bound) {
+        clearBtn.dataset.bound = "true";
+        clearBtn.addEventListener("click", () => {
+          pendingCatalogImage = "";
+          if (previewImg) previewImg.src = "";
+          if (previewBox) previewBox.classList.remove("has-photos");
+          if (fileInput) fileInput.value = "";
+        });
+      }
 
-      form?.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        const nameVal = nameInput.value.trim();
+      async function onCreateCatalogSubmit(e) {
+        if (e) e.preventDefault();
+        const nameVal = (nameInput && nameInput.value ? nameInput.value : "").trim();
         if (!nameVal) {
           showToast("Enter a catalogue name.");
+          if (nameInput) nameInput.focus();
           return;
         }
 
+        const nowMs = Date.now();
         const newCat = {
-          id: "cat_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          id: "cat_" + nowMs + "_" + Math.floor(Math.random() * 10000),
           name: nameVal,
+          image: pendingCatalogImage || "",
           imageUrl: pendingCatalogImage || "",
-          createdAtMs: Date.now()
+          createdAt: new Date(nowMs).toISOString(),
+          createdAtMs: nowMs
         };
 
         const nextList = [newCat, ...storeCatalogs];
-        await persistStoreCatalogs(nextList);
+        await persistStoreCatalogs(nextList, newCat.id);
 
         pendingCatalogImage = "";
-        previewImg.src = "";
-        previewBox.classList.remove("has-photos");
-        form.reset();
+        if (previewImg) previewImg.src = "";
+        if (previewBox) previewBox.classList.remove("has-photos");
+        if (form) form.reset();
         showToast('Catalog "' + nameVal + '" created.');
-      });
+      }
+
+      if (form && !form.dataset.bound) {
+        form.dataset.bound = "true";
+        form.addEventListener("submit", onCreateCatalogSubmit);
+      }
+
+      const submitBtn = document.getElementById("createCatalogSubmitBtn");
+      if (submitBtn && !submitBtn.dataset.bound) {
+        submitBtn.dataset.bound = "true";
+        submitBtn.addEventListener("click", onCreateCatalogSubmit);
+      }
 
       loadStoreCatalogs();
-    }
-
-    /* ---------- B/N CONTRACTS MANAGER ---------- */
+        }
+        /* ---------- B/N CONTRACTS MANAGER ---------- */
     async function loadBnContracts() {
       try {
         const local = JSON.parse(localStorage.getItem(CONTRACTS_LOCAL_KEY) || "null");
@@ -1485,7 +1519,6 @@
       const cleanEmail = String(email || "").trim().toLowerCase();
       if (!cleanEmail) return;
 
-      // 1. Remove from registered users list
       let users = [];
       try {
         users = typeof getRegisteredUsers === "function"
@@ -1503,7 +1536,6 @@
         localStorage.setItem("anRegisteredUsers", JSON.stringify(nextUsers));
       }
 
-      // 2. Remove profile details & active session if matching
       try {
         const detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}") || {};
         if (detailsAll[cleanEmail]) {
@@ -1526,10 +1558,8 @@
         }
       } catch {}
 
-      // 3. Free up email for re-registration in app auth/database logic
       markEmailAsDeletedForReRegister(cleanEmail);
 
-      // 4. Delete customer records from Firestore if present
       if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
         try {
           const docId = encodeURIComponent(cleanEmail);
@@ -1548,9 +1578,9 @@
 
       renderAdminCustomersList();
       showToast("Removed account for " + cleanEmail + ". Email is now free to register.");
-                }
+    }
 
-        function openCustomerDetailModal(email) {
+    function openCustomerDetailModal(email) {
       const cleanEmail = String(email || "").trim().toLowerCase();
       const customers = collectAllRegisteredCustomers();
       const customer = customers.find((c) => c.email === cleanEmail);
@@ -1688,8 +1718,7 @@
 
       window.addEventListener("storage", renderAdminCustomersList);
     }
-
-    /* ---------- CONTACTS MANAGER ---------- */
+        /* ---------- CONTACTS MANAGER ---------- */
     function normalizeContactUrl(platform, rawVal) {
       const val = String(rawVal || "").trim();
       if (!val) return "";
@@ -1799,7 +1828,7 @@
             "</div>" +
           "</div>";
 
-                               const actions = document.createElement("div");
+        const actions = document.createElement("div");
         actions.className = "row-action-btns";
 
         const editBtn = document.createElement("button");
@@ -2023,9 +2052,9 @@
       });
 
       refreshNoticeManageList();
-    }
+                                               }
 
-    /* ---------- PRODUCTS MANAGER ---------- */
+        /* ---------- PRODUCTS MANAGER ---------- */
     function renderSelectedPhotosPreview() {
       const box = document.getElementById("photoPreviewBox");
       const grid = document.getElementById("photoThumbsGrid");
@@ -2083,7 +2112,7 @@
           ? [prod.imageUrl]
           : [];
 
-          document.getElementById("prodName").value = prod.name || "";
+      document.getElementById("prodName").value = prod.name || "";
       populateProductCatalogDropdown(prod.catalogId || prod.catalog || "");
       document.getElementById("prodPrice").value = prod.price || "";
       document.getElementById("prodQuantity").value = String(prod.quantity ?? 0);
@@ -2431,7 +2460,7 @@
             });
           }
         });
-      }
+        }
 
         /* ---------- WISHLIST & TARGETED NOTIFICATION ---------- */
     async function sendWishlistAvailableNotification(wishItem) {
@@ -2736,7 +2765,7 @@
         return lastB - lastA;
       });
 
-          updateAdminChatsTabUnreadDot(customers);
+      updateAdminChatsTabUnreadDot(customers);
       listEl.innerHTML = "";
 
       if (customers.length === 0) {
