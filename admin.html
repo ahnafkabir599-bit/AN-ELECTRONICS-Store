@@ -214,7 +214,7 @@
       border: 1px solid var(--border);
     }
 
-    .photo-gallery-preview.has-photos {
+        .photo-gallery-preview.has-photos {
       display: block;
     }
 
@@ -415,7 +415,7 @@
       transform: translateY(-2px);
     }
 
-    /* Chats Section: Vertical Column User List Below Chat Box */
+    /* Chats Section */
     .chat-layout {
       display: flex;
       flex-direction: column;
@@ -469,7 +469,7 @@
       font-size: 13px;
     }
 
-        .customer-thread-list {
+    .customer-thread-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -522,33 +522,75 @@
     }
 
     /* Customers Section */
+    .customer-search-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .customer-search-input {
+      width: 100%;
+      padding: 10px 12px 10px 36px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(20, 27, 45, 0.92);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+
+        .customer-search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+
+    .customer-search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
     .customer-email-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .customer-email-btn {
-      width: 100%;
-      padding: 12px 14px;
+    .customer-email-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .customer-email-row:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #172238;
+    }
+
+    .customer-email-select-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
       color: #e2e8f0;
       font-size: 13px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       text-align: left;
+      padding: 4px 2px;
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .customer-email-btn:hover {
-      border-color: var(--accent);
-      background: #172238;
     }
 
     .customer-detail-modal-backdrop {
@@ -608,7 +650,7 @@
   <main class="container">
     <section class="admin-gate-card" id="adminGateCard">
       <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
-      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, notice board, payments, orders, wishlists, requests, chats, contracts, customers, and contacts.</p>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, catalogs, notice board, payments, orders, wishlists, requests, chats, contracts, customers, and contacts.</p>
       <form id="adminGateForm">
         <div class="field">
           <label for="adminPassInput">Admin Passcode</label>
@@ -626,6 +668,7 @@
 
       <div class="admin-tabs">
         <button type="button" class="admin-tab-btn active" data-view="productsView">Products</button>
+        <button type="button" class="admin-tab-btn" data-view="catalogView">Catalog (<span id="catalogCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="nBoardView">N Board (<span id="nBoardCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="bnPaymentView">B/N Payment (<span id="bnCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
@@ -651,6 +694,13 @@
           <div class="field">
             <label for="prodName">Product Name</label>
             <input type="text" id="prodName" placeholder="e.g. Wireless Gaming Headset" required />
+          </div>
+
+          <div class="field">
+            <label for="prodCatalogSelect">Catalog</label>
+            <select id="prodCatalogSelect" required>
+              <option value="">Select a catalog</option>
+            </select>
           </div>
 
           <div class="field">
@@ -694,7 +744,36 @@
         </div>
       </div>
 
-      <!-- 2. N BOARD -->
+      <!-- 2. CATALOG MANAGER -->
+      <div class="admin-view" id="catalogView">
+        <strong style="font-size:14px; display:block; margin-bottom:8px;">Add Store Catalog</strong>
+        <form id="addCatalogForm">
+          <div class="field">
+            <label for="catalogNameInput">Catalogue Name</label>
+            <input type="text" id="catalogNameInput" placeholder="e.g. Audio & Headsets" required />
+          </div>
+
+          <div class="field">
+            <label for="catalogImageFile">1:1 Image Upload</label>
+            <input type="file" id="catalogImageFile" accept="image/*" />
+          </div>
+
+          <div class="photo-gallery-preview" id="catalogImagePreviewBox">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <img id="catalogPreviewImg" src="" alt="Catalog Preview" style="width:64px; height:64px; aspect-ratio:1/1; object-fit:cover; border-radius:9px; border:1px solid var(--border);" />
+              <button type="button" class="delete-prod-btn" id="clearCatalogImageBtn">Remove Image</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary" style="width:100%;">Create Catalog</button>
+        </form>
+
+        <div class="cloud-product-list" id="adminCatalogManageList">
+          <div class="meta-row">Loading catalogs...</div>
+        </div>
+      </div>
+
+      <!-- 3. N BOARD -->
       <div class="admin-view" id="nBoardView">
         <strong style="font-size:14px; display:block; margin-bottom:8px;">Add Notice to Home Page Notice Board</strong>
         <form id="addNoticeForm">
@@ -723,13 +802,13 @@
         </div>
       </div>
 
-      <!-- 3. B/N PAYMENT -->
+      <!-- 4. B/N PAYMENT -->
       <div class="admin-view" id="bnPaymentView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Verify bKash / Nagad payment details below. Confirming delivery moves the order from Pending to To Ship.</p>
         <div id="bnPaymentList"></div>
       </div>
 
-      <!-- 4. ALL ORDERS -->
+      <!-- 5. ALL ORDERS -->
       <div class="admin-view" id="ordersView">
         <div class="new-order-alert" id="newOrderAlert">
           <span id="newOrderAlertText">New order received!</span>
@@ -738,19 +817,19 @@
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- 5. WISHLIST -->
+      <!-- 6. WISHLIST -->
       <div class="admin-view" id="wishlistView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Products customers added to Wishlist. Tap any product to open its product page, or click Done to notify the customer.</p>
         <div id="adminWishlistList"></div>
       </div>
 
-      <!-- 6. R/C -->
+      <!-- 7. R/C -->
       <div class="admin-view" id="rcView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Completing a Refund &amp; Cancel removes the order from Pending, To Ship, and Write Review lists.</p>
         <div id="adminRcList"></div>
       </div>
 
-      <!-- 7. CHATS -->
+            <!-- 8. CHATS -->
       <div class="admin-view" id="chatsView">
         <div class="chat-layout">
           <div class="chat-thread-box" id="adminChatThreadBox">
@@ -767,7 +846,7 @@
         </div>
       </div>
 
-      <!-- 8. B/N CONTRACTS -->
+      <!-- 9. B/N CONTRACTS -->
       <div class="admin-view" id="bnContractsView">
         <p class="meta-row" style="font-size:12px; margin-bottom:12px;">Configure the bKash and Nagad transaction Type and Account Number displayed in payment instructions on the Wallet Verify page.</p>
 
@@ -800,15 +879,23 @@
         </form>
       </div>
 
-      <!-- 9. CUSTOMERS -->
+      <!-- 10. CUSTOMERS -->
       <div class="admin-view" id="customersView">
-        <p class="meta-row" style="font-size:12px; margin-bottom:12px;">Registered customer email addresses. Select any email to inspect account details and manage password.</p>
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Search by email or select an account to inspect details and manage password. Removing frees the email for re-registration.</p>
+
+        <div class="customer-search-wrap">
+          <span class="customer-search-icon" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </span>
+          <input type="search" id="adminCustomerSearchInput" class="customer-search-input" placeholder="Search customer by email..." autocomplete="off" />
+        </div>
+
         <div class="customer-email-list" id="adminCustomerEmailList">
           <div class="meta-row">Loading registered customers...</div>
         </div>
       </div>
 
-      <!-- 10. CONTACTS MANAGER -->
+      <!-- 11. CONTACTS MANAGER -->
       <div class="admin-view" id="contactsView">
         <div class="contact-settings-card">
           <strong style="font-size:14px; display:block; margin-bottom:4px;">Primary Gmail Address</strong>
@@ -884,20 +971,24 @@
     </div>
   </div>
 
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/products.js?v=41"></script>
   <script src="js/firebase-init.js?v=41"></script>
   <script src="js/layout-shell.js?v=41"></script>
   <script>
-    const ADMIN_PASSCODE = "181416";
+    const ADMIN_PASSCODE = "ADMIN123";
     const MAX_PHOTOS = 10;
     const MAX_DESC_WORDS = 200;
     const CONTACTS_LOCAL_KEY = "anStoreContactSettings";
     const CONTRACTS_LOCAL_KEY = "anStoreBnContracts";
+    const CATALOGS_LOCAL_KEY = "anStoreCatalogs";
+    const DELETED_EMAILS_KEY = "anDeletedCustomerEmails";
     const ADMIN_READ_CHATS_KEY = "anAdminReadChatCounts";
+    const ORDERS_CLEANUP_VERSION_KEY = "anAdminOrdersCleanedV1";
 
-    const PLATFORM_META = {
+
+        const PLATFORM_META = {
       whatsapp: {
         name: "WhatsApp",
         inputType: "tel",
@@ -960,6 +1051,8 @@
     let selectedPhotos = [];
     let editingDocId = "";
     let pendingNoticeImage = "";
+    let pendingCatalogImage = "";
+    let storeCatalogs = [];
 
     let storeContactSettings = {
       gmail: "",
@@ -1075,8 +1168,160 @@
           if (btn.dataset.view === "customersView") {
             renderAdminCustomersList();
           }
+          if (btn.dataset.view === "productsView") {
+            populateProductCatalogDropdown();
+          }
         });
       });
+    }
+
+    /* ---------- CATALOG MANAGER ---------- */
+    async function loadStoreCatalogs() {
+      if (typeof window.anFetchCatalogs === "function") {
+        storeCatalogs = await window.anFetchCatalogs();
+      } else {
+        try {
+          const local = JSON.parse(localStorage.getItem(CATALOGS_LOCAL_KEY) || "[]");
+          storeCatalogs = Array.isArray(local) ? local : [];
+        } catch {
+          storeCatalogs = [];
+        }
+      }
+      populateProductCatalogDropdown();
+      renderAdminCatalogList();
+    }
+
+    function populateProductCatalogDropdown(selectedValue = "") {
+      const select = document.getElementById("prodCatalogSelect");
+      if (!select) return;
+      const currentVal = selectedValue || select.value;
+
+      select.innerHTML = '<option value="">Select a catalog</option>';
+      storeCatalogs.forEach((cat) => {
+        const opt = document.createElement("option");
+        opt.value = cat.id || cat.name;
+        opt.textContent = cat.name;
+        opt.dataset.catalogName = cat.name;
+        select.appendChild(opt);
+      });
+
+      if (currentVal && Array.from(select.options).some((o) => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    async function persistStoreCatalogs(nextList) {
+      storeCatalogs = Array.isArray(nextList) ? nextList : [];
+      localStorage.setItem(CATALOGS_LOCAL_KEY, JSON.stringify(storeCatalogs));
+      if (typeof window.anSaveCatalogs === "function") {
+        await window.anSaveCatalogs(storeCatalogs);
+      } else if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        await db.collection("storeSettings").doc("catalogs").set({
+          items: storeCatalogs,
+          updatedAtMs: Date.now()
+        }, { merge: true });
+      }
+      populateProductCatalogDropdown();
+      renderAdminCatalogList();
+    }
+
+    function renderAdminCatalogList() {
+      const listEl = document.getElementById("adminCatalogManageList");
+      const badgeEl = document.getElementById("catalogCountBadge");
+      if (badgeEl) badgeEl.textContent = String(storeCatalogs.length);
+      if (!listEl) return;
+
+      if (storeCatalogs.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No catalogs created yet.</div>';
+        return;
+      }
+
+      listEl.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Created Catalogs (' + storeCatalogs.length + ")</div>";
+      storeCatalogs.forEach((cat) => {
+        const row = document.createElement("div");
+        row.className = "cloud-product-row";
+
+        const thumbHtml = cat.imageUrl
+          ? '<img src="' + escapeHtml(cat.imageUrl) + '" alt="' + escapeHtml(cat.name) + '" class="cloud-row-thumb" />'
+          : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">1:1</div>';
+
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+            thumbHtml +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:13px; font-weight:800; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(cat.name) + "</div>" +
+            "</div>" +
+          "</div>";
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "delete-prod-btn";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", async () => {
+          const filtered = storeCatalogs.filter((item) => item.id !== cat.id);
+          await persistStoreCatalogs(filtered);
+          showToast('Catalog "' + cat.name + '" removed.');
+        });
+
+        row.appendChild(removeBtn);
+        listEl.appendChild(row);
+      });
+    }
+
+        function initCatalogManager() {
+      const form = document.getElementById("addCatalogForm");
+      const nameInput = document.getElementById("catalogNameInput");
+      const fileInput = document.getElementById("catalogImageFile");
+      const previewBox = document.getElementById("catalogImagePreviewBox");
+      const previewImg = document.getElementById("catalogPreviewImg");
+      const clearBtn = document.getElementById("clearCatalogImageBtn");
+
+      fileInput?.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        try {
+          pendingCatalogImage = await processSquareHighClarityImage(file, 640, 0.8);
+          previewImg.src = pendingCatalogImage;
+          previewBox.classList.add("has-photos");
+        } catch {
+          showToast("Could not process catalog image.");
+        }
+        fileInput.value = "";
+      });
+
+      clearBtn?.addEventListener("click", () => {
+        pendingCatalogImage = "";
+        previewImg.src = "";
+        previewBox.classList.remove("has-photos");
+        fileInput.value = "";
+      });
+
+      form?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const nameVal = nameInput.value.trim();
+        if (!nameVal) {
+          showToast("Enter a catalogue name.");
+          return;
+        }
+
+        const newCat = {
+          id: "cat_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+          name: nameVal,
+          imageUrl: pendingCatalogImage || "",
+          createdAtMs: Date.now()
+        };
+
+        const nextList = [newCat, ...storeCatalogs];
+        await persistStoreCatalogs(nextList);
+
+        pendingCatalogImage = "";
+        previewImg.src = "";
+        previewBox.classList.remove("has-photos");
+        form.reset();
+        showToast('Catalog "' + nameVal + '" created.');
+      });
+
+      loadStoreCatalogs();
     }
 
     /* ---------- B/N CONTRACTS MANAGER ---------- */
@@ -1165,8 +1410,26 @@
       });
     }
 
-    /* ---------- CUSTOMERS MANAGER ---------- */
+    /* ---------- CUSTOMERS MANAGER (EMAIL SEARCH & FULL REMOVAL) ---------- */
+    function getDeletedEmailsSet() {
+      try {
+        const list = JSON.parse(localStorage.getItem(DELETED_EMAILS_KEY) || "[]");
+        return new Set(Array.isArray(list) ? list.map((x) => String(x || "").trim().toLowerCase()) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markEmailAsDeletedForReRegister(email) {
+      const clean = String(email || "").trim().toLowerCase();
+      if (!clean) return;
+      const set = getDeletedEmailsSet();
+      set.add(clean);
+      localStorage.setItem(DELETED_EMAILS_KEY, JSON.stringify(Array.from(set)));
+    }
+
     function collectAllRegisteredCustomers() {
+      const deletedSet = getDeletedEmailsSet();
       const map = new Map();
       let users = [];
       let detailsAll = {};
@@ -1188,7 +1451,7 @@
       if (Array.isArray(users)) {
         users.forEach((u) => {
           const email = String((u && u.email) || "").trim().toLowerCase();
-          if (!email) return;
+          if (!email || deletedSet.has(email)) return;
           const extra = detailsAll[email] || {};
           map.set(email, {
             email,
@@ -1202,7 +1465,7 @@
 
       Object.keys(detailsAll || {}).forEach((k) => {
         const email = String(k || "").trim().toLowerCase();
-        if (!email) return;
+        if (!email || deletedSet.has(email)) return;
         const extra = detailsAll[email] || {};
         if (!map.has(email)) {
           map.set(email, {
@@ -1212,18 +1475,82 @@
             address: extra.address || "Not added",
             password: ""
           });
-        } else {
-          const existing = map.get(email);
-          existing.name = existing.name || extra.name || "Customer";
-          existing.phone = existing.phone !== "Not added" ? existing.phone : (extra.phone || "Not added");
-          existing.address = existing.address !== "Not added" ? existing.address : (extra.address || "Not added");
         }
       });
 
       return Array.from(map.values());
     }
 
-    function openCustomerDetailModal(email) {
+    async function removeCustomerAccountCompletely(email) {
+      const cleanEmail = String(email || "").trim().toLowerCase();
+      if (!cleanEmail) return;
+
+      // 1. Remove from registered users list
+      let users = [];
+      try {
+        users = typeof getRegisteredUsers === "function"
+          ? getRegisteredUsers()
+          : JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]");
+      } catch {
+        users = [];
+      }
+      const nextUsers = (Array.isArray(users) ? users : []).filter(
+        (u) => String((u && u.email) || "").trim().toLowerCase() !== cleanEmail
+      );
+      if (typeof saveRegisteredUsers === "function") {
+        saveRegisteredUsers(nextUsers);
+      } else {
+        localStorage.setItem("anRegisteredUsers", JSON.stringify(nextUsers));
+      }
+
+      // 2. Remove profile details & active session if matching
+      try {
+        const detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}") || {};
+        if (detailsAll[cleanEmail]) {
+          delete detailsAll[cleanEmail];
+          localStorage.setItem("anStoreProfileDetails", JSON.stringify(detailsAll));
+        }
+      } catch {}
+
+      try {
+        const activeSession = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        if (activeSession && String(activeSession.email || "").trim().toLowerCase() === cleanEmail) {
+          localStorage.removeItem("anStoreSession");
+        }
+      } catch {}
+
+      try {
+        const activeProfile = JSON.parse(localStorage.getItem("anStoreProfile") || "null");
+        if (activeProfile && String(activeProfile.email || "").trim().toLowerCase() === cleanEmail) {
+          localStorage.removeItem("anStoreProfile");
+        }
+      } catch {}
+
+      // 3. Free up email for re-registration in app auth/database logic
+      markEmailAsDeletedForReRegister(cleanEmail);
+
+      // 4. Delete customer records from Firestore if present
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          const docId = encodeURIComponent(cleanEmail);
+          await db.collection("users").doc(docId).delete().catch(() => {});
+          await db.collection("customers").doc(docId).delete().catch(() => {});
+          const snap = await db.collection("users").where("email", "==", cleanEmail).get();
+          const batch = db.batch();
+          snap.forEach((doc) => batch.delete(doc.ref));
+          if (!snap.empty) await batch.commit();
+        } catch {}
+      }
+
+      if (activeCustomerDetailEmail === cleanEmail) {
+        closeCustomerDetailModal();
+      }
+
+      renderAdminCustomersList();
+      showToast("Removed account for " + cleanEmail + ". Email is now free to register.");
+                }
+
+        function openCustomerDetailModal(email) {
       const cleanEmail = String(email || "").trim().toLowerCase();
       const customers = collectAllRegisteredCustomers();
       const customer = customers.find((c) => c.email === cleanEmail);
@@ -1253,34 +1580,62 @@
       backdrop.setAttribute("aria-hidden", "true");
     }
 
-        function renderAdminCustomersList() {
+    function renderAdminCustomersList() {
       const listEl = document.getElementById("adminCustomerEmailList");
       const badgeEl = document.getElementById("customersCountBadge");
-      const customers = collectAllRegisteredCustomers();
-      if (badgeEl) badgeEl.textContent = String(customers.length);
+      const searchInput = document.getElementById("adminCustomerSearchInput");
+      const query = String((searchInput && searchInput.value) || "").trim().toLowerCase();
+
+      const allCustomers = collectAllRegisteredCustomers();
+      if (badgeEl) badgeEl.textContent = String(allCustomers.length);
       if (!listEl) return;
 
-      if (customers.length === 0) {
+      const filtered = query
+        ? allCustomers.filter((c) => c.email.includes(query))
+        : allCustomers;
+
+      if (allCustomers.length === 0) {
         listEl.innerHTML = '<div class="meta-row">No registered customers found yet.</div>';
         return;
       }
 
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">No customer matches "' + escapeHtml(query) + '".</div>';
+        return;
+      }
+
       listEl.innerHTML = "";
-      customers.forEach((cust) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "customer-email-btn";
-        btn.innerHTML =
+      filtered.forEach((cust) => {
+        const row = document.createElement("div");
+        row.className = "customer-email-row";
+
+        const selectBtn = document.createElement("button");
+        selectBtn.type = "button";
+        selectBtn.className = "customer-email-select-btn";
+        selectBtn.innerHTML =
           '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(cust.email) + "</span>" +
           '<span style="color:var(--accent); flex-shrink:0; display:inline-flex; align-items:center;">' + SVG_CHEVRON_RIGHT + "</span>";
-        btn.addEventListener("click", () => openCustomerDetailModal(cust.email));
-        listEl.appendChild(btn);
+        selectBtn.addEventListener("click", () => openCustomerDetailModal(cust.email));
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "delete-prod-btn";
+        removeBtn.textContent = "Remove";
+        removeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          removeCustomerAccountCompletely(cust.email);
+        });
+
+        row.appendChild(selectBtn);
+        row.appendChild(removeBtn);
+        listEl.appendChild(row);
       });
     }
 
     function initCustomersManager() {
       renderAdminCustomersList();
 
+      document.getElementById("adminCustomerSearchInput")?.addEventListener("input", renderAdminCustomersList);
       document.getElementById("closeCustomerDetailModalBtn")?.addEventListener("click", closeCustomerDetailModal);
       document.getElementById("customerDetailModalBackdrop")?.addEventListener("click", (e) => {
         if (e.target && e.target.id === "customerDetailModalBackdrop") {
@@ -1444,7 +1799,7 @@
             "</div>" +
           "</div>";
 
-        const actions = document.createElement("div");
+                               const actions = document.createElement("div");
         actions.className = "row-action-btns";
 
         const editBtn = document.createElement("button");
@@ -1536,9 +1891,9 @@
           showToast("Could not save contact: " + err.message);
         }
       });
-            }
+    }
 
-       /* ---------- N BOARD MANAGER ---------- */
+    /* ---------- N BOARD MANAGER ---------- */
     async function refreshNoticeManageList() {
       const wrap = document.getElementById("cloudNoticeManageList");
       const badge = document.getElementById("nBoardCountBadge");
@@ -1715,6 +2070,7 @@
       document.getElementById("productFormHeading").textContent = "Add New Product";
       document.getElementById("submitProductBtn").textContent = "Publish Product to Store";
       document.getElementById("cancelEditBtn").style.display = "none";
+      populateProductCatalogDropdown("");
       renderSelectedPhotosPreview();
       autoGrowDescriptionBox();
     }
@@ -1727,7 +2083,8 @@
           ? [prod.imageUrl]
           : [];
 
-      document.getElementById("prodName").value = prod.name || "";
+          document.getElementById("prodName").value = prod.name || "";
+      populateProductCatalogDropdown(prod.catalogId || prod.catalog || "");
       document.getElementById("prodPrice").value = prod.price || "";
       document.getElementById("prodQuantity").value = String(prod.quantity ?? 0);
       document.getElementById("prodDesc").value = prod.desc || "";
@@ -1762,13 +2119,14 @@
           : '<div class="cloud-row-thumb" style="display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted);">1:1</div>';
 
         const stockLabel = Number(prod.quantity || 0) > 0 ? "Qty: " + prod.quantity : "Out of Stock";
+        const catLabel = prod.catalogName || prod.catalog || "General";
 
         row.innerHTML =
           '<div style="display:flex; align-items:center; gap:10px; min-width:0;">' +
             thumbHtml +
             '<div style="min-width:0;">' +
               '<div style="font-size:13px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(prod.name) + "</div>" +
-              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + stockLabel + "</div>" +
+              '<div class="meta-row" style="font-size:11.5px;">' + formatPrice(prod.price) + " • " + escapeHtml(catLabel) + " • " + stockLabel + "</div>" +
             "</div>" +
           "</div>";
 
@@ -1804,6 +2162,7 @@
       const form = document.getElementById("addProductForm");
       const fileInput = document.getElementById("prodPhotoFile");
       const descInput = document.getElementById("prodDesc");
+      const catSelect = document.getElementById("prodCatalogSelect");
 
       descInput.addEventListener("input", autoGrowDescriptionBox);
       descInput.addEventListener("keydown", (e) => {
@@ -1846,9 +2205,21 @@
 
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const selectedOption = catSelect && catSelect.selectedOptions && catSelect.selectedOptions[0];
+        const catalogId = (catSelect && catSelect.value) || "";
+        const catalogName = (selectedOption && (selectedOption.dataset.catalogName || selectedOption.textContent)) || "";
+
+        if (!catalogId) {
+          showToast("Please select a catalog for this product.");
+          return;
+        }
+
         const clampedDesc = clampToMaxWords(descInput.value, MAX_DESC_WORDS).text.trim();
         const payload = {
           name: document.getElementById("prodName").value.trim(),
+          catalogId,
+          catalogName,
+          catalog: catalogName,
           images: selectedPhotos.slice(0, MAX_PHOTOS),
           price: Number(document.getElementById("prodPrice").value || 0),
           quantity: Math.max(0, Math.floor(Number(document.getElementById("prodQuantity").value || 0))),
@@ -1880,6 +2251,31 @@
     }
 
     /* ---------- ORDERS & B/N PAYMENTS ---------- */
+    async function purgeOldTestOrdersOnce() {
+      if (localStorage.getItem(ORDERS_CLEANUP_VERSION_KEY) === "true") return;
+      if (!firebaseReady || !db) return;
+      try {
+        const snap = await db.collection("orders").get();
+        const batch = db.batch();
+        let count = 0;
+        snap.forEach((doc) => {
+          const d = doc.data() || {};
+          const isOldTest =
+            d.isTestOrder === true ||
+            /^TEST[-_]/i.test(String(d.orderId || doc.id || "")) ||
+            String(d.customerName || "").toLowerCase().includes("test");
+          if (isOldTest) {
+            batch.delete(doc.ref);
+            count += 1;
+          }
+        });
+        if (count > 0) {
+          await batch.commit();
+        }
+        localStorage.setItem(ORDERS_CLEANUP_VERSION_KEY, "true");
+      } catch {}
+    }
+
     function listenToOrdersAndBnPayments() {
       const ordersListEl = document.getElementById("adminOrdersList");
       const bnListEl = document.getElementById("bnPaymentList");
@@ -1894,10 +2290,21 @@
 
       if (!firebaseReady || !db) return;
 
+      purgeOldTestOrdersOnce();
+
       db.collection("orders")
         .orderBy("createdAtMs", "desc")
         .onSnapshot((snap) => {
-          const orders = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
+          const orders = snap.docs
+            .map((d) => ({ docId: d.id, ...d.data() }))
+            .filter((o) => {
+              const isOldTest =
+                o.isTestOrder === true ||
+                /^TEST[-_]/i.test(String(o.orderId || o.docId || "")) ||
+                String(o.customerName || "").toLowerCase().includes("test");
+              return !isOldTest;
+            });
+
           const bnPending = orders.filter(
             (o) =>
               (o.paymentMethod === "bKash" || o.paymentMethod === "Nagad" || o.paymentMethod === "bKash / Nagad") &&
@@ -1919,9 +2326,9 @@
                 }
               }
             });
-    }
+          }
 
-        knownOrderIds = new Set(orders.map((o) => o.orderId));
+          knownOrderIds = new Set(orders.map((o) => o.orderId));
           initialOrdersLoaded = true;
 
           if (bnPending.length === 0) {
@@ -2024,9 +2431,9 @@
             });
           }
         });
-    }
+      }
 
-    /* ---------- WISHLIST & TARGETED NOTIFICATION ---------- */
+        /* ---------- WISHLIST & TARGETED NOTIFICATION ---------- */
     async function sendWishlistAvailableNotification(wishItem) {
       const targetEmail = String(wishItem.customerEmail || wishItem.userEmail || "").trim().toLowerCase();
       const targetUserId = String(wishItem.userId || targetEmail || "").trim();
@@ -2034,17 +2441,41 @@
       const targetProductId = String(wishItem.productId || wishItem.id || "").trim();
       const targetDocId = String(wishItem.productDocId || wishItem.docId || "").trim();
 
-      const productPayload = {
+      let resolvedProduct = {
         id: targetProductId,
         docId: targetDocId,
         name: prodName,
         price: Number(wishItem.price || 0),
-        imageUrl: wishItem.imageUrl || ""
+        quantity: Number(wishItem.quantity ?? 10),
+        desc: wishItem.desc || "",
+        imageUrl: wishItem.imageUrl || "",
+        images: Array.isArray(wishItem.images) ? wishItem.images : (wishItem.imageUrl ? [wishItem.imageUrl] : [])
       };
 
-      const messageText = "Your requested product '" + prodName + "' is now available!";
+      try {
+        const allProds = await fetchCloudProducts();
+        const found = allProds.find(
+          (p) =>
+            (targetDocId && p.docId === targetDocId) ||
+            (targetProductId && String(p.id) === targetProductId) ||
+            (prodName && String(p.name || "").trim().toLowerCase() === prodName.toLowerCase())
+        );
+        if (found) {
+          resolvedProduct = {
+            ...found,
+            id: found.id || targetProductId || found.docId,
+            docId: found.docId || targetDocId,
+            name: found.name || prodName,
+            price: Number(found.price || wishItem.price || 0),
+            imageUrl: found.imageUrl || (Array.isArray(found.images) && found.images[0]) || wishItem.imageUrl || ""
+          };
+        }
+      } catch {}
+
+      const nowMs = Date.now();
+      const messageText = "Your requested product '" + (resolvedProduct.name || prodName) + "' is now available!";
       const notifRecord = {
-        id: "wish_avail_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+        id: "wish_avail_" + nowMs + "_" + Math.floor(Math.random() * 10000),
         type: "wishlist_available",
         title: "Product Available",
         message: messageText,
@@ -2052,13 +2483,13 @@
         userEmail: targetEmail,
         targetEmail,
         targetUserId,
-        productId: targetProductId,
-        productDocId: targetDocId,
-        productName: prodName,
-        productData: productPayload,
+        productId: resolvedProduct.id || targetProductId,
+        productDocId: resolvedProduct.docId || targetDocId,
+        productName: resolvedProduct.name || prodName,
+        productData: resolvedProduct,
         read: false,
-        createdAtMs: Date.now(),
-        createdAt: new Date().toLocaleString()
+        createdAtMs: nowMs,
+        createdAt: new Date(nowMs).toLocaleString()
       };
 
       if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
@@ -2228,9 +2659,9 @@
             listEl.appendChild(card);
           });
         });
-                                                   }
+    }
 
-       /* ---------- CHATS WITH UNREAD PRIORITY & RED DOTS ---------- */
+    /* ---------- CHATS WITH UNREAD PRIORITY & RED DOTS ---------- */
     function getReadChatCountsMap() {
       try {
         return JSON.parse(localStorage.getItem(ADMIN_READ_CHATS_KEY) || "{}") || {};
@@ -2294,7 +2725,6 @@
 
       const customers = Array.from(map.values());
 
-      // Sort unread accounts to the top; keep read accounts below
       customers.sort((a, b) => {
         const unreadA = getCustomerUnreadCount(a.email, a.messages);
         const unreadB = getCustomerUnreadCount(b.email, b.messages);
@@ -2306,7 +2736,7 @@
         return lastB - lastA;
       });
 
-      updateAdminChatsTabUnreadDot(customers);
+          updateAdminChatsTabUnreadDot(customers);
       listEl.innerHTML = "";
 
       if (customers.length === 0) {
@@ -2403,6 +2833,7 @@
       document.getElementById("adminGateCard").style.display = "none";
       document.getElementById("adminPanelWrap").style.display = "block";
       initAdminTabs();
+      initCatalogManager();
       initAddProductForm();
       initNBoardManager();
       initBnContractsManager();
@@ -2438,4 +2869,3 @@
   </script>
 </body>
 </html>
-                  
