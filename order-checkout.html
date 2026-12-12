@@ -275,10 +275,22 @@
           deliveryStatus: "Ready to Ship"
         };
 
-        await saveCloudOrder(codOrder);
-        await decrementProductQuantities(cart);
+        if (typeof saveCloudOrder === "function") {
+          await saveCloudOrder(codOrder);
+        } else if (typeof createUserOrder === "function") {
+          createUserOrder(codOrder);
+        }
+
+        if (typeof decrementProductQuantities === "function") {
+          await decrementProductQuantities(cart);
+        }
+
+        if (typeof creditReferralOrderBonus === "function") {
+          creditReferralOrderBonus(user.key, codOrder.orderId);
+        }
+
         sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
-        localStorage.removeItem("anElectronicsCart");
+        saveCart([]);
         if (window.updateShellCartBadge) window.updateShellCartBadge();
         window.location.replace("order-confirmed.html");
       });
