@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Search Results — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=46" />
+  <link rel="stylesheet" href="css/style.css?v=48" />
   <style>
     .filter-toolbar {
       display: flex;
@@ -56,6 +56,12 @@
       object-fit: cover;
       display: block;
     }
+
+    .home-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
   </style>
 </head>
 <body class="search-results-mode">
@@ -76,17 +82,20 @@
     <section class="section">
       <div class="section-header">
         <div>
-          <h1 class="section-title" id="resultsHeading">All Electronics</h1>
+          <h1 class="section-title" id="resultsHeading">Matching Products</h1>
           <div class="meta-row" id="resultsSubtext" style="margin-top:2px;"></div>
         </div>
-        <a href="index.html" class="view-all">← Home</a>
+        <a href="index.html" data-nav-back class="view-all home-back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Home</span>
+        </a>
       </div>
 
       <div class="filter-toolbar">
         <div class="filter-pills" id="categoryPills">
           <button type="button" class="filter-pill active" data-cat="all">All</button>
-          <button type="button" class="filter-pill" data-cat="audio">Audio & Buds</button>
-          <button type="button" class="filter-pill" data-cat="chargers">Chargers & Power</button>
+          <button type="button" class="filter-pill" data-cat="audio">Audio &amp; Buds</button>
+          <button type="button" class="filter-pill" data-cat="chargers">Chargers &amp; Power</button>
           <button type="button" class="filter-pill" data-cat="wearables">Smartwatches</button>
           <button type="button" class="filter-pill" data-cat="gaming">Gaming Gear</button>
           <button type="button" class="filter-pill" data-cat="accessories">Accessories</button>
@@ -103,35 +112,12 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h4>AN ELECTRONICS</h4>
-        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="catalog-results.html">Shop Catalog</a>
-        <a href="cart.html">Shopping Cart</a>
-        <a href="login.html">Sign In</a>
-      </div>
-      <div>
-        <h4>Categories</h4>
-        <a href="catalog-results.html?category=audio">Audio & Buds</a>
-        <a href="catalog-results.html?category=chargers">Chargers & Power</a>
-        <a href="catalog-results.html?category=wearables">Smartwatches</a>
-        <a href="catalog-results.html?category=gaming">Gaming Gear</a>
-      </div>
-    </div>
-  </footer>
-
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=46"></script>
-  <script src="js/firebase-init.js?v=46"></script>
-  <script src="js/layout-shell.js?v=46"></script>
-  <script src="js/search-autocomplete.js?v=46"></script>
+  <script src="js/products.js?v=48"></script>
+  <script src="js/firebase-init.js?v=48"></script>
+  <script src="js/layout-shell.js?v=48"></script>
+  <script src="js/search-autocomplete.js?v=48"></script>
   <script>
     function safeText(val) {
       if (typeof escapeHtml === "function") return escapeHtml(val);
@@ -140,6 +126,10 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function normalizeCatValue(val) {
+      return String(val || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
@@ -162,7 +152,10 @@
       if (searchForm) {
         searchForm.addEventListener("submit", (e) => {
           e.preventDefault();
-          sessionStorage.setItem("anLastSearchQuery", (searchInput ? searchInput.value : "").trim());
+          const val = (searchInput ? searchInput.value : "").trim();
+          try {
+            sessionStorage.setItem("anLastSearchQuery", val);
+          } catch {}
           renderFilteredProducts();
         });
       }
@@ -178,7 +171,9 @@
 
       sortSelect.addEventListener("change", renderFilteredProducts);
       searchInput.addEventListener("input", () => {
-        sessionStorage.setItem("anLastSearchQuery", searchInput.value.trim());
+        try {
+          sessionStorage.setItem("anLastSearchQuery", searchInput.value.trim());
+        } catch {}
         renderFilteredProducts();
       });
 
@@ -209,11 +204,12 @@
         const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
         const catalog = getCatalogItems();
         let list = catalog.filter((item) => {
-          const catMatch = activeCategory === "all" || item.category === activeCategory;
+          const itemCat = normalizeCatValue(item.category || item.catalogName || item.categoryLabel);
+          const catMatch = activeCategory === "all" || itemCat.includes(normalizeCatValue(activeCategory));
           const textMatch =
             !q ||
             String(item.name || "").toLowerCase().includes(q) ||
-            String(item.categoryLabel || "").toLowerCase().includes(q) ||
+            String(item.categoryLabel || item.catalogName || "").toLowerCase().includes(q) ||
             String(item.desc || "").toLowerCase().includes(q);
           return catMatch && textMatch;
         });
@@ -248,7 +244,7 @@
           const cover = (Array.isArray(item.images) && item.images[0]) || item.imageUrl || "";
           const thumbInner = cover
             ? '<img src="' + safeText(cover) + '" alt="' + safeText(item.name) + '" class="result-card-photo" loading="lazy" decoding="async" />'
-            : "<span>" + safeText(item.icon || "⚡") + "</span>";
+            : '<span style="font-size:11px;font-weight:700;color:var(--muted);">No Image</span>';
 
           card.innerHTML =
             '<a href="' + detailUrl + '" class="product-thumb">' +
@@ -261,7 +257,7 @@
                 '<span class="price-now">' + formatPrice(item.price) + "</span>" +
                 '<span class="price-old">' + formatPrice(item.oldPrice) + "</span>" +
               "</div>" +
-              '<div class="meta-row">' + safeText(item.categoryLabel || "Electronics") + (item.rating ? " • " + safeText(item.rating) : "") + "</div>" +
+              '<div class="meta-row">' + safeText(item.categoryLabel || item.catalogName || "Electronics") + (item.rating ? " • " + safeText(item.rating) : "") + "</div>" +
               '<button type="button" class="add-btn">Add to Cart</button>' +
             "</div>";
 
@@ -272,7 +268,11 @@
 
       renderFilteredProducts();
       if (typeof fetchCloudProducts === "function") {
-        await fetchCloudProducts();
+        const cloud = await fetchCloudProducts();
+        if (Array.isArray(cloud) && cloud.length > 0) {
+          window.ELECTRONICS_PRODUCTS = cloud;
+          window.CLOUD_PRODUCTS = cloud;
+        }
         renderFilteredProducts();
       }
     });
