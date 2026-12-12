@@ -4,13 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics & Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=46" />
+  <link rel="stylesheet" href="css/style.css?v=47" />
   <style>
     .scrolling-search-wrap {
       margin-bottom: 12px;
     }
 
-    /* 1:1 Square Notice Board Carousel directly above Catalogs/Products (No heading above slider) */
     .notice-board-section {
       margin-bottom: 14px;
     }
@@ -152,7 +151,6 @@
       background: #38bdf8;
     }
 
-    /* Catalog Box (No "Catalog" heading; 1:1 image + name inside cards) */
     .catalog-box-wrap {
       margin-bottom: 14px;
       padding: 10px;
@@ -231,7 +229,6 @@
       display: flex;
     }
 
-    /* Half-size compact product grid & cards */
     .half-size-product-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
@@ -337,22 +334,22 @@
     }
 
     .cart-btn-clicked {
-      animation: cartTapGlow 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 6px rgba(125, 211, 252, 0.95) !important;
-      filter: brightness(1.2) !important;
+      animation: cartTapGlow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), 0 0 6px rgba(125, 211, 252, 0.95);
+      filter: brightness(1.2);
     }
 
     @media (prefers-reduced-motion: reduce) {
       .cart-btn-clicked {
-        animation: none !important;
-        box-shadow: 0 0 14px rgba(56, 189, 248, 0.8) !important;
+        animation: none;
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.8);
       }
     }
 
     .wishlist-card-btn {
-      border: 1px solid rgba(244, 114, 182, 0.5) !important;
-      background: rgba(236, 72, 153, 0.16) !important;
-      color: #fbcfe8 !important;
+      border: 1px solid rgba(244, 114, 182, 0.5);
+      background: rgba(236, 72, 153, 0.16);
+      color: #fbcfe8;
     }
 
     .search-history-block {
@@ -408,7 +405,7 @@
       border: 1px solid var(--border);
     }
 
-        .history-query-btn {
+    .history-query-btn {
       flex: 1;
       border: none;
       background: transparent;
@@ -435,9 +432,18 @@
       border-radius: 7px;
       cursor: pointer;
     }
-  </style>
+
+      </style>
 </head>
 <body>
+  <div class="ambient-sparks" aria-hidden="true">
+    <span class="spark-dot sd-1"></span>
+    <span class="spark-dot sd-2"></span>
+    <span class="spark-dot sd-3"></span>
+    <span class="spark-dot sd-4"></span>
+    <span class="spark-dot sd-5"></span>
+  </div>
+
   <main class="container">
     <div class="scrolling-search-wrap">
       <form class="search-box" data-search-form id="homeSearchForm">
@@ -471,7 +477,6 @@
     </section>
 
     <div class="home-content-wrap" id="homeContentWrap">
-      <!-- Notice Board (No heading above slider) -->
       <section class="notice-board-section" id="noticeBoardSection" style="display:none;" aria-label="Notice Board">
         <div class="notice-square-frame" id="noticeSquareFrame">
           <div class="notice-slides-track" id="noticeSlidesTrack"></div>
@@ -487,7 +492,6 @@
         </div>
       </section>
 
-      <!-- Catalog Box (No "Catalog" heading) -->
       <section class="catalog-box-wrap" id="homeCatalogBox" style="display:none;" aria-label="Catalogs">
         <div class="catalog-cards-grid" id="homeCatalogGrid"></div>
       </section>
@@ -510,10 +514,10 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=46"></script>
-  <script src="js/firebase-init.js?v=46"></script>
-  <script src="js/layout-shell.js?v=46"></script>
-  <script src="js/search-autocomplete.js?v=46"></script>
+  <script src="js/products.js?v=47"></script>
+  <script src="js/firebase-init.js?v=47"></script>
+  <script src="js/layout-shell.js?v=47"></script>
+  <script src="js/search-autocomplete.js?v=47"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
@@ -846,7 +850,7 @@
       btn.type = "button";
       btn.className = "add-btn";
 
-      if (qtyAvailable > 0) {
+         if (qtyAvailable > 0) {
         btn.textContent = "Add to Cart";
         btn.addEventListener("click", (ev) => {
           ev.preventDefault();
@@ -885,10 +889,9 @@
       card.appendChild(thumb);
       card.appendChild(body);
       return card;
-                             }
+    }
 
-
-        function renderHomeGrids(productsList, isLoading = false) {
+    function renderHomeGrids(productsList, isLoading = false) {
       const trendingGrid = document.getElementById("trendingGrid");
       if (!trendingGrid) return;
 
@@ -972,7 +975,6 @@
         });
       }
 
-      /* Text-only search recommendations (no image thumbnails) */
       function renderRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
         if (!q) {
@@ -1083,4 +1085,3 @@
   </script>
 </body>
 </html>
-    
