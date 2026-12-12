@@ -4,6 +4,9 @@ const LEGACY_SHARED_ORDERS_KEY = "anElectronicsOrders";
 const LEGACY_SHARED_NOTIFICATIONS_KEY = "anElectronicsNotifications";
 const CART_STORAGE_KEY = "anElectronicsCart";
 const CART_THUMBS_SESSION_KEY = "anCartThumbMap_v1";
+const CATALOGS_STORAGE_KEY = "anStoreCatalogs";
+const DELETED_EMAILS_STORAGE_KEY = "anDeletedCustomerEmails";
+const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
 window.__anMemoryCart = Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : [];
 
@@ -204,7 +207,7 @@ function addToCart(productOrId, qty = 1) {
       name: product.name || "Product",
       price: Number(product.price || 0),
       imageUrl: coverSrc,
-      icon: product.icon || "⚡",
+      icon: product.icon || "",
       maxQty: hasStockField ? maxQty : 99,
       qty: addQty
     });
@@ -453,13 +456,30 @@ function updateUserOrder(orderId, patch = {}, userKey = "") {
 
 function notificationBelongsToUser(notif, identity = getCurrentUserIdentity()) {
   if (!notif || !identity || !identity.key) return false;
-  const recipientId = String(notif.recipientId || notif.userId || notif.userEmail || notif.email || "").trim().toLowerCase();
+  const recipientId = String(
+    notif.recipientId || notif.userId || notif.userEmail || notif.targetEmail || notif.targetUserId || notif.email || ""
+  )
+    .trim()
+    .toLowerCase();
   if (!recipientId || recipientId === "all" || recipientId === "global" || recipientId === "*") {
     return false;
   }
   const idEmail = String(identity.email || "").trim().toLowerCase();
   const idUid = String(identity.uid || "").trim().toLowerCase();
   return (idUid && recipientId === idUid) || (idEmail && recipientId === idEmail);
+}
+
+function anIsNotificationExpired(notif, nowMs = Date.now()) {
+  if (!notif) return true;
+  const rawTs = notif.createdAtMs ?? notif.timeMs ?? notif.timestamp ?? notif.createdAt;
+  const ts = typeof rawTs === "number" ? rawTs : Date.parse(String(rawTs || ""));
+  if (!Number.isFinite(ts) || ts <= 0) return false;
+  return nowMs - ts > THIRTY_DAYS_MS;
+}
+
+function anFilterValidNotifications(list) {
+  const now = Date.now();
+  return (Array.isArray(list) ? list : []).filter((n) => !anIsNotificationExpired(n, now));
 }
 
 function getUserNotifications(userKey = "") {
@@ -473,32 +493,38 @@ function getUserNotifications(userKey = "") {
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey) || "[]");
     if (!Array.isArray(raw)) return [];
-    return raw.filter((n) => notificationBelongsToUser(n, identity));
+    const valid = anFilterValidNotifications(raw).filter((n) => notificationBelongsToUser(n, identity));
+    if (valid.length !== raw.length) {
+      localStorage.setItem(storageKey, JSON.stringify(valid));
+    }
+    return valid;
   } catch {
     return [];
   }
 }
 
 function saveUserNotifications(notifications, userKey = "") {
-  purgeLegacySharedAccountCache();
   const identity = userKey
     ? { uid: userKey, email: userKey, key: String(userKey).trim().toLowerCase() }
     : getCurrentUserIdentity();
   if (!identity.key) return;
 
   const storageKey = getUserScopedKey(NOTIFICATIONS_STORAGE_PREFIX, identity.key);
-  const owned = (Array.isArray(notifications) ? notifications : [])
+  const ownedValid = anFilterValidNotifications(notifications)
     .map((n) => ({
       ...n,
-      recipientId: identity.email || identity.uid || identity.key,
-      userId: identity.uid || identity.key,
-      userEmail: identity.email || ""
+      id: n.id || ("notif_" + Date.now() + "_" + Math.floor(Math.random() * 10000)),
+      recipientId: n.recipientId || identity.email || identity.uid || identity.key,
+      userEmail: n.userEmail || (identity.email || ""),
+      userId: n.userId || identity.uid || identity.key,
+      createdAtMs: Number(n.createdAtMs || n.timeMs || Date.now()),
+      read: Boolean(n.read === true)
     }))
     .filter((n) => notificationBelongsToUser(n, identity));
 
-  localStorage.setItem(storageKey, JSON.stringify(owned));
-  window.dispatchEvent(new CustomEvent("an:notifications-updated", { detail: { userKey: identity.key } }));
+  localStorage.setItem(storageKey, JSON.stringify(ownedValid));
   updateNotificationBadge();
+  window.dispatchEvent(new CustomEvent("an:notifications-updated", { detail: { userKey: identity.key } }));
 }
 
 function pushUserNotification(notifInput = {}, userKey = "") {
@@ -508,25 +534,148 @@ function pushUserNotification(notifInput = {}, userKey = "") {
   if (!identity.key) return null;
 
   const now = Date.now();
-  const item = {
-    id: notifInput.id || "notif_" + now + "_" + Math.floor(Math.random() * 1000),
-    title: String(notifInput.title || "Account Update"),
-    message: String(notifInput.message || ""),
-    type: String(notifInput.type || "account"),
-    orderId: notifInput.orderId ? String(notifInput.orderId) : "",
-    read: Boolean(notifInput.read === true),
+  const entry = {
+    ...notifInput,
+    id: notifInput.id || ("notif_" + now + "_" + Math.floor(Math.random() * 10000)),
+    title: notifInput.title || "Notification",
+    message: notifInput.message || notifInput.body || "",
+    body: notifInput.body || notifInput.message || "",
     recipientId: identity.email || identity.uid || identity.key,
-    userId: identity.uid || identity.key,
     userEmail: identity.email || "",
-    createdAt: notifInput.createdAt || new Date(now).toLocaleString(),
-    createdAtMs: Number(notifInput.createdAtMs || now)
+    userId: identity.uid || identity.key,
+    read: false,
+    createdAtMs: Number(notifInput.createdAtMs || notifInput.timeMs || now),
+    timeMs: Number(notifInput.timeMs || notifInput.createdAtMs || now),
+    createdAt: notifInput.createdAt || new Date(now).toLocaleString()
   };
 
-  const list = getUserNotifications(identity.key);
-  list.unshift(item);
-  saveUserNotifications(list, identity.key);
-  return item;
+  const current = getUserNotifications(identity.key);
+  current.unshift(entry);
+  saveUserNotifications(current, identity.key);
+  return entry;
 }
+
+async function anPurgeExpiredNotificationsEverywhere() {
+  const now = Date.now();
+
+  for (let i = localStorage.length - 1; i >= 0; i -= 1) {
+    const k = localStorage.key(i);
+    if (!k) continue;
+    if (k.startsWith(NOTIFICATIONS_STORAGE_PREFIX) || k === "anStoreNotifications" || k.startsWith("anUserNotifications_")) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k) || "[]");
+        if (Array.isArray(parsed)) {
+          const kept = parsed.filter((n) => !anIsNotificationExpired(n, now));
+          if (kept.length !== parsed.length) {
+            localStorage.setItem(k, JSON.stringify(kept));
+          }
+        }
+      } catch {}
+    }
+  }
+
+  if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+    try {
+      const snap = await db.collection("notifications").get();
+      const batch = db.batch();
+      let hasDeletes = false;
+      snap.forEach((doc) => {
+        if (anIsNotificationExpired(doc.data(), now)) {
+          batch.delete(doc.ref);
+          hasDeletes = true;
+        }
+      });
+      if (hasDeletes) await batch.commit();
+    } catch {}
+  }
+}
+
+async function anOpenWishlistNotificationProduct(notif) {
+  if (!notif) return;
+  const pData = notif.productData && typeof notif.productData === "object" ? notif.productData : {};
+  const targetDocId = String(pData.docId || notif.productDocId || notif.docId || "").trim();
+  const targetId = String(pData.id || notif.productId || notif.id || "").trim();
+  const targetName = String(pData.name || notif.productName || notif.name || "").trim();
+
+  let productToOpen = null;
+  if (typeof fetchCloudProducts === "function") {
+    try {
+      const cloudProds = await fetchCloudProducts();
+      productToOpen =
+        cloudProds.find(
+          (p) =>
+            (targetDocId && p.docId === targetDocId) ||
+            (targetId && String(p.id) === targetId) ||
+            (targetName && String(p.name || "").trim().toLowerCase() === targetName.toLowerCase())
+        ) || null;
+    } catch {}
+  }
+
+  if (!productToOpen && (targetName || targetId || targetDocId)) {
+    productToOpen = {
+      id: targetId || targetDocId || ("wish_prod_" + Date.now()),
+      docId: targetDocId,
+      name: targetName || "Product",
+      price: Number(pData.price || notif.price || 0),
+      quantity: Number(pData.quantity ?? 10),
+      desc: pData.desc || "",
+      imageUrl: pData.imageUrl || (Array.isArray(pData.images) ? pData.images[0] : "") || "",
+      images: Array.isArray(pData.images) ? pData.images : pData.imageUrl ? [pData.imageUrl] : []
+    };
+  }
+
+  if (productToOpen && typeof openProductDetailsPage === "function") {
+    openProductDetailsPage(productToOpen);
+  } else if (productToOpen) {
+    sessionStorage.setItem("anSelectedProduct", JSON.stringify(productToOpen));
+    window.location.href = "gear-details.html?id=" + encodeURIComponent(productToOpen.id || "");
+  }
+}
+
+async function anFetchCatalogs() {
+  let list = [];
+  try {
+    const local = JSON.parse(localStorage.getItem(CATALOGS_STORAGE_KEY) || "[]");
+    if (Array.isArray(local)) list = local;
+  } catch {}
+
+  if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+    try {
+      const snap = await db.collection("storeSettings").doc("catalogs").get();
+      if (snap.exists) {
+        const data = snap.data() || {};
+        if (Array.isArray(data.items)) {
+          list = data.items;
+          localStorage.setItem(CATALOGS_STORAGE_KEY, JSON.stringify(list));
+        }
+      }
+    } catch {}
+  }
+  return list;
+}
+
+async function anSaveCatalogs(list) {
+  const safeList = Array.isArray(list) ? list : [];
+  localStorage.setItem(CATALOGS_STORAGE_KEY, JSON.stringify(safeList));
+  if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+    await db.collection("storeSettings").doc("catalogs").set({
+      items: safeList,
+      updatedAtMs: Date.now()
+    }, { merge: true });
+  }
+}
+
+function anAllowReRegistrationForEmail(email) {
+  const clean = String(email || "").trim().toLowerCase();
+  if (!clean) return;
+  try {
+    const list = JSON.parse(localStorage.getItem(DELETED_EMAILS_STORAGE_KEY) || "[]");
+    const next = (Array.isArray(list) ? list : []).filter((x) => String(x || "").trim().toLowerCase() !== clean);
+    localStorage.setItem(DELETED_EMAILS_STORAGE_KEY, JSON.stringify(next));
+  } catch {}
+                            }
+
+
 
 function markUserNotificationRead(notifId, userKey = "") {
   const identity = userKey
@@ -655,25 +804,11 @@ function clearHomeSearchInput() {
     });
 }
 
-function initSearchForms() {
-  clearHomeSearchInput();
-  document.querySelectorAll("[data-search-form]").forEach((form) => {
-    if (form.dataset.searchBound) return;
-    form.dataset.searchBound = "true";
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (document.body.classList.contains("product-single-mode")) return;
-      const input = form.querySelector("input[name='q']");
-      const query = input ? input.value.trim() : "";
-      sessionStorage.setItem("anLastSearchQuery", query);
-      const target = query ? "catalog-results.html?q=" + encodeURIComponent(query) : "catalog-results.html";
-      window.location.href = target;
-    });
-  });
-}
+function initSearchForms() {}
 
 window.addEventListener("pageshow", () => {
   purgeLegacySharedAccountCache();
+  anPurgeExpiredNotificationsEverywhere();
   clearHomeSearchInput();
   updateCartBadge(false);
   updateNotificationBadge();
@@ -694,6 +829,7 @@ window.addEventListener("storage", (e) => {
 
 document.addEventListener("DOMContentLoaded", () => {
   purgeLegacySharedAccountCache();
+  anPurgeExpiredNotificationsEverywhere();
   updateCartBadge(false);
   updateNotificationBadge();
   initSearchForms();
