@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=49" />
   <style>
     .bn-instruction-card {
       margin-bottom: 14px;
@@ -139,7 +139,7 @@
         <button type="button" class="wallet-choice-btn" data-wallet="Nagad">Nagad</button>
       </div>
 
-      <form id="walletVerifyForm">
+      <form id="walletVerifyForm" novalidate>
         <div class="verify-field">
           <label for="walletAccountNumber">Sender Account Number</label>
           <input type="tel" id="walletAccountNumber" class="verify-input" placeholder="01XXXXXXXXX" required />
@@ -155,19 +155,21 @@
           <input type="text" id="walletTrxId" class="verify-input" placeholder="e.g. 9XK4L2M8P1" required />
         </div>
 
-        <button type="submit" class="btn-primary" style="width:100%; margin-top:14px;">Submit Payment for Review</button>
+        <button type="submit" id="submitPaymentReviewBtn" class="btn-primary" style="width:100%; margin-top:14px;">
+          Submit Payment for Review
+        </button>
       </form>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=49"></script>
+  <script src="js/firebase-init.js?v=49"></script>
+  <script src="js/layout-shell.js?v=49"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
-      if (!isUserAuthenticated()) {
+      if (typeof isUserAuthenticated === "function" && !isUserAuthenticated()) {
         sessionStorage.setItem("anReturnAfterAuth", "wallet-verify.html");
         window.location.replace("login.html");
         return;
@@ -178,7 +180,7 @@
         draft = JSON.parse(sessionStorage.getItem("anPendingWalletOrder") || "null");
       } catch {}
 
-      if (!draft) {
+      if (!draft || typeof draft !== "object") {
         window.location.replace("order-checkout.html");
         return;
       }
@@ -211,7 +213,7 @@
         }
       } catch {}
 
-      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+      if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
         try {
           const snap = await db.collection("storeSettings").doc("bnContracts").get();
           if (snap.exists) {
@@ -230,14 +232,16 @@
         } catch {}
       }
 
-      const user = getCurrentUserIdentity();
+      const user = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { uid: "", email: "", key: "" };
       const lockedTotal = String(Number(draft.totalAmount || 0));
       const amountInput = document.getElementById("walletAmountInput");
-      amountInput.value = lockedTotal;
-      amountInput.readOnly = true;
-      amountInput.disabled = true;
+      if (amountInput) {
+        amountInput.value = lockedTotal;
+        amountInput.readOnly = true;
+        amountInput.disabled = true;
+      }
 
-      let selectedWallet = "bKash";
+      let selectedWallet = draft.paymentMethod === "Nagad" ? "Nagad" : "bKash";
       const typeEl = document.getElementById("bnInstrTypeText");
       const numEl = document.getElementById("bnInstrNumberText");
       const copyBtn = document.getElementById("bnCopyNumberBtn");
@@ -248,6 +252,17 @@
         if (typeEl) typeEl.textContent = activeContract.type || "Send Money";
         if (numEl) numEl.textContent = activeContract.accountNumber || "";
       }
+
+      const btns = Array.from(document.querySelectorAll(".wallet-choice-btn"));
+      btns.forEach((b) => {
+        b.classList.toggle("active", b.dataset.wallet === selectedWallet);
+        b.addEventListener("click", () => {
+          btns.forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          selectedWallet = b.dataset.wallet;
+          updateInstructionContractView();
+        });
+      });
 
       updateInstructionContractView();
 
@@ -272,48 +287,128 @@
         } catch {}
       });
 
-      const btns = Array.from(document.querySelectorAll(".wallet-choice-btn"));
-      btns.forEach((b) => {
-        b.addEventListener("click", () => {
-          btns.forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          selectedWallet = b.dataset.wallet;
-          updateInstructionContractView();
-        });
-      });
+      async function persistOrderAndStock(pendingOrder) {
+        if (typeof window.saveCloudOrder === "function") {
+          await window.saveCloudOrder(pendingOrder);
+        } else if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+          const docId = String(pendingOrder.orderId || ("ORD-" + Date.now()));
+          await db.collection("orders").doc(docId).set(
+            { ...pendingOrder, orderId: docId, updatedAtMs: Date.now() },
+            { merge: true }
+          );
+        }
 
-      document.getElementById("walletVerifyForm").addEventListener("submit", async (e) => {
+        if (typeof window.createUserOrder === "function") {
+          const existing = typeof window.getUserOrders === "function" ? window.getUserOrders() : [];
+          const alreadyExists = existing.some((o) => String(o.orderId) === String(pendingOrder.orderId));
+          if (!alreadyExists) {
+            window.createUserOrder(pendingOrder);
+          } else if (typeof window.updateUserOrder === "function") {
+            window.updateUserOrder(pendingOrder.orderId, pendingOrder);
+          }
+        }
+
+        if (typeof window.decrementProductQuantities === "function") {
+          await window.decrementProductQuantities(pendingOrder.items || []);
+        } else if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+          for (const item of Array.isArray(pendingOrder.items) ? pendingOrder.items : []) {
+            const qty = Math.max(1, Number(item.qty || 1));
+            const targetDocId = String(item.docId || "").trim();
+            if (!targetDocId) continue;
+            try {
+              const ref = db.collection("products").doc(targetDocId);
+              await db.runTransaction(async (tx) => {
+                const snap = await tx.get(ref);
+                if (!snap.exists) return;
+                const currentQty = Math.max(0, Number(snap.data().quantity || 0));
+                tx.update(ref, { quantity: Math.max(0, currentQty - qty) });
+              });
+            } catch {}
+          }
+        }
+      }
+
+      const formEl = document.getElementById("walletVerifyForm");
+      const submitBtn = document.getElementById("submitPaymentReviewBtn");
+      let isSubmitting = false;
+
+      formEl?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const accountNumber = document.getElementById("walletAccountNumber").value.trim();
-        const trxId = document.getElementById("walletTrxId").value.trim();
-        if (!accountNumber || !trxId) return;
+        if (isSubmitting) return;
 
-        const ownerEmail = String(draft.userEmail || draft.customerEmail || user.email || "").trim().toLowerCase();
-        const ownerUid = String(draft.userId || user.uid || ownerEmail || user.key).trim();
+        const accountNumber = document.getElementById("walletAccountNumber")?.value.trim() || "";
+        const trxId = document.getElementById("walletTrxId")?.value.trim() || "";
 
-        const pendingOrder = {
-          ...draft,
-          userId: ownerUid,
-          userEmail: ownerEmail,
-          customerEmail: ownerEmail,
-          paymentMethod: selectedWallet,
-          walletAccount: accountNumber,
-          trxId,
-          totalAmount: Number(draft.totalAmount || 0),
-          stage: "pending",
-          status: "Order in Review",
-          deliveryStatus: "Waiting for Payment Verification"
-        };
+        if (!accountNumber || !trxId) {
+          if (typeof window.showToast === "function") {
+            window.showToast("Please enter both sender account number and TrxID.");
+          }
+          return;
+        }
 
-        await saveCloudOrder(pendingOrder);
-        await decrementProductQuantities(draft.items || []);
+        isSubmitting = true;
+        const originalText = submitBtn ? submitBtn.textContent : "Submit Payment for Review";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting...";
+        }
 
-        sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(pendingOrder));
-        sessionStorage.removeItem("anPendingWalletOrder");
-        localStorage.removeItem("anElectronicsCart");
-        if (window.updateShellCartBadge) window.updateShellCartBadge();
+        try {
+          const ownerEmail = String(draft.userEmail || draft.customerEmail || user.email || "").trim().toLowerCase();
+          const ownerUid = String(draft.userId || user.uid || ownerEmail || user.key || "").trim();
+          const orderId = String(draft.orderId || ("ANE-" + Math.floor(100000 + Math.random() * 900000)));
+          const now = Date.now();
 
-        window.location.replace("order-confirmed.html");
+          const pendingOrder = {
+            ...draft,
+            orderId,
+            userId: ownerUid,
+            userEmail: ownerEmail,
+            customerEmail: ownerEmail,
+            paymentMethod: selectedWallet,
+            walletAccount: accountNumber,
+            trxId,
+            totalAmount: Number(draft.totalAmount || 0),
+            stage: "pending",
+            status: "Order in Review",
+            deliveryStatus: "Waiting for Payment Verification",
+            createdAt: draft.createdAt || new Date(now).toLocaleString(),
+            createdAtMs: Number(draft.createdAtMs || now)
+          };
+
+          await persistOrderAndStock(pendingOrder);
+
+          if (typeof window.pushUserNotification === "function") {
+            window.pushUserNotification({
+              title: "Payment Submitted (" + orderId + ")",
+              message: selectedWallet + " TrxID " + trxId + " is waiting for verification.",
+              type: "payment",
+              orderId
+            });
+          }
+
+          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(pendingOrder));
+          sessionStorage.removeItem("anPendingWalletOrder");
+          localStorage.removeItem("anElectronicsCart");
+          if (typeof window.saveCart === "function") {
+            window.saveCart([]);
+          }
+          if (typeof window.updateShellCartBadge === "function") {
+            window.updateShellCartBadge();
+          }
+
+          window.location.replace("order-confirmed.html");
+        } catch (err) {
+          console.error("Wallet verification submit error:", err);
+          if (typeof window.showToast === "function") {
+            window.showToast("Could not submit payment. Please try again.");
+          }
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalText;
+          }
+        }
       });
     });
   </script>
