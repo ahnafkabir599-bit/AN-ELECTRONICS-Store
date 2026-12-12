@@ -38,6 +38,8 @@ body {
   line-height: 1.5;
   padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px));
   min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
   position: relative;
   overflow-x: clip;
   max-width: 100%;
@@ -74,6 +76,12 @@ a {
   margin: 0 auto;
   padding: 0 clamp(12px, 3vw, 24px);
   min-width: 0;
+}
+
+main.container {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
 }
 
 /* Floating Sparking Blue Orbs */
@@ -725,6 +733,7 @@ select option {
   gap: 6px;
   flex: 1;
 }
+
 .product-title {
   font-size: 12.5px;
   font-weight: 700;
