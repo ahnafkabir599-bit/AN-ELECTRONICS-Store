@@ -366,7 +366,7 @@ function getUserOrders(userKey = "") {
   } catch {
     return [];
   }
-}
+      }
 
 function saveUserOrders(orders, userKey = "") {
   purgeLegacySharedAccountCache();
@@ -632,12 +632,47 @@ async function anOpenWishlistNotificationProduct(notif) {
   }
 }
 
-async function anFetchCatalogs() {
-  let list = [];
+function anNormalizeCatalogItem(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const name = String(raw.name || "").trim();
+  if (!name) return null;
+  const img = String(raw.imageUrl || raw.image || "").trim();
+  const createdAtMs = Number(raw.createdAtMs || Date.parse(raw.createdAt || "") || Date.now());
+  return {
+    id: String(raw.id || ("cat_" + createdAtMs + "_" + Math.floor(Math.random() * 10000))),
+    name,
+    image: img,
+    imageUrl: img,
+    createdAt: raw.createdAt || new Date(createdAtMs).toISOString(),
+    createdAtMs
+  };
+}
+
+function anReadCatalogsLocal() {
   try {
     const local = JSON.parse(localStorage.getItem(CATALOGS_STORAGE_KEY) || "[]");
-    if (Array.isArray(local)) list = local;
-  } catch {}
+    if (!Array.isArray(local)) return [];
+    return local.map(anNormalizeCatalogItem).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
+function anWriteCatalogsLocal(list) {
+  const clean = (Array.isArray(list) ? list : []).map(anNormalizeCatalogItem).filter(Boolean);
+  try {
+    localStorage.setItem(CATALOGS_STORAGE_KEY, JSON.stringify(clean));
+  } catch {
+    const withoutImages = clean.map((c) => ({ ...c, image: "", imageUrl: "" }));
+    try {
+      localStorage.setItem(CATALOGS_STORAGE_KEY, JSON.stringify(withoutImages));
+    } catch {}
+  }
+  return clean;
+}
+
+async function anFetchCatalogs() {
+  let list = anReadCatalogsLocal();
 
   if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
     try {
@@ -645,25 +680,35 @@ async function anFetchCatalogs() {
       if (snap.exists) {
         const data = snap.data() || {};
         if (Array.isArray(data.items)) {
-          list = data.items;
-          localStorage.setItem(CATALOGS_STORAGE_KEY, JSON.stringify(list));
+          list = data.items.map(anNormalizeCatalogItem).filter(Boolean);
+          anWriteCatalogsLocal(list);
         }
       }
-    } catch {}
+    } catch (err) {
+      console.warn("anFetchCatalogs cloud read fallback:", err);
+    }
   }
+
   return list;
 }
 
 async function anSaveCatalogs(list) {
-  const safeList = Array.isArray(list) ? list : [];
-  localStorage.setItem(CATALOGS_STORAGE_KEY, JSON.stringify(safeList));
+  const cleanList = anWriteCatalogsLocal(list);
+
   if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
-    await db.collection("storeSettings").doc("catalogs").set({
-      items: safeList,
-      updatedAtMs: Date.now()
-    }, { merge: true });
+    try {
+      await db.collection("storeSettings").doc("catalogs").set({
+        items: cleanList,
+        updatedAtMs: Date.now()
+      }, { merge: true });
+    } catch (err) {
+      console.warn("anSaveCatalogs cloud write fallback:", err);
+    }
   }
-}
+
+  window.dispatchEvent(new CustomEvent("an:catalogs-updated", { detail: { catalogs: cleanList } }));
+  return cleanList;
+       }
 
 function anAllowReRegistrationForEmail(email) {
   const clean = String(email || "").trim().toLowerCase();
@@ -673,9 +718,7 @@ function anAllowReRegistrationForEmail(email) {
     const next = (Array.isArray(list) ? list : []).filter((x) => String(x || "").trim().toLowerCase() !== clean);
     localStorage.setItem(DELETED_EMAILS_STORAGE_KEY, JSON.stringify(next));
   } catch {}
-                            }
-
-
+}
 
 function markUserNotificationRead(notifId, userKey = "") {
   const identity = userKey
