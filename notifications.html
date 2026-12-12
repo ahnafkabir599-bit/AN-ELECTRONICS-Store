@@ -18,7 +18,9 @@
       border: 1px solid var(--border);
       margin-bottom: 10px;
       animation: notifCardRise 0.3s ease both;
-      transition: border-color 0.2s ease, transform 0.2s ease;
+      transition: border-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+      touch-action: pan-y;
+      user-select: none;
     }
 
     .notif-card.unread {
@@ -116,11 +118,100 @@
         });
     }
 
+    function attachSwipeToNotifCard(cardEl, entry, allItems, identityKey) {
+      let startX = 0;
+      let currentX = 0;
+      let dragging = false;
+      let dragged = false;
+
+      const onStart = (clientX) => {
+        startX = clientX;
+        currentX = clientX;
+        dragging = true;
+        dragged = false;
+        cardEl.style.transition = "none";
+      };
+
+      const onMove = (clientX) => {
+        if (!dragging) return;
+        currentX = clientX;
+        const dx = currentX - startX;
+        if (Math.abs(dx) > 6) dragged = true;
+        cardEl.style.transform = "translateX(" + dx + "px)";
+        cardEl.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 220));
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        const dx = currentX - startX;
+        cardEl.style.transition = "transform 0.22s ease, opacity 0.22s ease";
+
+        if (Math.abs(dx) >= 85) {
+          const outX = dx >= 0 ? 320 : -320;
+          cardEl.style.transform = "translateX(" + outX + "px)";
+          cardEl.style.opacity = "0";
+          setTimeout(() => {
+            const remaining = allItems.filter((it) => String(it.id) !== String(entry.id));
+            if (typeof saveUserNotifications === "function") {
+              saveUserNotifications(remaining, identityKey);
+            }
+            renderPersonalNotifications();
+          }, 200);
+        } else {
+          cardEl.style.transform = "translateX(0)";
+          cardEl.style.opacity = "1";
+        }
+      };
+
+      cardEl.addEventListener("touchstart", (e) => {
+        if (e.touches && e.touches[0]) onStart(e.touches[0].clientX);
+      }, { passive: true });
+
+      cardEl.addEventListener("touchmove", (e) => {
+        if (e.touches && e.touches[0]) onMove(e.touches[0].clientX);
+      }, { passive: true });
+
+      cardEl.addEventListener("touchend", onEnd);
+
+      cardEl.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        onStart(e.clientX);
+        const moveHandler = (ev) => onMove(ev.clientX);
+        const upHandler = () => {
+          onEnd();
+          window.removeEventListener("mousemove", moveHandler);
+          window.removeEventListener("mouseup", upHandler);
+        };
+        window.addEventListener("mousemove", moveHandler);
+        window.addEventListener("mouseup", upHandler);
+      });
+
+      cardEl.addEventListener("click", async () => {
+        if (dragged) return;
+        if (!entry.read) {
+          const updated = allItems.map((it) =>
+            String(it.id) === String(entry.id) ? { ...it, read: true } : it
+          );
+          if (typeof saveUserNotifications === "function") {
+            saveUserNotifications(updated, identityKey);
+          }
+        }
+        if (entry.type === "wishlist_available" && typeof window.anOpenWishlistNotificationProduct === "function") {
+          await window.anOpenWishlistNotificationProduct(entry);
+        }
+      });
+    }
+
     async function renderPersonalNotifications() {
       const feedEl = document.getElementById("notificationsFeedList");
       const subtitleEl = document.getElementById("notifAccountSubtitle");
       const markAllBtn = document.getElementById("markAllNotifsReadBtn");
       if (!feedEl) return;
+
+      if (typeof window.anPurgeExpiredNotificationsEverywhere === "function") {
+        await window.anPurgeExpiredNotificationsEverywhere();
+      }
 
       const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
       const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
@@ -177,7 +268,11 @@
         }
       });
 
-      const items = Array.from(mergedMap.values()).sort((a, b) => b.timeMs - a.timeMs);
+      const validItems = typeof window.anFilterValidNotifications === "function"
+        ? window.anFilterValidNotifications(Array.from(mergedMap.values()))
+        : Array.from(mergedMap.values());
+
+      const items = validItems.sort((a, b) => b.timeMs - a.timeMs);
 
       if (items.length === 0) {
         if (markAllBtn) markAllBtn.style.display = "none";
@@ -201,6 +296,7 @@
       items.forEach((entry) => {
         const card = document.createElement("div");
         card.className = "notif-card" + (entry.read ? "" : " unread");
+        card.style.cursor = "pointer";
         card.innerHTML =
           '<div class="notif-top-row">' +
             '<div style="font-size:13.5px; font-weight:800; color:#7dd3fc;">' + escapeHtml(entry.title) + "</div>" +
@@ -211,19 +307,7 @@
             ? '<div class="meta-row" style="font-size:11px; margin-top:6px;">' + escapeHtml(entry.createdAt) + "</div>"
             : "");
 
-        if (!entry.read) {
-          card.style.cursor = "pointer";
-          card.addEventListener("click", () => {
-            const updated = items.map((it) =>
-              String(it.id) === String(entry.id) ? { ...it, read: true } : it
-            );
-            if (typeof saveUserNotifications === "function") {
-              saveUserNotifications(updated, identity.key);
-            }
-            renderPersonalNotifications();
-          });
-        }
-
+        attachSwipeToNotifCard(card, entry, items, identity.key);
         feedEl.appendChild(card);
       });
     }
