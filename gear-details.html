@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Product Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=44" />
+  <link rel="stylesheet" href="css/style.css?v=47" />
   <style>
     .detail-card,
     .reviews-comment-box {
@@ -132,15 +132,15 @@
     }
 
     .cart-btn-clicked {
-      animation: detailCartTapGlow 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85), 0 0 8px rgba(125, 211, 252, 0.95) !important;
-      filter: brightness(1.2) !important;
+      animation: detailCartTapGlow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.85), 0 0 8px rgba(125, 211, 252, 0.95);
+      filter: brightness(1.2);
     }
 
     @media (prefers-reduced-motion: reduce) {
       .cart-btn-clicked {
-        animation: none !important;
-        box-shadow: 0 0 16px rgba(56, 189, 248, 0.8) !important;
+        animation: none;
+        box-shadow: 0 0 16px rgba(56, 189, 248, 0.8);
       }
     }
 
@@ -171,7 +171,7 @@
 <body>
   <main class="container">
     <div>
-      <a href="index.html" class="view-all">Back to Store</a>
+      <a href="index.html" data-nav-back class="view-all">Back to Store</a>
     </div>
 
     <section class="detail-card" id="productDetailCard">
@@ -186,9 +186,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=44"></script>
-  <script src="js/firebase-init.js?v=44"></script>
-  <script src="js/layout-shell.js?v=44"></script>
+  <script src="js/products.js?v=47"></script>
+  <script src="js/firebase-init.js?v=47"></script>
+  <script src="js/layout-shell.js?v=47"></script>
   <script>
     function triggerDetailCartFeedback(btn, defaultLabel = "Add to Cart") {
       if (!btn) return;
@@ -340,12 +340,16 @@
         });
       } else {
         document.getElementById("detailWishlistBtn").addEventListener("click", async () => {
-          if (typeof isUserAuthenticated === "function" && !isUserAuthenticated()) {
-            showToast("Please sign in to save items to your Wishlist.");
-            return;
+          try {
+            if (typeof isUserAuthenticated === "function" && !isUserAuthenticated()) {
+              showToast("Please sign in to save items to your Wishlist.");
+              return;
+            }
+            await addProductToWishlist(product);
+            showToast(product.name + " added to Wishlist");
+          } catch (err) {
+            showToast(err && err.message ? err.message : "Could not add to Wishlist.");
           }
-          await addProductToWishlist(product);
-          showToast(product.name + " added to Wishlist");
         });
       }
 
