@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AN ELECTRONICS — Electronics &amp; Gadgets Store</title>
-  <link rel="stylesheet" href="css/style.css?v=48" />
+  <link rel="stylesheet" href="css/style.css?v=49" />
   <style>
     .scrolling-search-wrap {
       margin-bottom: 12px;
@@ -146,7 +146,7 @@
       background: #38bdf8;
     }
 
-    /* Half-size, borderless catalog cards: 4 per row */
+    /* Centered, borderless catalog cards: up to 3 per row */
     .catalog-box-wrap {
       margin-bottom: 12px;
       padding: 6px;
@@ -156,31 +156,34 @@
 
     .catalog-cards-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      justify-content: center;
+      justify-items: center;
+      gap: 10px;
+      max-width: 460px;
+      margin: 0 auto;
     }
 
     .catalog-card-btn {
+      width: 100%;
+      max-width: 132px;
       border: none;
+      outline: none;
+      box-shadow: none;
       background: transparent;
       border-radius: 8px;
-      padding: 3px;
+      padding: 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 5px;
       cursor: pointer;
       color: var(--text);
-      transition: transform 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+      transition: transform 0.16s ease, opacity 0.16s ease;
     }
 
     .catalog-card-btn:hover {
-      background: rgba(56, 189, 248, 0.08);
       transform: translateY(-1px);
-    }
-
-    .catalog-card-btn.active {
-      background: rgba(56, 189, 248, 0.16);
     }
 
     .catalog-card-btn.active .catalog-card-label {
@@ -189,18 +192,19 @@
 
     .catalog-card-btn img {
       width: 100%;
-      max-height: 44px;
+      max-width: 72px;
       aspect-ratio: 1 / 1;
       object-fit: cover;
-      border-radius: 6px;
+      border: none;
+      border-radius: 10px;
       display: block;
     }
 
     .catalog-card-label {
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 700;
       text-align: center;
-      line-height: 1.15;
+      line-height: 1.2;
       color: #cbd5e1;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -433,14 +437,20 @@
     }
 
     .site-footer {
-      margin-top: 18px;
+      margin-top: auto;
       background: linear-gradient(160deg, rgba(14, 20, 36, 0.96), rgba(8, 12, 22, 0.99));
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px 16px;
       box-shadow: var(--shadow);
     }
-        .footer-grid {
+
+    body.search-focus-active .site-footer,
+    body.search-results-active .site-footer {
+      display: none !important;
+    }
+
+    .footer-grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 16px;
@@ -478,17 +488,17 @@
     .footer-links {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 6px 10px;
+      gap: 5px 10px;
     }
 
     .footer-link {
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 600;
       color: #e2e8f0;
-      padding: 4px 0;
+      padding: 3px 0;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .footer-link:hover {
@@ -507,7 +517,9 @@
       font-size: 11.5px;
       color: var(--muted);
     }
-  </style>
+
+
+      </style>
 </head>
 <body>
   <div class="ambient-sparks" aria-hidden="true">
@@ -616,31 +628,31 @@
           <div class="footer-title">Quick Links</div>
           <div class="footer-links">
             <a href="index.html" class="footer-link">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>Home</span>
             </a>
             <a href="orders.html" class="footer-link">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>My Orders</span>
             </a>
             <a href="cart.html" class="footer-link">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>Cart</span>
             </a>
             <a href="notifications.html" class="footer-link">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>Notifications</span>
             </a>
             <button type="button" class="footer-link" style="background:none;border:none;cursor:pointer;" onclick="window.openAnAiChat && window.openAnAiChat()">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>Chats (AI)</span>
             </button>
             <a href="customer-service.html" class="footer-link">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>Customer Service</span>
             </a>
             <a href="contact-us.html" class="footer-link">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
               <span>Contact Us</span>
             </a>
           </div>
@@ -656,10 +668,10 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=48"></script>
-  <script src="js/firebase-init.js?v=48"></script>
-  <script src="js/layout-shell.js?v=48"></script>
-  <script src="js/search-autocomplete.js?v=48"></script>
+  <script src="js/products.js?v=49"></script>
+  <script src="js/firebase-init.js?v=49"></script>
+  <script src="js/layout-shell.js?v=49"></script>
+  <script src="js/search-autocomplete.js?v=49"></script>
   <script>
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
@@ -751,7 +763,7 @@
         dotsBar.appendChild(dot);
       });
 
-         prevBtn.style.display = total > 1 ? "inline-flex" : "none";
+      prevBtn.style.display = total > 1 ? "inline-flex" : "none";
       nextBtn.style.display = total > 1 ? "inline-flex" : "none";
       dotsBar.style.display = total > 1 ? "flex" : "none";
 
@@ -934,6 +946,7 @@
     }
 
     function resetHomeSearchBar() {
+      document.body.classList.remove("search-results-active");
       try {
         sessionStorage.removeItem("anLastSearchQuery");
       } catch {}
@@ -946,7 +959,8 @@
       }
     }
 
-    function buildProductCard(item, idx = 0) {
+
+        function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
 
@@ -1042,10 +1056,9 @@
             showToast(err && err.message ? err.message : "Could not add to Wishlist.");
           }
         });
-                         }
+      }
 
-
-       body.appendChild(titleLink);
+      body.appendChild(titleLink);
       body.appendChild(priceRow);
       body.appendChild(stockMeta);
       body.appendChild(btn);
@@ -1100,11 +1113,13 @@
       if (!section || !grid) return;
 
       if (!clean) {
+        document.body.classList.remove("search-results-active");
         section.classList.remove("show");
         grid.innerHTML = "";
         return;
       }
 
+      document.body.classList.add("search-results-active");
       addSearchHistoryItem(clean);
       const matches = getMatchingProductsForQuery(clean);
       if (heading) {
@@ -1180,7 +1195,6 @@
         });
       }
 
-      // Text-only recommendations (product names only, no price)
       function renderTextOnlyRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
         if (!q) {
@@ -1232,6 +1246,7 @@
 
       if (clearResultsBtn) {
         clearResultsBtn.addEventListener("click", () => {
+          document.body.classList.remove("search-results-active");
           const sec = document.getElementById("matchingProductsSection");
           const grid = document.getElementById("matchingProductsGrid");
           if (sec) sec.classList.remove("show");
