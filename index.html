@@ -10,35 +10,9 @@
       margin-bottom: 12px;
     }
 
-    /* 1:1 Square Notice Board Carousel directly above Products */
+    /* 1:1 Square Notice Board Carousel directly above Catalogs/Products (No heading above slider) */
     .notice-board-section {
       margin-bottom: 14px;
-    }
-
-    .notice-board-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 7px;
-    }
-
-    .notice-board-title {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-      color: #7dd3fc;
-      margin: 0;
-    }
-
-    .notice-counter-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: #cbd5e1;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
     .notice-square-frame {
@@ -176,6 +150,85 @@
     .notice-dot.active {
       width: 18px;
       background: #38bdf8;
+    }
+
+    /* Catalog Box (No "Catalog" heading; 1:1 image + name inside cards) */
+    .catalog-box-wrap {
+      margin-bottom: 14px;
+      padding: 10px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(16, 23, 40, 0.94), rgba(10, 15, 26, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .catalog-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .catalog-cards-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .catalog-card-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: 11px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+      transition: transform 0.2s var(--ease-spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .catalog-card-btn:hover {
+      border-color: var(--accent);
+      background: #172238;
+      transform: translateY(-2px);
+    }
+
+    .catalog-card-btn.active {
+      border-color: #38bdf8;
+      background: rgba(37, 99, 235, 0.25);
+    }
+
+    .catalog-card-btn img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+    }
+
+    .catalog-card-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .catalog-filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .catalog-filter-banner.show {
+      display: flex;
     }
 
     /* Half-size compact product grid & cards */
@@ -321,7 +374,7 @@
       margin-bottom: 6px;
     }
 
-    .history-heading {
+        .history-heading {
       font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
@@ -382,15 +435,6 @@
       border-radius: 7px;
       cursor: pointer;
     }
-
-    .suggest-photo-thumb {
-      width: 30px;
-      height: 30px;
-      object-fit: cover;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body>
@@ -427,12 +471,8 @@
     </section>
 
     <div class="home-content-wrap" id="homeContentWrap">
+      <!-- Notice Board (No heading above slider) -->
       <section class="notice-board-section" id="noticeBoardSection" style="display:none;" aria-label="Notice Board">
-        <div class="notice-board-header">
-          <h2 class="notice-board-title">Notice Board</h2>
-          <span class="notice-counter-pill" id="noticeCounterPill">1 / 1</span>
-        </div>
-
         <div class="notice-square-frame" id="noticeSquareFrame">
           <div class="notice-slides-track" id="noticeSlidesTrack"></div>
 
@@ -447,9 +487,19 @@
         </div>
       </section>
 
+      <!-- Catalog Box (No "Catalog" heading) -->
+      <section class="catalog-box-wrap" id="homeCatalogBox" style="display:none;" aria-label="Catalogs">
+        <div class="catalog-cards-grid" id="homeCatalogGrid"></div>
+      </section>
+
       <section class="section" style="margin-top:4px;">
+        <div class="catalog-filter-banner" id="catalogFilterBanner">
+          <span id="catalogFilterLabel" style="font-size:12.5px; font-weight:700; color:#7dd3fc;"></span>
+          <button type="button" class="history-remove-btn" id="clearCatalogFilterBtn">Show All</button>
+        </div>
+
         <div class="section-header" style="margin-bottom:8px;">
-          <h2 class="section-title" style="font-size:15px;">Products</h2>
+          <h2 class="section-title" id="homeProductsHeading" style="font-size:15px;">Recently Uploaded</h2>
         </div>
         <div class="half-size-product-grid" id="trendingGrid">
           <div class="meta-row" style="padding:8px 2px;">Loading products...</div>
@@ -468,6 +518,7 @@
     const SEARCH_HISTORY_KEY = "anSearchHistory";
     const MAX_HISTORY_ITEMS = 8;
     let activeStoreProducts = [];
+    let selectedCatalogFilter = null;
     let noticeTimer = null;
     let searchInputDebounce = null;
 
@@ -481,7 +532,7 @@
         clearTimeout(btn._feedbackTimer);
       }
 
-      btn.textContent = "Added ✓";
+      btn.textContent = "Added";
       btn._feedbackTimer = setTimeout(() => {
         btn.classList.remove("cart-btn-clicked");
         btn.textContent = defaultLabel;
@@ -492,7 +543,6 @@
       const section = document.getElementById("noticeBoardSection");
       const track = document.getElementById("noticeSlidesTrack");
       const dotsBar = document.getElementById("noticeDotsBar");
-      const counterPill = document.getElementById("noticeCounterPill");
       const frame = document.getElementById("noticeSquareFrame");
       const prevBtn = document.getElementById("noticePrevBtn");
       const nextBtn = document.getElementById("noticeNextBtn");
@@ -554,7 +604,6 @@
       function goToSlide(idx) {
         currentIndex = ((idx % total) + total) % total;
         track.style.transform = "translate3d(-" + currentIndex * 100 + "%, 0, 0)";
-        counterPill.textContent = currentIndex + 1 + " / " + total;
         Array.from(dotsBar.children).forEach((d, i) => {
           d.classList.toggle("active", i === currentIndex);
         });
@@ -600,6 +649,68 @@
 
       goToSlide(0);
       restartAutoPlay();
+    }
+
+    async function initCatalogCardsBox() {
+      const box = document.getElementById("homeCatalogBox");
+      const grid = document.getElementById("homeCatalogGrid");
+      const banner = document.getElementById("catalogFilterBanner");
+      const label = document.getElementById("catalogFilterLabel");
+      const clearBtn = document.getElementById("clearCatalogFilterBtn");
+      const heading = document.getElementById("homeProductsHeading");
+      if (!box || !grid) return;
+
+      const catalogs = typeof window.anFetchCatalogs === "function" ? await window.anFetchCatalogs() : [];
+      if (!Array.isArray(catalogs) || catalogs.length === 0) {
+        box.style.display = "none";
+        return;
+      }
+
+      box.style.display = "block";
+      grid.innerHTML = "";
+
+      catalogs.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "catalog-card-btn" + (selectedCatalogFilter && selectedCatalogFilter.id === cat.id ? " active" : "");
+
+        const imgHtml = cat.imageUrl
+          ? '<img src="' + escapeHtml(cat.imageUrl) + '" alt="' + escapeHtml(cat.name) + '" loading="lazy" />'
+          : "";
+
+        btn.innerHTML = imgHtml + '<span class="catalog-card-label">' + escapeHtml(cat.name) + "</span>";
+        btn.addEventListener("click", () => {
+          selectedCatalogFilter = cat;
+          Array.from(grid.children).forEach((el) => el.classList.remove("active"));
+          btn.classList.add("active");
+          if (banner) banner.classList.add("show");
+          if (label) label.textContent = "Catalog: " + cat.name;
+          if (heading) heading.textContent = cat.name;
+          renderHomeGrids(getFilteredStoreProducts(), false);
+        });
+        grid.appendChild(btn);
+      });
+
+      if (clearBtn) {
+        clearBtn.onclick = () => {
+          selectedCatalogFilter = null;
+          Array.from(grid.children).forEach((el) => el.classList.remove("active"));
+          if (banner) banner.classList.remove("show");
+          if (heading) heading.textContent = "Recently Uploaded";
+          renderHomeGrids(getFilteredStoreProducts(), false);
+        };
+      }
+    }
+
+    function getFilteredStoreProducts() {
+      if (!selectedCatalogFilter) return activeStoreProducts;
+      const targetId = String(selectedCatalogFilter.id || "").trim();
+      const targetName = String(selectedCatalogFilter.name || "").trim().toLowerCase();
+      return activeStoreProducts.filter((p) => {
+        const pCatId = String(p.catalogId || "").trim();
+        const pCatName = String(p.catalogName || p.catalog || "").trim().toLowerCase();
+        return (targetId && pCatId === targetId) || (targetName && pCatName === targetName);
+      });
     }
 
     function getProductCoverPhoto(item) {
@@ -652,9 +763,10 @@
         input.removeAttribute("value");
         input.value = "";
       }
-    }
+          }
 
-    function buildProductCard(item, idx = 0) {
+
+        function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
 
@@ -846,6 +958,7 @@
         });
       }
 
+      /* Text-only search recommendations (no image thumbnails) */
       function renderRecommendations(rawQuery) {
         const q = (rawQuery || "").trim().toLowerCase();
         if (!q) {
@@ -855,7 +968,7 @@
         }
 
         const matches = activeStoreProducts.filter((p) =>
-          String(p.name || "").trim().toLowerCase().startsWith(q)
+          String(p.name || "").trim().toLowerCase().includes(q)
         );
 
         suggestTitle.textContent = 'Matching "' + rawQuery.trim() + '"';
@@ -875,7 +988,6 @@
             '<div class="suggest-left">' +
               "<div>" +
                 '<div class="suggest-name">' + escapeHtml(item.name) + "</div>" +
-                '<div class="suggest-cat">Qty: ' + Number(item.quantity ?? 0) + "</div>" +
               "</div>" +
             "</div>" +
             '<div class="suggest-price">' + formatPrice(item.price) + "</div>";
@@ -943,10 +1055,14 @@
       ]);
 
       initNoticeBoardCarousel(cloudNotices);
-      activeStoreProducts = Array.isArray(cloudProducts) ? cloudProducts : [];
+      await initCatalogCardsBox();
+
+      activeStoreProducts = Array.isArray(cloudProducts)
+        ? cloudProducts.slice().sort((a, b) => Number(b.createdAtMs || b.updatedAtMs || 0) - Number(a.createdAtMs || a.updatedAtMs || 0))
+        : [];
       window.PRODUCTS = activeStoreProducts;
       window.ELECTRONICS_PRODUCTS = activeStoreProducts;
-      renderHomeGrids(activeStoreProducts, false);
+      renderHomeGrids(getFilteredStoreProducts(), false);
     });
 
     window.addEventListener("pageshow", resetHomeSearchBar);
