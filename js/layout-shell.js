@@ -258,8 +258,7 @@
   let isAiThinking = false;
   let lastRenderedUserKey = "";
 
-
-   function resetAiConversationForSession() {
+  function resetAiConversationForSession() {
     const currentKey =
       typeof window.getCurrentUserIdentity === "function"
         ? window.getCurrentUserIdentity().key
@@ -294,13 +293,17 @@
       body.an-has-fixed-shell {
         padding-top: calc(var(--an-header-h) + 12px) !important;
         padding-bottom: calc(var(--an-bottom-nav-h) + 22px + env(safe-area-inset-bottom)) !important;
-        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
       }
 
       body.an-admin-shell {
         padding-top: calc(var(--an-header-h) + 12px) !important;
         padding-bottom: 28px !important;
-        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
       }
 
       .an-fixed-header {
@@ -458,7 +461,7 @@
         gap: 4px;
       }
 
-      .an-bottom-icon {
+            .an-bottom-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -563,7 +566,7 @@
     document.head.appendChild(style);
   }
 
-   function getActiveBottomTab() {
+  function getActiveBottomTab() {
     const p = window.location.pathname.toLowerCase();
     if (p.endsWith("customer-service.html")) return "chats";
     if (p.endsWith("notifications.html") || p.endsWith("alerts-feed.html")) return "notifications";
@@ -577,12 +580,24 @@
     if (!badge) return;
     let total = 0;
     try {
-      const cart =
-        typeof window.getCart === "function"
-          ? window.getCart()
-          : JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
-      if (Array.isArray(cart)) {
-        total = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+      if (typeof window.getCart === "function") {
+        const cart = window.getCart();
+        if (Array.isArray(cart)) {
+          total = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+        }
+      } else {
+        const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
+        const key =
+          session && session.loggedIn === true
+            ? String(session.email || session.uid || session.userId || "").trim().toLowerCase()
+            : "";
+        const storageKey = key
+          ? "anElectronicsCart_v2__" + encodeURIComponent(key)
+          : "anElectronicsCart_v2__guest";
+        const cart = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        if (Array.isArray(cart)) {
+          total = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+        }
       }
     } catch {}
     badge.textContent = String(total);
@@ -973,9 +988,11 @@
   });
 
   window.addEventListener("an:notifications-updated", updateShellNotificationBadge);
+  window.addEventListener("an:cart-updated", updateShellCartBadge);
   window.addEventListener("an:session-changed", () => {
     enforceRouteGuards();
     resetAiConversationForSession();
+    updateShellCartBadge();
     updateShellNotificationBadge();
   });
 })();
