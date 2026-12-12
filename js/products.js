@@ -34,7 +34,7 @@ function formatPrice(amount) {
 }
 
 function getActiveCartBucketId() {
-  const identity = getCurrentUserIdentity();
+  const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : null;
   return identity && identity.key ? identity.key : "guest";
 }
 
@@ -146,6 +146,7 @@ function saveCart(cart) {
     return {
       ...item,
       ownerKey: bucket,
+      icon: "",
       imageUrl: sanitizeCartImage(item.imageUrl, key)
     };
   });
@@ -270,6 +271,7 @@ function addToCart(productOrId, qty = 1) {
   if (existing) {
     cart[existingIndex] = {
       ...existing,
+      icon: "",
       imageUrl: existing.imageUrl || rawCover || coverSrc,
       qty: nextQty,
       maxQty: hasStockField ? maxQty : existing.maxQty || 99
@@ -281,7 +283,7 @@ function addToCart(productOrId, qty = 1) {
       name: product.name || "Product",
       price: Number(product.price || 0),
       imageUrl: rawCover || coverSrc,
-      icon: product.icon || "",
+      icon: "",
       maxQty: hasStockField ? maxQty : 99,
       qty: addQty
     });
@@ -697,9 +699,9 @@ function applyReferralOnRegistration(newUserKey, rawCode = "") {
       },
       referrerKey
     );
-                                                          }
+  }
 
-referredState.referredByKey = referrerKey;
+  referredState.referredByKey = referrerKey;
   referredState.referredByCode = code;
   referredState.referralBalance += REFERRAL_SIGNUP_BONUS;
   referredState.signupBonusEarned += REFERRAL_SIGNUP_BONUS;
@@ -799,6 +801,8 @@ function creditReferralOrderBonus(buyerKey = "", orderId = "") {
     },
     buyer
   );
+
+
 
   return { credited: true, amount: REFERRAL_ORDER_BONUS, referrerKey };
 }
@@ -1275,8 +1279,9 @@ function signOutToLogin() {
     localStorage.setItem("anStoreSession", JSON.stringify({ ...prev, loggedIn: false }));
   } else {
     localStorage.removeItem("anStoreSession");
-  }
+}
 
+  
   updateCartBadge(false);
   if (typeof window.updateShellCartBadge === "function") {
     window.updateShellCartBadge();
@@ -1355,4 +1360,4 @@ document.addEventListener("DOMContentLoaded", () => {
   initSearchForms();
   clearHomeSearchInput();
 });
-    
+
