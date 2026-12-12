@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Notifications — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=47" />
   <style>
     @keyframes notifCardRise {
       0% { opacity: 0; transform: translateY(10px); }
@@ -87,15 +87,17 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=47"></script>
+  <script src="js/firebase-init.js?v=47"></script>
+  <script src="js/layout-shell.js?v=47"></script>
   <script>
-    function buildPersonalOrderNotifications(orders, identity) {
+    function buildPersonalOrderNotifications(orders, identity, existingById) {
       if (!Array.isArray(orders) || !identity || !identity.key) return [];
       return orders
         .filter((ord) => (typeof orderBelongsToUser === "function" ? orderBelongsToUser(ord, identity) : true))
         .map((ord) => {
+          const id = "ord_" + String(ord.orderId) + "_" + String(ord.stage || ord.status || "active");
+          const prev = existingById && existingById.get(id);
           const msg =
             ord.stage === "pending"
               ? "Order " + ord.orderId + " (" + (ord.paymentMethod || "Payment") + ") is waiting for payment review."
@@ -107,12 +109,12 @@
                     ? "Order " + ord.orderId + " refund/cancellation has been completed."
                     : "Order " + ord.orderId + " status updated.";
           return {
-            id: "ord_" + String(ord.orderId) + "_" + String(ord.stage || ord.status || "active"),
+            id,
             title: "Order Update • " + ord.orderId,
             body: msg,
             timeMs: Number(ord.updatedAtMs || ord.createdAtMs || 0),
             createdAt: ord.updatedAt || ord.createdAt || "",
-            read: false,
+            read: prev ? Boolean(prev.read) : false,
             recipientId: identity.email || identity.uid || identity.key
           };
         });
@@ -234,20 +236,6 @@
       }
 
       const storedNotifs = typeof getUserNotifications === "function" ? getUserNotifications(identity.key) : [];
-
-      let userOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
-      if (typeof fetchCustomerOrders === "function") {
-        try {
-          const fetched = await fetchCustomerOrders();
-          if (Array.isArray(fetched)) {
-            userOrders = fetched.filter((o) =>
-              typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
-            );
-          }
-        } catch {}
-      }
-
-      const orderNotifs = buildPersonalOrderNotifications(userOrders, identity);
       const mergedMap = new Map();
 
       storedNotifs.forEach((n) => {
@@ -262,6 +250,19 @@
         });
       });
 
+      let userOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
+      if (typeof fetchCustomerOrders === "function") {
+        try {
+          const fetched = await fetchCustomerOrders();
+          if (Array.isArray(fetched)) {
+            userOrders = fetched.filter((o) =>
+              typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
+            );
+          }
+        } catch {}
+      }
+
+      const orderNotifs = buildPersonalOrderNotifications(userOrders, identity, mergedMap);
       orderNotifs.forEach((on) => {
         if (!mergedMap.has(String(on.id))) {
           mergedMap.set(String(on.id), on);
