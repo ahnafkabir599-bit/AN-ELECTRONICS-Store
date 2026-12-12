@@ -52,14 +52,28 @@ function sanitizeCartImage(src, itemKey = "") {
   return s;
 }
 
+function hydrateCartThumbs(list) {
+  const thumbMap = getSessionCartThumbs();
+  return (Array.isArray(list) ? list : []).map((item) => {
+    if (!item || typeof item !== "object") return item;
+    if (item.imageUrl) return item;
+    const key = String(item.docId || item.id || item.name || "");
+    if (key && thumbMap[key]) {
+      return { ...item, imageUrl: thumbMap[key] };
+    }
+    return item;
+  });
+}
+
 function getCart() {
   try {
     const raw = localStorage.getItem(CART_STORAGE_KEY);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        window.__anMemoryCart = parsed;
-        return parsed;
+        const hydrated = hydrateCartThumbs(parsed);
+        window.__anMemoryCart = hydrated;
+        return hydrated;
       }
     }
   } catch {}
@@ -69,17 +83,20 @@ function getCart() {
     if (sessionRaw !== null) {
       const parsed = JSON.parse(sessionRaw);
       if (Array.isArray(parsed)) {
-        window.__anMemoryCart = parsed;
-        return parsed;
+        const hydrated = hydrateCartThumbs(parsed);
+        window.__anMemoryCart = hydrated;
+        return hydrated;
       }
     }
   } catch {}
 
-  return Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : [];
+  return hydrateCartThumbs(Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : []);
 }
 
 function saveCart(cart) {
-  const safeCart = (Array.isArray(cart) ? cart : []).map((item) => {
+  const rawList = Array.isArray(cart) ? cart : [];
+  const hydrated = hydrateCartThumbs(rawList);
+  const safeCart = rawList.map((item) => {
     const key = String(item.docId || item.id || item.name || "");
     return {
       ...item,
@@ -87,7 +104,7 @@ function saveCart(cart) {
     };
   });
 
-  window.__anMemoryCart = safeCart;
+  window.__anMemoryCart = hydrated;
 
   try {
     localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeCart));
@@ -197,6 +214,7 @@ function addToCart(productOrId, qty = 1) {
   if (existing) {
     cart[existingIndex] = {
       ...existing,
+      imageUrl: existing.imageUrl || rawCover || coverSrc,
       qty: nextQty,
       maxQty: hasStockField ? maxQty : existing.maxQty || 99
     };
@@ -206,7 +224,7 @@ function addToCart(productOrId, qty = 1) {
       docId: product.docId || "",
       name: product.name || "Product",
       price: Number(product.price || 0),
-      imageUrl: coverSrc,
+      imageUrl: rawCover || coverSrc,
       icon: product.icon || "",
       maxQty: hasStockField ? maxQty : 99,
       qty: addQty
@@ -248,6 +266,7 @@ function showToast(message) {
     toast.remove();
   }, 1900);
 }
+
 
 function getRegisteredUsers() {
   try {
@@ -366,7 +385,7 @@ function getUserOrders(userKey = "") {
   } catch {
     return [];
   }
-      }
+}
 
 function saveUserOrders(orders, userKey = "") {
   purgeLegacySharedAccountCache();
@@ -708,7 +727,7 @@ async function anSaveCatalogs(list) {
 
   window.dispatchEvent(new CustomEvent("an:catalogs-updated", { detail: { catalogs: cleanList } }));
   return cleanList;
-       }
+}
 
 function anAllowReRegistrationForEmail(email) {
   const clean = String(email || "").trim().toLowerCase();
