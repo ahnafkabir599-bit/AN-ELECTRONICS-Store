@@ -8,8 +8,6 @@
   const ACTIVE_ORDER_KEY = "anActiveOrderSession";
   const COMPLETED_ORDER_KEY = "anCompletedOrderSession";
 
-  /* ---------- NAVIGATION HISTORY & ROUTE GUARDS ---------- */
-
   function getPageFileName() {
     const raw = (window.location.pathname || "").split("/").pop() || "index.html";
     return raw.split("?")[0].split("#")[0].toLowerCase();
@@ -141,15 +139,12 @@
     window.location.href = fallbackUrl;
   }
 
-  // Run route guards immediately before rendering UI
   enforceRouteGuards();
 
   window.anReplaceWithHome = replaceWithHome;
   window.anSetActiveOrderSession = setActiveOrderSession;
   window.anMarkOrderCompleted = markOrderCompleted;
   window.anNavigateBack = navigateBackSafely;
-
-  /* ---------- UNIFIED SHELL & AI ASSISTANT ---------- */
 
   const SVG_ICONS = {
     menu: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
@@ -202,11 +197,6 @@
         --an-bottom-nav-h: 62px;
       }
 
-      html, body {
-        margin: 0;
-        padding: 0;
-      }
-
       body.an-has-fixed-shell {
         padding-top: calc(var(--an-header-h) + 12px) !important;
         padding-bottom: calc(var(--an-bottom-nav-h) + 22px + env(safe-area-inset-bottom)) !important;
@@ -219,7 +209,6 @@
         min-height: 100vh;
       }
 
-      /* Fixed Top Header (Identical across all pages) */
       .an-fixed-header {
         position: fixed;
         top: 0;
@@ -329,9 +318,9 @@
         text-decoration: none;
         user-select: none;
         display: block;
-      }
+}
 
-      /* Fixed Bottom Navigation Bar (4 SVG buttons) */
+
       .an-fixed-bottom-nav {
         position: fixed;
         bottom: 0;
@@ -417,7 +406,6 @@
         justify-content: center;
       }
 
-      /* Slide-out Menu Drawer */
       .an-drawer-backdrop {
         position: fixed;
         inset: 0;
@@ -496,7 +484,10 @@
     if (!badge) return;
     let total = 0;
     try {
-      const cart = JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
+      const cart =
+        typeof window.getCart === "function"
+          ? window.getCart()
+          : JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
       if (Array.isArray(cart)) {
         total = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
       }
@@ -554,24 +545,26 @@
         return "Please sign in to your account first so I can check your personal orders.";
       }
 
-      if (typeof window.getUserOrders === "function") {
-        const orders = window.getUserOrders();
-        if (Array.isArray(orders) && orders.length > 0) {
-          const latest = orders[0];
-          return (
-            "You have " +
-            orders.length +
-            " order(s) on your account. Latest order (" +
-            (latest.orderId || "N/A") +
-            ") status: " +
-            (latest.stage || latest.status || "processing") +
-            ". Open Orders from the menu for full tracking."
-          );
-        }
-        return "No orders found for your account yet. Once you place an order, you can track it here or on the Orders page.";
+      let orders = typeof window.getUserOrders === "function" ? window.getUserOrders() : [];
+      if ((!Array.isArray(orders) || orders.length === 0) && typeof window.fetchCustomerOrders === "function") {
+        try {
+          orders = await window.fetchCustomerOrders();
+        } catch {}
       }
 
-      return "You can track your orders and delivery status on the Orders page from the top-left menu.";
+      if (Array.isArray(orders) && orders.length > 0) {
+        const latest = orders[0];
+        return (
+          "You have " +
+          orders.length +
+          " order(s) on your account. Latest order (" +
+          (latest.orderId || "N/A") +
+          ") status: " +
+          (latest.stage || latest.status || "processing") +
+          ". Open Orders from the menu for full tracking."
+        );
+      }
+      return "No orders found for your account yet. Once you place an order, you can track it here or on the Orders page.";
     }
 
     if (q.includes("review") || q.includes("rating") || q.includes("star")) {
@@ -600,7 +593,7 @@
     return "I can help with your account's order status, product reviews, store items, or point you to Customer Service. What would you like to know?";
   }
 
-  async function handleAiSend(text) {
+   async function handleAiSend(text) {
     const clean = String(text || "").trim();
     if (!clean || isAiThinking) return;
 
@@ -738,105 +731,109 @@
     enforceRouteGuards();
     injectGlobalShellStyles();
 
-    // Remove any legacy site-header, site-footer, or duplicate docks to keep layout uniform
     document
       .querySelectorAll("header.site-header, footer.site-footer, footer.site-bottom-dock")
       .forEach((el) => el.remove());
 
     document.body.classList.add(isAdminPage ? "an-admin-shell" : "an-has-fixed-shell");
 
-    // 1. Fixed Top Header (Admin page omits the Menu button)
-    const header = document.createElement("header");
-    header.className = "an-fixed-header";
-    header.id = "siteHeader";
+    if (!document.getElementById("siteHeader")) {
+      const header = document.createElement("header");
+      header.className = "an-fixed-header";
+      header.id = "siteHeader";
 
-    if (isAdminPage) {
-      header.innerHTML =
-        '<div class="container">' +
-          '<div class="an-header-bar no-menu">' +
-            '<a href="index.html" class="an-brand-wordmark">AN ELECTRONICS</a>' +
-          "</div>" +
-        "</div>";
-    } else {
-      header.innerHTML =
-        '<div class="container">' +
-          '<div class="an-header-bar">' +
-            '<button type="button" class="an-menu-btn" id="anOpenMenuBtn" aria-label="Open Menu">' + SVG_ICONS.menu + "</button>" +
-            '<a href="index.html" class="an-brand-wordmark">AN ELECTRONICS</a>' +
-            '<span aria-hidden="true"></span>' +
-          "</div>" +
-        "</div>";
+      if (isAdminPage) {
+        header.innerHTML =
+          '<div class="container">' +
+            '<div class="an-header-bar no-menu">' +
+              '<a href="index.html" class="an-brand-wordmark">AN ELECTRONICS</a>' +
+            "</div>" +
+          "</div>";
+      } else {
+        header.innerHTML =
+          '<div class="container">' +
+            '<div class="an-header-bar">' +
+              '<button type="button" class="an-menu-btn" id="anOpenMenuBtn" aria-label="Open Menu">' + SVG_ICONS.menu + "</button>" +
+              '<a href="index.html" class="an-brand-wordmark">AN ELECTRONICS</a>' +
+              '<span aria-hidden="true"></span>' +
+            "</div>" +
+          "</div>";
+      }
+
+      document.body.prepend(header);
     }
 
-    document.body.prepend(header);
-
-    // 2. Slide-out Drawer, AI Chat Drawer & Fixed Bottom Bar (Customer pages only)
     if (!isAdminPage) {
-      const backdrop = document.createElement("div");
-      backdrop.className = "an-drawer-backdrop";
-      backdrop.id = "anDrawerBackdrop";
+      if (!document.getElementById("anDrawerBackdrop")) {
+        const backdrop = document.createElement("div");
+        backdrop.className = "an-drawer-backdrop";
+        backdrop.id = "anDrawerBackdrop";
 
-      const drawer = document.createElement("aside");
-      drawer.className = "an-side-drawer";
-      drawer.id = "anSideDrawer";
-      drawer.setAttribute("aria-label", "Main Menu");
-      drawer.innerHTML =
-        '<div class="an-drawer-header">' +
-          '<strong style="font-size:14px; letter-spacing:1px; color:#7dd3fc;">MENU</strong>' +
-          '<button type="button" class="an-menu-btn" id="anCloseMenuBtn" style="width:34px; height:34px;" aria-label="Close Menu">' + SVG_ICONS.close + "</button>" +
-        "</div>" +
-        '<a href="profile.html" class="an-drawer-link"><span>Profile</span>' + SVG_ICONS.arrowRight + "</a>" +
-        '<a href="orders.html" class="an-drawer-link"><span>Orders</span>' + SVG_ICONS.arrowRight + "</a>" +
-        '<a href="refer-earn.html" class="an-drawer-link"><span>Refer &amp; Earn</span>' + SVG_ICONS.arrowRight + "</a>" +
-        '<a href="customer-service.html" class="an-drawer-link"><span>Customer Service</span>' + SVG_ICONS.arrowRight + "</a>" +
-        '<a href="contact-us.html" class="an-drawer-link"><span>Contact Us</span>' + SVG_ICONS.arrowRight + "</a>";
+        const drawer = document.createElement("aside");
+        drawer.className = "an-side-drawer";
+        drawer.id = "anSideDrawer";
+        drawer.setAttribute("aria-label", "Main Menu");
+        drawer.innerHTML =
+          '<div class="an-drawer-header">' +
+            '<strong style="font-size:14px; letter-spacing:1px; color:#7dd3fc;">MENU</strong>' +
+            '<button type="button" class="an-menu-btn" id="anCloseMenuBtn" style="width:34px; height:34px;" aria-label="Close Menu">' + SVG_ICONS.close + "</button>" +
+          "</div>" +
+          '<a href="profile.html" class="an-drawer-link"><span>Profile</span>' + SVG_ICONS.arrowRight + "</a>" +
+          '<a href="orders.html" class="an-drawer-link"><span>Orders</span>' + SVG_ICONS.arrowRight + "</a>" +
+          '<a href="refer-earn.html" class="an-drawer-link"><span>Refer &amp; Earn</span>' + SVG_ICONS.arrowRight + "</a>" +
+          '<a href="customer-service.html" class="an-drawer-link"><span>Customer Service</span>' + SVG_ICONS.arrowRight + "</a>" +
+          '<a href="contact-us.html" class="an-drawer-link"><span>Contact Us</span>' + SVG_ICONS.arrowRight + "</a>";
 
-      document.body.appendChild(backdrop);
-      document.body.appendChild(drawer);
+        document.body.appendChild(backdrop);
+        document.body.appendChild(drawer);
 
-      const openBtn = document.getElementById("anOpenMenuBtn");
-      const closeBtn = document.getElementById("anCloseMenuBtn");
-      const openDrawer = () => {
-        drawer.classList.add("open");
-        backdrop.classList.add("open");
-      };
-      const closeDrawer = () => {
-        drawer.classList.remove("open");
-        backdrop.classList.remove("open");
-      };
+        const openBtn = document.getElementById("anOpenMenuBtn");
+        const closeBtn = document.getElementById("anCloseMenuBtn");
+        const openDrawer = () => {
+          drawer.classList.add("open");
+          backdrop.classList.add("open");
+        };
+        const closeDrawer = () => {
+          drawer.classList.remove("open");
+          backdrop.classList.remove("open");
+        };
 
-      if (openBtn) openBtn.addEventListener("click", openDrawer);
-      if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
-      backdrop.addEventListener("click", closeDrawer);
+        if (openBtn) openBtn.addEventListener("click", openDrawer);
+        if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+        backdrop.addEventListener("click", closeDrawer);
+      }
 
       mountAiChatDrawer();
 
-      const activeTab = getActiveBottomTab();
-      const nav = document.createElement("nav");
-      nav.className = "an-fixed-bottom-nav";
-      nav.setAttribute("aria-label", "Bottom Navigation");
-      nav.innerHTML =
-        '<a href="index.html" class="an-bottom-link' + (activeTab === "home" ? " active" : "") + '">' +
-          '<span class="an-bottom-icon">' + SVG_ICONS.home + "</span>" +
-          "<span>Home</span>" +
-        "</a>" +
-        '<button type="button" id="anBottomChatBtn" class="an-bottom-link ai-chat-trigger' + (activeTab === "chats" ? " active" : "") + '" aria-label="Open AI Chats">' +
-          '<span class="an-bottom-icon">' + SVG_ICONS.chats + "</span>" +
-          '<span class="an-bottom-label-row"><span>Chats</span><span class="ai-dock-pill">AI</span></span>' +
-        "</button>" +
-        '<a href="notifications.html" class="an-bottom-link' + (activeTab === "notifications" ? " active" : "") + '">' +
-          '<span class="an-bottom-icon">' + SVG_ICONS.notifications + "</span>" +
-          "<span>Notifications</span>" +
-          '<span class="an-notif-badge" id="anFixedNotificationBadge">0</span>' +
-        "</a>" +
-        '<a href="cart.html" class="an-bottom-link' + (activeTab === "cart" ? " active" : "") + '">' +
-          '<span class="an-bottom-icon">' + SVG_ICONS.cart + "</span>" +
-          "<span>Cart</span>" +
-          '<span class="an-cart-badge" id="anFixedCartBadge">0</span>' +
-        "</a>";
+      if (!document.querySelector("nav.an-fixed-bottom-nav")) {
+        const activeTab = getActiveBottomTab();
+        const nav = document.createElement("nav");
+        nav.className = "an-fixed-bottom-nav";
+        nav.setAttribute("aria-label", "Bottom Navigation");
+        nav.innerHTML =
+          '<a href="index.html" class="an-bottom-link' + (activeTab === "home" ? " active" : "") + '">' +
+            '<span class="an-bottom-icon">' + SVG_ICONS.home + "</span>" +
+            "<span>Home</span>" +
+          "</a>" +
+          '<button type="button" id="anBottomChatBtn" class="an-bottom-link ai-chat-trigger' + (activeTab === "chats" ? " active" : "") + '" aria-label="Open AI Chats">' +
+            '<span class="an-bottom-icon">' + SVG_ICONS.chats + "</span>" +
+            '<span class="an-bottom-label-row"><span>Chats</span><span class="ai-dock-pill">AI</span></span>' +
+          "</button>" +
+          '<a href="notifications.html" class="an-bottom-link' + (activeTab === "notifications" ? " active" : "") + '">' +
+            '<span class="an-bottom-icon">' + SVG_ICONS.notifications + "</span>" +
+            "<span>Notifications</span>" +
+            '<span class="an-notif-badge" id="anFixedNotificationBadge">0</span>' +
+          "</a>" +
+          '<a href="cart.html" class="an-bottom-link' + (activeTab === "cart" ? " active" : "") + '">' +
+            '<span class="an-bottom-icon">' + SVG_ICONS.cart + "</span>" +
+            "<span>Cart</span>" +
+            '<span class="an-cart-badge" id="anFixedCartBadge">0</span>' +
+          "</a>";
 
-      document.body.appendChild(nav);
-      document.getElementById("anBottomChatBtn")?.addEventListener("click", openAiChatDrawer);
+        document.body.appendChild(nav);
+        document.getElementById("anBottomChatBtn")?.addEventListener("click", openAiChatDrawer);
+      }
+
       lastRenderedUserKey =
         typeof window.getCurrentUserIdentity === "function"
           ? window.getCurrentUserIdentity().key
