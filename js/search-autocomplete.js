@@ -4,10 +4,19 @@
 
   const DROPDOWN_CLASS = "an-search-suggest-dropdown";
   const ITEM_CLASS = "an-search-suggest-item";
+  const HISTORY_KEY = "anSearchHistory";
 
-  function isHomePage() {
-    const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-    return file === "" || file === "index.html";
+  function saveSearchTerm(rawQuery) {
+    const clean = String(rawQuery || "").trim();
+    if (!clean) return;
+    try {
+      const existing = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      const list = Array.isArray(existing) ? existing : [];
+      const next = [clean].concat(
+        list.filter((item) => typeof item === "string" && item.trim().toLowerCase() !== clean.toLowerCase())
+      ).slice(0, 8);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    } catch {}
   }
 
   function injectAutocompleteStyles() {
@@ -25,7 +34,7 @@
         top: calc(100% + 6px);
         left: 0;
         right: 0;
-        z-index: 900;
+        z-index: 950;
         max-height: 240px;
         overflow-y: auto;
         border-radius: 12px;
@@ -85,22 +94,22 @@
         const dedupKey = name.toLowerCase();
         if (seenNames.has(dedupKey)) return;
         seenNames.add(dedupKey);
-        items.push({
-          ...p,
-          name
-        });
+        items.push({ ...p, name });
       });
     });
 
     return items;
   }
 
-  function getPrefixMatches(rawQuery) {
+  function getMatches(rawQuery) {
     const q = String(rawQuery || "").trim().toLowerCase();
     if (!q) return [];
-    return collectProductCatalog().filter((prod) =>
-      String(prod.name || "").trim().toLowerCase().startsWith(q)
+    const catalog = collectProductCatalog();
+    const starts = catalog.filter((prod) => prod.name.toLowerCase().startsWith(q));
+    const includes = catalog.filter(
+      (prod) => !prod.name.toLowerCase().startsWith(q) && prod.name.toLowerCase().includes(q)
     );
+    return starts.concat(includes);
   }
 
   function ensureDropdown(form) {
@@ -121,20 +130,24 @@
     dropdown.innerHTML = "";
   }
 
-  function triggerSearchWithQuery(form, input, exactName) {
-    const cleanQuery = String(exactName || "").trim();
-    input.value = cleanQuery;
+  function navigateToMatchingProductList(queryText) {
+    const cleanQuery = String(queryText || "").trim();
+    if (cleanQuery) {
+      saveSearchTerm(cleanQuery);
+      try {
+        sessionStorage.setItem("anLastSearchQuery", cleanQuery);
+      } catch {}
+    }
 
-    try {
-      sessionStorage.setItem("anLastSearchQuery", cleanQuery);
-    } catch {}
-
-    if (typeof window.runCatalogSearch === "function") {
-      window.runCatalogSearch(cleanQuery);
+    if (typeof window.openMatchingProductsList === "function") {
+      window.openMatchingProductsList(cleanQuery);
       return;
     }
-    if (typeof window.renderSearchResults === "function") {
-      window.renderSearchResults(cleanQuery);
+
+    const listAnchor = document.getElementById("matchingProductsSection") || document.getElementById("searchResultsSection");
+    if (listAnchor && typeof window.renderMatchingProductList === "function") {
+      window.renderMatchingProductList(cleanQuery);
+      listAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
 
@@ -144,14 +157,14 @@
     window.location.href = target;
   }
 
-  function renderSuggestions(form, input, dropdown) {
+  function renderSuggestions(input, dropdown) {
     const query = String(input.value || "");
     if (!query.trim()) {
       closeDropdown(dropdown);
       return;
     }
 
-    const matches = getPrefixMatches(query);
+    const matches = getMatches(query);
     if (matches.length === 0) {
       closeDropdown(dropdown);
       return;
@@ -170,12 +183,9 @@
       });
 
       btn.addEventListener("click", () => {
+        input.value = prod.name;
         closeDropdown(dropdown);
-        if (typeof window.openProductDetailsPage === "function") {
-          window.openProductDetailsPage(prod);
-        } else {
-          triggerSearchWithQuery(form, input, prod.name);
-        }
+        navigateToMatchingProductList(prod.name);
       });
 
       dropdown.appendChild(btn);
@@ -186,7 +196,6 @@
 
   function bindSearchForm(form) {
     if (!form || form.dataset.anAutocompleteBound === "true") return;
-    if (isHomePage() && form.id === "homeSearchForm") return;
     const input = form.querySelector(
       "input[name='q'], input[type='search'], input[type='text']"
     );
@@ -196,29 +205,17 @@
     input.setAttribute("autocomplete", "off");
     const dropdown = ensureDropdown(form);
 
-    input.addEventListener("focus", () => {
+    const onTextChange = () => {
       if (!String(input.value || "").trim()) {
         closeDropdown(dropdown);
         return;
       }
-      renderSuggestions(form, input, dropdown);
-    });
+      renderSuggestions(input, dropdown);
+    };
 
-    input.addEventListener("click", () => {
-      if (!String(input.value || "").trim()) {
-        closeDropdown(dropdown);
-        return;
-      }
-      renderSuggestions(form, input, dropdown);
-    });
-
-    input.addEventListener("input", () => {
-      if (!String(input.value || "").trim()) {
-        closeDropdown(dropdown);
-        return;
-      }
-      renderSuggestions(form, input, dropdown);
-    });
+    input.addEventListener("focus", onTextChange);
+    input.addEventListener("click", onTextChange);
+    input.addEventListener("input", onTextChange);
 
     input.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
@@ -234,11 +231,13 @@
         ) {
           closeDropdown(dropdown);
         }
-      }, 80);
+      }, 90);
     });
 
-    form.addEventListener("submit", () => {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
       closeDropdown(dropdown);
+      navigateToMatchingProductList(input.value || "");
     });
   }
 
@@ -246,6 +245,8 @@
     injectAutocompleteStyles();
     document.querySelectorAll("[data-search-form], form.search-box").forEach(bindSearchForm);
   }
+
+  window.anNavigateToProductList = navigateToMatchingProductList;
 
   document.addEventListener("DOMContentLoaded", initAllSearchForms);
   window.addEventListener("pageshow", initAllSearchForms);
@@ -255,13 +256,8 @@
         "input[name='q'], input[type='search'], input[type='text']"
       );
       const dropdown = form.querySelector("." + DROPDOWN_CLASS);
-      if (
-        input &&
-        dropdown &&
-        document.activeElement === input &&
-        String(input.value || "").trim()
-      ) {
-        renderSuggestions(form, input, dropdown);
+      if (input && dropdown && document.activeElement === input && String(input.value || "").trim()) {
+        renderSuggestions(input, dropdown);
       }
     });
   });
