@@ -2,66 +2,186 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Refer and Earn — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=4" />
+  <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
     .refer-shell {
-      margin-top: 18px;
+      margin-top: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 18px;
+      padding: 18px 16px;
       box-shadow: var(--shadow), var(--shadow-glow);
-      animation: floatUpSmooth 0.45s var(--ease-silk) both;
+      animation: pageFadeIn 0.25s var(--ease-silk) both;
+    }
+
+    .refer-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+    }
+
+    .refer-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .refer-stat-card {
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .refer-stat-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+    }
+
+    .refer-stat-value {
+      margin-top: 4px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--accent);
+    }
+
+    .refer-code-panel {
+      margin-top: 14px;
+      padding: 15px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.42);
+    }
+
+    .refer-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(7, 9, 14, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      letter-spacing: 1px;
+    }
+
+    .refer-link-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .refer-link-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #cbd5e1;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .refer-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .refer-history-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .refer-history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .refer-history-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .refer-history-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .refer-history-amt {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #86efac;
+      flex-shrink: 0;
     }
 
     .kyc-box {
-      margin-top: 14px;
-      padding: 16px;
+      margin-top: 16px;
+      padding: 15px;
       border-radius: 14px;
       background: var(--surface-elevated);
       border: 1px solid var(--border);
     }
 
     .field {
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .field label {
       display: block;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 6px;
+      color: #cbd5e1;
+      margin-bottom: 5px;
     }
 
     .field input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 9.5px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13.5px;
       outline: none;
     }
 
     .field input:focus {
       border-color: var(--accent);
-    }
-
-    .unlocked-box {
-      display: none;
-      margin-top: 16px;
-      padding: 16px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-    }
-
-    .unlocked-box.active {
-      display: block;
-      animation: floatUpSmooth 0.35s var(--ease-silk) both;
     }
   </style>
 </head>
@@ -69,15 +189,65 @@
   <main class="container">
     <section class="refer-shell">
       <div class="section-header">
-        <h1 class="section-title">🎁 Refer and Earn</h1>
-        <a href="profile.html" class="view-all">← Back to Profile</a>
+        <h1 class="section-title" style="display:inline-flex; align-items:center; gap:8px;">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <span>Refer and Earn</span>
+        </h1>
+        <a href="profile.html" class="view-all refer-back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Profile</span>
+        </a>
       </div>
 
-      <p class="meta-row" style="font-size:13px;">Complete NID & KYC verification first to unlock your referral invite code and rewards.</p>
+      <p class="meta-row" style="font-size:12.5px;">
+        Share your personal referral code or invite link. Earn ৳50 when a friend registers and ৳100 on their first order.
+      </p>
+
+      <div class="refer-stats-grid">
+        <div class="refer-stat-card">
+          <div class="refer-stat-label">Total Referrals</div>
+          <div class="refer-stat-value" id="totalReferralsValue">0</div>
+        </div>
+        <div class="refer-stat-card">
+          <div class="refer-stat-label">Referral Earned</div>
+          <div class="refer-stat-value" id="referralBalanceValue">৳0</div>
+        </div>
+      </div>
+
+      <div class="refer-code-panel">
+        <div style="font-size:11px; font-weight:800; letter-spacing:0.6px; text-transform:uppercase; color:var(--accent);">
+          Your Referral Code &amp; Link
+        </div>
+        <div class="refer-code-box">
+          <span id="myInviteCode">AN-0000-AA</span>
+          <button type="button" class="refer-copy-btn" id="copyCodeBtn" aria-label="Copy Referral Code">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>Copy Code</span>
+          </button>
+        </div>
+
+        <div class="refer-link-box">
+          <input type="text" class="refer-link-input" id="myInviteLink" readonly aria-label="Referral Invite Link" />
+          <button type="button" class="refer-copy-btn" id="copyLinkBtn" aria-label="Copy Referral Link">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Copy Link</span>
+          </button>
+        </div>
+
+        <div id="referredByBanner" class="meta-row" style="margin-top:8px; display:none;"></div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div style="font-size:13px; font-weight:800; color:var(--text); margin-bottom:6px;">Referral Reward Activity</div>
+        <div class="refer-history-list" id="referralHistoryList"></div>
+      </div>
 
       <div class="kyc-box">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <strong>🪪 NID & KYC Verification</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-size:13px; display:inline-flex; align-items:center; gap:6px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="13" x2="13" y2="13"/></svg>
+            <span>NID &amp; KYC Details</span>
+          </strong>
           <span class="flash-badge" id="kycStatusBadge">Pending</span>
         </div>
 
@@ -97,76 +267,138 @@
             <input type="date" id="kycDob" required />
           </div>
 
-          <button type="submit" class="btn-primary" style="width:100%;">Submit NID & KYC Verification</button>
+          <button type="submit" class="btn-primary" style="width:100%;">Save NID &amp; KYC Details</button>
         </form>
-      </div>
-
-      <div class="unlocked-box" id="referUnlockedBox">
-        <div style="font-size:12px; color:var(--accent); font-weight:800; text-transform:uppercase;">KYC Verified • Referral Unlocked</div>
-        <div style="font-size:20px; font-weight:900; margin:6px 0;" id="myInviteCode">AN-TECH-8840</div>
-        <p class="meta-row" style="margin-bottom:12px;">Share your invite code with friends to earn bonus shopping credits.</p>
-        <button type="button" class="btn-primary" id="copyInviteBtn">Copy Referral Code</button>
       </div>
     </section>
   </main>
 
-  <script src="js/products.js?v=4"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=41"></script>
+  <script src="js/firebase-init.js?v=41"></script>
+  <script src="js/layout-shell.js?v=41"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      let session = null;
-      try {
-        session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-      } catch {
-        session = null;
+    function copyStringToClipboard(text, successMsg) {
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(successMsg);
+    }
+
+    function renderReferralDashboard() {
+      if (typeof enforceSessionGuard === "function" && !enforceSessionGuard(true)) {
+        return;
       }
 
-      const userKey = session && session.email ? session.email : "guest";
+      const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+      if (!identity.key) return;
+
+      const refState =
+        typeof getUserReferralState === "function"
+          ? getUserReferralState(identity.key)
+          : {
+              referralCode: "AN-0000-AA",
+              totalReferrals: 0,
+              referralBalance: 0,
+              referredByCode: "",
+              history: []
+            };
+
+      const code = refState.referralCode;
+      const inviteLink =
+        typeof buildReferralShareLink === "function"
+          ? buildReferralShareLink(code)
+          : "register.html?ref=" + encodeURIComponent(code);
+
+      document.getElementById("totalReferralsValue").textContent = String(refState.totalReferrals || 0);
+      document.getElementById("referralBalanceValue").textContent = formatPrice(refState.referralBalance || 0);
+      document.getElementById("myInviteCode").textContent = code;
+      document.getElementById("myInviteLink").value = inviteLink;
+
+      const referredByBanner = document.getElementById("referredByBanner");
+      if (refState.referredByCode) {
+        referredByBanner.style.display = "block";
+        referredByBanner.textContent = "Referred by code: " + refState.referredByCode;
+      } else {
+        referredByBanner.style.display = "none";
+      }
+
+      const historyEl = document.getElementById("referralHistoryList");
+      if (!Array.isArray(refState.history) || refState.history.length === 0) {
+        historyEl.innerHTML = '<div class="meta-row">No referral bonuses earned yet. Share your code to start earning.</div>';
+      } else {
+        historyEl.innerHTML = refState.history
+          .map(
+            (item) =>
+              '<div class="refer-history-item">' +
+                '<div style="min-width:0;">' +
+                  '<div class="refer-history-title">' + escapeHtml(item.title || "Referral Bonus") + "</div>" +
+                  '<div class="refer-history-sub">' + escapeHtml(item.detail || "") + (item.createdAt ? " • " + escapeHtml(item.createdAt) : "") + "</div>" +
+                "</div>" +
+                '<div class="refer-history-amt">+' + formatPrice(item.amount || 0) + "</div>" +
+              "</div>"
+          )
+          .join("");
+      }
+
       let kycStore = {};
       try {
         kycStore = JSON.parse(localStorage.getItem("anStoreKyc") || "{}");
       } catch {
         kycStore = {};
       }
-
-      const savedKyc = kycStore[userKey];
+      const savedKyc = kycStore[identity.key];
       const badge = document.getElementById("kycStatusBadge");
-      const unlockedBox = document.getElementById("referUnlockedBox");
-      const codeEl = document.getElementById("myInviteCode");
-      const generatedCode = "AN-" + String(Math.abs(userKey.split("").reduce((a, c) => a + c.charCodeAt(0), 0))).slice(-4) + "-EARN";
-
-      codeEl.textContent = generatedCode;
-
-      function applyVerifiedState() {
-        badge.textContent = "Verified";
-        unlockedBox.classList.add("active");
-      }
-
       if (savedKyc && savedKyc.nid) {
         document.getElementById("nidNumber").value = savedKyc.nid;
         document.getElementById("kycFullName").value = savedKyc.fullName || "";
         document.getElementById("kycDob").value = savedKyc.dob || "";
-        applyVerifiedState();
+        badge.textContent = "Verified";
+      } else {
+        badge.textContent = "Pending";
       }
+    }
 
-      document.getElementById("kycForm").addEventListener("submit", (e) => {
+    document.addEventListener("DOMContentLoaded", () => {
+      renderReferralDashboard();
+
+      document.getElementById("copyCodeBtn")?.addEventListener("click", () => {
+        const code = document.getElementById("myInviteCode")?.textContent || "";
+        copyStringToClipboard(code, "Copied referral code: " + code);
+      });
+
+      document.getElementById("copyLinkBtn")?.addEventListener("click", () => {
+        const link = document.getElementById("myInviteLink")?.value || "";
+        copyStringToClipboard(link, "Copied referral link");
+      });
+
+      document.getElementById("kycForm")?.addEventListener("submit", (e) => {
         e.preventDefault();
-        kycStore[userKey] = {
+        const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
+        if (!identity.key) return;
+
+        let kycStore = {};
+        try {
+          kycStore = JSON.parse(localStorage.getItem("anStoreKyc") || "{}");
+        } catch {
+          kycStore = {};
+        }
+
+        kycStore[identity.key] = {
           nid: document.getElementById("nidNumber").value.trim(),
           fullName: document.getElementById("kycFullName").value.trim(),
           dob: document.getElementById("kycDob").value
         };
         localStorage.setItem("anStoreKyc", JSON.stringify(kycStore));
-        applyVerifiedState();
-        showToast("NID & KYC verified! Referral unlocked.");
-      });
-
-      document.getElementById("copyInviteBtn").addEventListener("click", () => {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(generatedCode).catch(() => {});
-        }
-        showToast("Copied referral code: " + generatedCode);
+        document.getElementById("kycStatusBadge").textContent = "Verified";
+        showToast("NID & KYC details saved.");
       });
     });
+
+    window.addEventListener("an:referral-updated", renderReferralDashboard);
+    window.addEventListener("an:session-changed", renderReferralDashboard);
   </script>
 </body>
 </html>
