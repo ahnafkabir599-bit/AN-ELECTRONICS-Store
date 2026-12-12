@@ -5,6 +5,11 @@
   const DROPDOWN_CLASS = "an-search-suggest-dropdown";
   const ITEM_CLASS = "an-search-suggest-item";
 
+  function isHomePage() {
+    const file = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+    return file === "" || file === "index.html";
+  }
+
   function injectAutocompleteStyles() {
     if (document.getElementById("anSearchAutocompleteStyles")) return;
     const style = document.createElement("style");
@@ -20,7 +25,7 @@
         top: calc(100% + 6px);
         left: 0;
         right: 0;
-        z-index: 9999;
+        z-index: 900;
         max-height: 240px;
         overflow-y: auto;
         border-radius: 12px;
@@ -133,11 +138,6 @@
       return;
     }
 
-    if (form && typeof form.requestSubmit === "function") {
-      form.requestSubmit();
-      return;
-    }
-
     const target = cleanQuery
       ? "catalog-results.html?q=" + encodeURIComponent(cleanQuery)
       : "catalog-results.html";
@@ -171,7 +171,11 @@
 
       btn.addEventListener("click", () => {
         closeDropdown(dropdown);
-        triggerSearchWithQuery(form, input, prod.name);
+        if (typeof window.openProductDetailsPage === "function") {
+          window.openProductDetailsPage(prod);
+        } else {
+          triggerSearchWithQuery(form, input, prod.name);
+        }
       });
 
       dropdown.appendChild(btn);
@@ -182,6 +186,7 @@
 
   function bindSearchForm(form) {
     if (!form || form.dataset.anAutocompleteBound === "true") return;
+    if (isHomePage() && form.id === "homeSearchForm") return;
     const input = form.querySelector(
       "input[name='q'], input[type='search'], input[type='text']"
     );
@@ -261,4 +266,3 @@
     });
   });
 })();
- 
