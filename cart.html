@@ -50,6 +50,9 @@
       color: var(--text);
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
     }
 
@@ -69,7 +72,6 @@
       border: 1px solid rgba(248, 113, 113, 0.35);
       background: rgba(239, 68, 68, 0.12);
       color: #fecaca;
-      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
@@ -134,6 +136,16 @@
   <script src="js/firebase-init.js?v=49"></script>
   <script src="js/layout-shell.js?v=49"></script>
   <script>
+    let cachedCloudMap = null;
+    let renderToken = 0;
+
+    const CART_SVG = {
+      bolt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      minus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      plus: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+      close: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+    };
+
     function resolveCartItemImage(item, cloudMap = {}) {
       if (item.imageUrl) return item.imageUrl;
       const key = String(item.docId || item.id || item.name || "");
@@ -143,15 +155,13 @@
       return "";
     }
 
-    async function renderCartPage() {
+    function paintCartRows(cart, cloudMap = {}, token = renderToken) {
+      if (token !== renderToken) return;
       const listEl = document.getElementById("cartItemsList");
       const barEl = document.getElementById("cartCheckoutBar");
       const itemsCountEl = document.getElementById("cartTotalItemsText");
       const subEl = document.getElementById("cartSubtotalText");
-      const cart = typeof getCart === "function" ? getCart() : [];
-
-      if (typeof updateCartBadge === "function") updateCartBadge(false);
-      if (window.updateShellCartBadge) window.updateShellCartBadge();
+      if (!listEl || !barEl || !itemsCountEl || !subEl) return;
 
       if (!Array.isArray(cart) || cart.length === 0) {
         listEl.innerHTML = '<div class="meta-row">Your cart is empty.</div>';
@@ -159,30 +169,15 @@
         return;
       }
 
-      const cloudMap = {};
-      if (typeof fetchCloudProducts === "function") {
-        try {
-          const cloudProducts = await fetchCloudProducts();
-          if (Array.isArray(cloudProducts)) {
-            cloudProducts.forEach((p) => {
-              const cover = (Array.isArray(p.images) && p.images[0]) || p.imageUrl || "";
-              if (!cover) return;
-              if (p.docId) cloudMap[String(p.docId)] = cover;
-              if (p.id !== undefined) cloudMap[String(p.id)] = cover;
-              if (p.name) cloudMap[String(p.name)] = cover;
-            });
-          }
-        } catch {}
-      }
-
-      listEl.innerHTML = "";
+      const fragment = document.createDocumentFragment();
       let subtotal = 0;
       let totalItems = 0;
 
       cart.forEach((item, idx) => {
         const qty = Math.max(1, Number(item.qty || 1));
         const maxAllowed = Math.max(1, Number(item.maxQty || 99));
-        const lineTotal = Number(item.price || 0) * qty;
+        const unitPrice = Number(item.price || 0);
+        const lineTotal = unitPrice * qty;
         subtotal += lineTotal;
         totalItems += qty;
 
@@ -192,21 +187,21 @@
         const imgSrc = resolveCartItemImage(item, cloudMap);
         const photoHtml = imgSrc
           ? '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="cart-photo-thumb" loading="lazy" />'
-          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--muted);">' + escapeHtml(item.icon || "⚡") + "</div>";
+          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; color:var(--muted);">' + CART_SVG.bolt + "</div>";
 
         row.innerHTML =
           '<div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">' +
             photoHtml +
             '<div style="min-width:0;">' +
               '<div style="font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.name) + "</div>" +
-              '<div class="meta-row" style="font-size:12px;">' + formatPrice(item.price) + " × " + qty + " = " + formatPrice(lineTotal) + "</div>" +
+              '<div class="meta-row" style="font-size:12px;">' + formatPrice(unitPrice) + " × " + qty + " = " + formatPrice(lineTotal) + "</div>" +
             "</div>" +
           "</div>" +
           '<div class="cart-qty-controls">' +
-            '<button type="button" class="cart-qty-btn" data-act="dec" aria-label="Decrease quantity">−</button>' +
+            '<button type="button" class="cart-qty-btn" data-act="dec" aria-label="Decrease quantity">' + CART_SVG.minus + "</button>" +
             '<span style="font-size:13px; font-weight:700; min-width:18px; text-align:center;">' + qty + "</span>" +
-            '<button type="button" class="cart-qty-btn" data-act="inc" aria-label="Increase quantity"' + (qty >= maxAllowed ? " disabled" : "") + ">+</button>" +
-            '<button type="button" class="cart-remove-btn" data-act="rem" aria-label="Remove item">×</button>" +
+            '<button type="button" class="cart-qty-btn" data-act="inc" aria-label="Increase quantity"' + (qty >= maxAllowed ? " disabled" : "") + ">" + CART_SVG.plus + "</button>" +
+            '<button type="button" class="cart-remove-btn" data-act="rem" aria-label="Remove item">' + CART_SVG.close + "</button>" +
           "</div>";
 
         row.querySelector('[data-act="dec"]').addEventListener("click", () => {
@@ -217,7 +212,6 @@
             nextCart[idx] = { ...nextCart[idx], qty: qty - 1 };
           }
           saveCart(nextCart);
-          renderCartPage();
         });
 
         row.querySelector('[data-act="inc"]').addEventListener("click", () => {
@@ -225,7 +219,6 @@
           if (qty < maxAllowed) {
             nextCart[idx] = { ...nextCart[idx], qty: qty + 1 };
             saveCart(nextCart);
-            renderCartPage();
           } else {
             showToast("Maximum stock reached.");
           }
@@ -236,15 +229,45 @@
           nextCart.splice(idx, 1);
           saveCart(nextCart);
           showToast((item.name || "Item") + " removed from cart");
-          renderCartPage();
         });
 
-        listEl.appendChild(row);
+        fragment.appendChild(row);
       });
 
+      listEl.innerHTML = "";
+      listEl.appendChild(fragment);
       itemsCountEl.textContent = String(totalItems);
       subEl.textContent = formatPrice(subtotal);
       barEl.style.display = "block";
+    }
+
+    async function renderCartPage() {
+      const token = ++renderToken;
+      const cart = typeof getCart === "function" ? getCart() : [];
+
+      if (typeof updateCartBadge === "function") updateCartBadge(false);
+      if (window.updateShellCartBadge) window.updateShellCartBadge();
+
+      paintCartRows(cart, cachedCloudMap || {}, token);
+
+      if (!cachedCloudMap && Array.isArray(cart) && cart.length > 0 && typeof fetchCloudProducts === "function") {
+        try {
+          const cloudProducts = await fetchCloudProducts();
+          if (token !== renderToken) return;
+          const map = {};
+          if (Array.isArray(cloudProducts)) {
+            cloudProducts.forEach((p) => {
+              const cover = (Array.isArray(p.images) && p.images[0]) || p.imageUrl || "";
+              if (!cover) return;
+              if (p.docId) map[String(p.docId)] = cover;
+              if (p.id !== undefined) map[String(p.id)] = cover;
+              if (p.name) map[String(p.name)] = cover;
+            });
+          }
+          cachedCloudMap = map;
+          paintCartRows(typeof getCart === "function" ? getCart() : cart, cachedCloudMap, token);
+        } catch {}
+      }
     }
 
     document.addEventListener("DOMContentLoaded", renderCartPage);
