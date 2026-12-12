@@ -49,9 +49,32 @@
     }
     try {
       const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-      return Boolean(session && session.loggedIn === true);
+      return Boolean(session && session.loggedIn === true && (session.email || session.uid || session.userId));
     } catch {
       return false;
+    }
+  }
+
+  function hasAnyRegisteredAccountNow() {
+    if (typeof window.hasRegisteredAccount === "function") {
+      try {
+        return Boolean(window.hasRegisteredAccount());
+      } catch {}
+    }
+    try {
+      const users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]");
+      return Array.isArray(users) && users.length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  function redirectUnauthenticatedVisitorToRegistration() {
+    const targetPage = hasAnyRegisteredAccountNow() ? "login.html" : "register.html";
+    try {
+      window.location.replace(targetPage);
+    } catch {
+      window.location.href = targetPage;
     }
   }
 
@@ -246,7 +269,8 @@
     home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>',
     chats: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
     notifications: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
+    cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+    gift: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>'
   };
 
   const DEFAULT_AI_GREETING = {
@@ -385,9 +409,9 @@
         justify-content: center;
         cursor: pointer;
         padding: 0;
-      }
+    }
 
-      .an-menu-btn:hover {
+          .an-menu-btn:hover {
         border-color: #7dd3fc;
         color: #ffffff;
       }
@@ -461,7 +485,7 @@
         gap: 4px;
       }
 
-            .an-bottom-icon {
+      .an-bottom-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -561,6 +585,12 @@
       .an-drawer-link:hover {
         border-color: #38bdf8;
         color: #bae6fd;
+      }
+
+      .an-drawer-link-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
       }
     `;
     document.head.appendChild(style);
@@ -798,7 +828,8 @@
         "</form>" +
       "</div>";
 
-    document.body.appendChild(backdrop);
+
+      document.body.appendChild(backdrop);
 
     document.getElementById("anAiChatCloseBtn")?.addEventListener("click", closeAiChatDrawer);
     backdrop.addEventListener("click", (e) => {
@@ -892,7 +923,7 @@
           "</div>" +
           '<a href="profile.html" class="an-drawer-link"><span>Profile</span>' + SVG_ICONS.arrowRight + "</a>" +
           '<a href="orders.html" class="an-drawer-link"><span>Orders</span>' + SVG_ICONS.arrowRight + "</a>" +
-          '<a href="refer-earn.html" class="an-drawer-link"><span>Refer &amp; Earn</span>' + SVG_ICONS.arrowRight + "</a>" +
+          '<a href="refer.html" id="anDrawerReferLink" class="an-drawer-link"><span class="an-drawer-link-left">' + SVG_ICONS.gift + "<span>Refer &amp; Earn</span></span>" + SVG_ICONS.arrowRight + "</a>" +
           '<a href="customer-service.html" class="an-drawer-link"><span>Customer Service</span>' + SVG_ICONS.arrowRight + "</a>" +
           '<a href="contact-us.html" class="an-drawer-link"><span>Contact Us</span>' + SVG_ICONS.arrowRight + "</a>";
 
@@ -901,21 +932,47 @@
 
         const openBtn = document.getElementById("anOpenMenuBtn");
         const closeBtn = document.getElementById("anCloseMenuBtn");
+        const referLink = document.getElementById("anDrawerReferLink");
+
         const openDrawer = () => {
+          if (isCurrentHomePage() && !isLoggedInNow()) {
+            drawer.classList.remove("open");
+            backdrop.classList.remove("open");
+            redirectUnauthenticatedVisitorToRegistration();
+            return;
+          }
           drawer.classList.add("open");
           backdrop.classList.add("open");
         };
+
         const closeDrawer = () => {
           drawer.classList.remove("open");
           backdrop.classList.remove("open");
         };
 
-        if (openBtn) openBtn.addEventListener("click", openDrawer);
+        if (openBtn) {
+          openBtn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            openDrawer();
+          });
+        }
         if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
         backdrop.addEventListener("click", closeDrawer);
+
+        if (referLink) {
+          referLink.addEventListener("click", (ev) => {
+            if (!isLoggedInNow()) {
+              ev.preventDefault();
+              closeDrawer();
+              redirectUnauthenticatedVisitorToRegistration();
+              return;
+            }
+            closeDrawer();
+          });
+        }
       }
 
-          mountAiChatDrawer();
+      mountAiChatDrawer();
 
       if (!document.querySelector("nav.an-fixed-bottom-nav")) {
         const activeTab = getActiveBottomTab();
