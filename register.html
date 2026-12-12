@@ -51,6 +51,13 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .reg-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+    }
+
     .reg-sub {
       font-size: 12px;
       color: var(--muted);
@@ -134,7 +141,10 @@
     <section class="reg-card">
       <div class="reg-top-bar">
         <h1 class="reg-title">Create Account</h1>
-        <a href="index.html" class="view-all" style="font-size:12px;">← Home</a>
+        <a href="index.html" class="view-all reg-home-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          <span>Home</span>
+        </a>
       </div>
       <p class="reg-sub">Fill in your details to register. Your delivery address will be saved to your profile.</p>
 
@@ -159,6 +169,11 @@
         <div class="field">
           <label for="regAddress">Address</label>
           <textarea id="regAddress" class="reg-address-box" rows="1" placeholder="Enter your full delivery address"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="regReferralCode">Referral Code (Optional)</label>
+          <input type="text" id="regReferralCode" placeholder="e.g. AN-4821-XK" autocomplete="off" style="text-transform:uppercase;" />
         </div>
 
         <div class="field">
@@ -244,6 +259,14 @@
       const form = document.getElementById("registerForm");
       const errorBox = document.getElementById("regErrorMsg");
       const addressInput = document.getElementById("regAddress");
+      const referralInput = document.getElementById("regReferralCode");
+
+      if (referralInput && typeof getPendingReferralCode === "function") {
+        const pendingCode = getPendingReferralCode();
+        if (pendingCode && !referralInput.value) {
+          referralInput.value = pendingCode;
+        }
+      }
 
       if (addressInput) {
         addressInput.addEventListener("input", () => {
@@ -270,6 +293,7 @@
         const phone = document.getElementById("regPhone").value.trim();
         const rawAddress = addressInput ? addressInput.value : "";
         const address = clampToMaxWords(rawAddress, MAX_ADDRESS_WORDS).trim();
+        const referralCodeRaw = referralInput ? referralInput.value.trim() : "";
         const password = document.getElementById("regPassword").value;
         const retypePassword = document.getElementById("regRetypePassword").value;
 
@@ -326,12 +350,36 @@
         localStorage.setItem("anStoreProfile", JSON.stringify({ uid, name, email, phone, address }));
         localStorage.removeItem("anProfileAddress");
 
+        if (typeof ensureUserReferralCode === "function") {
+          ensureUserReferralCode(email);
+        }
+        if (typeof applyReferralOnRegistration === "function") {
+          applyReferralOnRegistration(email, referralCodeRaw);
+        }
+
+        if (typeof setActiveSession === "function") {
+          setActiveSession({
+            uid,
+            name,
+            email,
+            phone,
+            address,
+            loggedIn: true,
+            loginAtMs: Date.now()
+          });
+        } else {
+          localStorage.setItem(
+            "anStoreSession",
+            JSON.stringify({ uid, name, email, phone, address, loggedIn: true, loginAtMs: Date.now() })
+          );
+        }
+
         sessionStorage.setItem("anRegisteredEmail", email);
         sessionStorage.setItem("anRegistrationSuccess", "true");
 
-        showToast("Registration successful. Redirecting to Sign In...");
+        showToast("Registration successful. Welcome to AN ELECTRONICS.");
         setTimeout(() => {
-          window.location.replace("login.html");
+          window.location.replace("index.html");
         }, 450);
       });
     });
