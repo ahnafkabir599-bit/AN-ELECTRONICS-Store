@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Notifications — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=47" />
+  <link rel="stylesheet" href="css/style.css?v=48" />
   <style>
     @keyframes notifCardRise {
       0% { opacity: 0; transform: translateY(10px); }
@@ -87,9 +87,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=47"></script>
-  <script src="js/firebase-init.js?v=47"></script>
-  <script src="js/layout-shell.js?v=47"></script>
+  <script src="js/products.js?v=48"></script>
+  <script src="js/firebase-init.js?v=48"></script>
+  <script src="js/layout-shell.js?v=48"></script>
   <script>
     function buildPersonalOrderNotifications(orders, identity, existingById) {
       if (!Array.isArray(orders) || !identity || !identity.key) return [];
@@ -120,7 +120,23 @@
         });
     }
 
-    function attachSwipeToNotifCard(cardEl, entry, allItems, identityKey) {
+    function deleteNotificationById(notifId, identityKey) {
+      const targetId = String(notifId);
+      const currentStored = typeof getUserNotifications === "function" ? getUserNotifications(identityKey) : [];
+      const nextStored = currentStored.filter((it) => String(it.id) !== targetId);
+      if (typeof saveUserNotifications === "function") {
+        saveUserNotifications(nextStored, identityKey);
+      }
+
+      try {
+        const dismissedKey = "anDismissedNotifIds__" + encodeURIComponent(String(identityKey || "").toLowerCase());
+        const existingDismissed = JSON.parse(localStorage.getItem(dismissedKey) || "[]");
+        const nextDismissed = Array.from(new Set((Array.isArray(existingDismissed) ? existingDismissed : []).concat(targetId)));
+        localStorage.setItem(dismissedKey, JSON.stringify(nextDismissed));
+      } catch {}
+    }
+
+    function attachSwipeToNotifCard(cardEl, entry, identityKey) {
       let startX = 0;
       let currentX = 0;
       let dragging = false;
@@ -140,26 +156,23 @@
         const dx = currentX - startX;
         if (Math.abs(dx) > 6) dragged = true;
         cardEl.style.transform = "translateX(" + dx + "px)";
-        cardEl.style.opacity = String(Math.max(0.25, 1 - Math.abs(dx) / 220));
+        cardEl.style.opacity = String(Math.max(0.2, 1 - Math.abs(dx) / 180));
       };
 
       const onEnd = () => {
         if (!dragging) return;
         dragging = false;
         const dx = currentX - startX;
-        cardEl.style.transition = "transform 0.22s ease, opacity 0.22s ease";
+        cardEl.style.transition = "transform 0.2s ease, opacity 0.2s ease";
 
-        if (Math.abs(dx) >= 85) {
-          const outX = dx >= 0 ? 320 : -320;
+        if (Math.abs(dx) >= 70) {
+          const outX = dx >= 0 ? 340 : -340;
           cardEl.style.transform = "translateX(" + outX + "px)";
           cardEl.style.opacity = "0";
           setTimeout(() => {
-            const remaining = allItems.filter((it) => String(it.id) !== String(entry.id));
-            if (typeof saveUserNotifications === "function") {
-              saveUserNotifications(remaining, identityKey);
-            }
+            deleteNotificationById(entry.id, identityKey);
             renderPersonalNotifications();
-          }, 200);
+          }, 180);
         } else {
           cardEl.style.transform = "translateX(0)";
           cardEl.style.opacity = "1";
@@ -191,13 +204,9 @@
 
       cardEl.addEventListener("click", async () => {
         if (dragged) return;
-        if (!entry.read) {
-          const updated = allItems.map((it) =>
-            String(it.id) === String(entry.id) ? { ...it, read: true } : it
-          );
-          if (typeof saveUserNotifications === "function") {
-            saveUserNotifications(updated, identityKey);
-          }
+        if (!entry.read && typeof markUserNotificationRead === "function") {
+          markUserNotificationRead(entry.id, identityKey);
+          renderPersonalNotifications();
         }
         if (entry.type === "wishlist_available" && typeof window.anOpenWishlistNotificationProduct === "function") {
           await window.anOpenWishlistNotificationProduct(entry);
@@ -235,10 +244,18 @@
         subtitleEl.textContent = "Account: " + (identity.email || identity.key);
       }
 
+      let dismissedSet = new Set();
+      try {
+        const dismissedKey = "anDismissedNotifIds__" + encodeURIComponent(String(identity.key).toLowerCase());
+        const arr = JSON.parse(localStorage.getItem(dismissedKey) || "[]");
+        if (Array.isArray(arr)) dismissedSet = new Set(arr.map(String));
+      } catch {}
+
       const storedNotifs = typeof getUserNotifications === "function" ? getUserNotifications(identity.key) : [];
       const mergedMap = new Map();
 
       storedNotifs.forEach((n) => {
+        if (dismissedSet.has(String(n.id))) return;
         if (typeof notificationBelongsToUser === "function" && !notificationBelongsToUser(n, identity)) {
           return;
         }
@@ -264,6 +281,7 @@
 
       const orderNotifs = buildPersonalOrderNotifications(userOrders, identity, mergedMap);
       orderNotifs.forEach((on) => {
+        if (dismissedSet.has(String(on.id))) return;
         if (!mergedMap.has(String(on.id))) {
           mergedMap.set(String(on.id), on);
         }
@@ -308,7 +326,7 @@
             ? '<div class="meta-row" style="font-size:11px; margin-top:6px;">' + escapeHtml(entry.createdAt) + "</div>"
             : "");
 
-        attachSwipeToNotifCard(card, entry, items, identity.key);
+        attachSwipeToNotifCard(card, entry, identity.key);
         feedEl.appendChild(card);
       });
     }
