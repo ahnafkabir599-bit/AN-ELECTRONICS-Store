@@ -57,6 +57,7 @@ function getCurrentUserIdentity() {
 }
 
 function openProductDetailsPage(item) {
+  if (!item) return;
   try {
     sessionStorage.setItem("anSelectedProduct", JSON.stringify(item));
   } catch {}
@@ -140,13 +141,16 @@ async function addCloudProduct(productData) {
     : [];
   const docRef = await db.collection("products").add({
     name: String(productData.name || "").trim(),
+    catalogId: String(productData.catalogId || "").trim(),
+    catalogName: String(productData.catalogName || productData.catalog || "").trim(),
     images,
     imageUrl: images[0] || "",
     price: Number(productData.price || 0),
     oldPrice: Number(productData.oldPrice || 0),
     quantity: Math.max(0, Math.floor(Number(productData.quantity ?? 0))),
     desc: String(productData.desc || "").trim(),
-    createdAtMs: Date.now()
+    createdAtMs: Date.now(),
+    updatedAtMs: Date.now()
   });
   return docRef.id;
 }
@@ -158,6 +162,8 @@ async function updateCloudProduct(docId, productData) {
     : [];
   await db.collection("products").doc(String(docId)).update({
     name: String(productData.name || "").trim(),
+    catalogId: String(productData.catalogId || "").trim(),
+    catalogName: String(productData.catalogName || productData.catalog || "").trim(),
     images,
     imageUrl: images[0] || "",
     price: Number(productData.price || 0),
@@ -176,16 +182,22 @@ async function fetchCloudProducts() {
     const list = snap.docs.map((doc) => {
       const data = doc.data() || {};
       const images = normalizeProductImages(data);
+      const createdAtMs = Number(data.createdAtMs || 0);
+      const updatedAtMs = Number(data.updatedAtMs || createdAtMs || 0);
       return {
         id: Number(data.numericId || stableNumericIdFromDocId(doc.id)),
         docId: doc.id,
         name: data.name || "Product",
+        catalogId: String(data.catalogId || "").trim(),
+        catalogName: String(data.catalogName || data.catalog || "").trim(),
         images,
         imageUrl: images[0] || "",
         price: Number(data.price || 0),
         oldPrice: Number(data.oldPrice || 0),
         quantity: Math.max(0, Math.floor(Number(data.quantity ?? 0))),
-        desc: data.desc || ""
+        desc: data.desc || "",
+        createdAtMs,
+        updatedAtMs
       };
     });
     window.CLOUD_PRODUCTS = list;
@@ -209,7 +221,10 @@ async function decrementProductQuantities(items) {
       if (snap.exists) {
         const curQty = Math.max(0, Math.floor(Number(snap.data().quantity ?? 0)));
         const bought = Math.max(1, Math.floor(Number(item.qty || 1)));
-        await ref.update({ quantity: Math.max(0, curQty - bought) });
+        await ref.update({
+          quantity: Math.max(0, curQty - bought),
+          updatedAtMs: Date.now()
+        });
       }
     } catch (err) {
       console.warn("Stock update warning:", err);
@@ -353,27 +368,26 @@ async function saveCloudOrder(orderObj) {
     updatedAtMs: Date.now()
   };
 
-  if (typeof window.createUserOrder === "function") {
-    const existing = getLocalOrders().filter((o) => String(o.orderId) !== String(normalized.orderId));
-    existing.unshift(normalized);
-    saveLocalOrders(existing);
-    if (typeof window.pushUserNotification === "function") {
-      window.pushUserNotification(
-        {
-          id: "ord_placed_" + String(normalized.orderId),
-          title: "Order Placed (" + normalized.orderId + ")",
-          message:
-            "Your order of " +
-            (typeof formatPrice === "function" ? formatPrice(normalized.totalAmount || 0) : normalized.totalAmount) +
-            " is now " +
-            (normalized.status || normalized.stage || "pending") +
-            ".",
-          type: "order",
-          orderId: String(normalized.orderId)
-        },
-        user.key
-      );
-    }
+  const existing = getLocalOrders().filter((o) => String(o.orderId) !== String(normalized.orderId));
+  existing.unshift(normalized);
+  saveLocalOrders(existing);
+
+  if (typeof window.pushUserNotification === "function") {
+    window.pushUserNotification(
+      {
+        id: "ord_placed_" + String(normalized.orderId),
+        title: "Order Placed (" + normalized.orderId + ")",
+        message:
+          "Your order of " +
+          (typeof formatPrice === "function" ? formatPrice(normalized.totalAmount || 0) : normalized.totalAmount) +
+          " is now " +
+          (normalized.status || normalized.stage || "pending") +
+          ".",
+        type: "order",
+        orderId: String(normalized.orderId)
+      },
+      user.key
+    );
   }
 
   if (firebaseReady && db) {
@@ -517,4 +531,5 @@ async function sendCloudChatMessage({ customerEmail, customerName, sender, messa
     createdAtMs: Date.now()
   });
   return true;
-}
+        }
+    
