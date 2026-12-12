@@ -1,16 +1,24 @@
 (function () {
   const isAdminPage = /(?:^|\/)admin\.html(?:$|\?)/i.test(window.location.pathname);
 
-  // Optional: set to your backend AI endpoint (e.g. "/api/ai-chat") for live LLM responses.
-  // Leaves empty by default so it uses instant local store/order/review assistance out of the box.
   const AI_CHAT_ENDPOINT = "";
 
   const ACTIVE_ORDER_KEY = "anActiveOrderSession";
   const COMPLETED_ORDER_KEY = "anCompletedOrderSession";
+  const APP_SUBPAGE_DEPTH_KEY = "anAppSubpageDepth";
+  const HOME_EXIT_GUARD_KEY = "anHomeExitGuardActive";
+
+  let homeBackPressCount = 0;
+  let homeBackResetTimer = null;
 
   function getPageFileName() {
     const raw = (window.location.pathname || "").split("/").pop() || "index.html";
     return raw.split("?")[0].split("#")[0].toLowerCase();
+  }
+
+  function isCurrentHomePage() {
+    const page = getPageFileName();
+    return page === "" || page === "index.html";
   }
 
   function isAuthPage() {
@@ -49,6 +57,8 @@
 
   function replaceWithHome() {
     try {
+      sessionStorage.setItem(APP_SUBPAGE_DEPTH_KEY, "0");
+      sessionStorage.setItem(HOME_EXIT_GUARD_KEY, "1");
       window.location.replace("index.html");
     } catch {
       window.location.href = "index.html";
@@ -97,6 +107,88 @@
     }
   }
 
+  function trackPageNavigationState() {
+    try {
+      if (isCurrentHomePage()) {
+        const prevDepth = Number(sessionStorage.getItem(APP_SUBPAGE_DEPTH_KEY) || "0");
+        if (prevDepth > 0) {
+          sessionStorage.setItem(HOME_EXIT_GUARD_KEY, "1");
+        }
+        sessionStorage.setItem(APP_SUBPAGE_DEPTH_KEY, "0");
+      } else {
+        const curDepth = Number(sessionStorage.getItem(APP_SUBPAGE_DEPTH_KEY) || "0");
+        sessionStorage.setItem(APP_SUBPAGE_DEPTH_KEY, String(Math.max(1, curDepth + 1)));
+      }
+    } catch {}
+  }
+
+  function showBackExitToast(message) {
+    if (typeof window.showToast === "function") {
+      window.showToast(message);
+      return;
+    }
+    const existing = document.getElementById("anBackExitToast");
+    if (existing) existing.remove();
+    const toast = document.createElement("div");
+    toast.id = "anBackExitToast";
+    toast.className = "toast";
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 1800);
+  }
+
+  function armHomeThreeStepExitGuard() {
+    if (!isCurrentHomePage() || isAdminPage) return;
+    let guardActive = false;
+    try {
+      guardActive = sessionStorage.getItem(HOME_EXIT_GUARD_KEY) === "1";
+    } catch {}
+    if (!guardActive) return;
+
+    try {
+      history.pushState({ anHomeGuard: true, step: Date.now() }, "", window.location.href);
+    } catch {}
+  }
+
+  function handleHomePopState() {
+    if (!isCurrentHomePage() || isAdminPage) return;
+    let guardActive = false;
+    try {
+      guardActive = sessionStorage.getItem(HOME_EXIT_GUARD_KEY) === "1";
+    } catch {}
+    if (!guardActive) return;
+
+    homeBackPressCount += 1;
+    if (homeBackResetTimer) clearTimeout(homeBackResetTimer);
+    homeBackResetTimer = setTimeout(() => {
+      homeBackPressCount = 0;
+    }, 3500);
+
+    if (homeBackPressCount === 1) {
+      try {
+        history.pushState({ anHomeGuard: true, step: Date.now() }, "", window.location.href);
+      } catch {}
+      showBackExitToast("Press back again to exit (2 left)");
+      return;
+    }
+
+    if (homeBackPressCount === 2) {
+      try {
+        history.pushState({ anHomeGuard: true, step: Date.now() }, "", window.location.href);
+      } catch {}
+      showBackExitToast("Press back once more to exit");
+      return;
+    }
+
+    try {
+      sessionStorage.removeItem(HOME_EXIT_GUARD_KEY);
+    } catch {}
+    homeBackPressCount = 0;
+    try {
+      history.go(-2);
+    } catch {}
+  }
+
   function enforceRouteGuards() {
     if (isAuthPage() && isLoggedInNow()) {
       replaceWithHome();
@@ -140,6 +232,7 @@
   }
 
   enforceRouteGuards();
+  trackPageNavigationState();
 
   window.anReplaceWithHome = replaceWithHome;
   window.anSetActiveOrderSession = setActiveOrderSession;
@@ -165,7 +258,8 @@
   let isAiThinking = false;
   let lastRenderedUserKey = "";
 
-  function resetAiConversationForSession() {
+
+   function resetAiConversationForSession() {
     const currentKey =
       typeof window.getCurrentUserIdentity === "function"
         ? window.getCurrentUserIdentity().key
@@ -318,8 +412,7 @@
         text-decoration: none;
         user-select: none;
         display: block;
-}
-
+      }
 
       .an-fixed-bottom-nav {
         position: fixed;
@@ -470,7 +563,7 @@
     document.head.appendChild(style);
   }
 
-  function getActiveBottomTab() {
+   function getActiveBottomTab() {
     const p = window.location.pathname.toLowerCase();
     if (p.endsWith("customer-service.html")) return "chats";
     if (p.endsWith("notifications.html") || p.endsWith("alerts-feed.html")) return "notifications";
@@ -593,7 +686,7 @@
     return "I can help with your account's order status, product reviews, store items, or point you to Customer Service. What would you like to know?";
   }
 
-   async function handleAiSend(text) {
+  async function handleAiSend(text) {
     const clean = String(text || "").trim();
     if (!clean || isAiThinking) return;
 
@@ -732,8 +825,12 @@
     injectGlobalShellStyles();
 
     document
-      .querySelectorAll("header.site-header, footer.site-footer, footer.site-bottom-dock")
+      .querySelectorAll("header.site-header, footer.site-bottom-dock")
       .forEach((el) => el.remove());
+
+    if (!isCurrentHomePage()) {
+      document.querySelectorAll("footer.site-footer").forEach((el) => el.remove());
+    }
 
     document.body.classList.add(isAdminPage ? "an-admin-shell" : "an-has-fixed-shell");
 
@@ -803,7 +900,7 @@
         backdrop.addEventListener("click", closeDrawer);
       }
 
-      mountAiChatDrawer();
+          mountAiChatDrawer();
 
       if (!document.querySelector("nav.an-fixed-bottom-nav")) {
         const activeTab = getActiveBottomTab();
@@ -840,6 +937,7 @@
           : "";
       updateShellCartBadge();
       updateShellNotificationBadge();
+      armHomeThreeStepExitGuard();
     }
 
     bindSafeBackLinks();
@@ -850,6 +948,8 @@
   window.openAnAiChat = openAiChatDrawer;
   window.closeAnAiChat = closeAiChatDrawer;
 
+  window.addEventListener("popstate", handleHomePopState);
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountUnifiedShell);
   } else {
@@ -858,6 +958,8 @@
 
   window.addEventListener("pageshow", () => {
     enforceRouteGuards();
+    trackPageNavigationState();
+    armHomeThreeStepExitGuard();
     resetAiConversationForSession();
     updateShellCartBadge();
     updateShellNotificationBadge();
