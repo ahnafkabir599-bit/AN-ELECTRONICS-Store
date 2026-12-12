@@ -3,97 +3,106 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <title>Shopping Cart — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=48" />
   <style>
-    .locked-address-box {
-      padding: 15px 16px;
-      border-radius: 13px;
-      background: var(--surface-elevated);
-      border: 1px solid rgba(56, 189, 248, 0.25);
-    }
-
-    .checkout-detail-row {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 8px 0;
-      border-bottom: 1px solid rgba(96, 165, 250, 0.12);
-    }
-
-    .checkout-detail-row:last-child {
-      border-bottom: none;
-    }
-
-    .checkout-detail-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-    }
-
-    .checkout-detail-value {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .option-grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .payment-option-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .choice-card-btn {
-      width: 100%;
-      text-align: left;
-      padding: 13px 14px;
-      border-radius: 13px;
+    .cart-photo-thumb {
+      width: 58px;
+      height: 58px;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      object-fit: cover;
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      cursor: pointer;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .cart-row-card {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-    }
-
-    .choice-card-btn.selected {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.15);
-    }
-
-    .total-summary-box {
-      margin-top: 16px;
-      padding: 15px 16px;
+      padding: 12px;
       border-radius: 14px;
-      background: rgba(14, 19, 31, 0.98);
-      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      transition: border-color 0.2s ease, transform 0.16s ease;
     }
 
-    .summary-line {
+    .cart-row-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .cart-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cart-qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .cart-qty-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .cart-qty-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .cart-remove-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fecaca;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 2px;
+    }
+
+    .cart-summary-box {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .cart-summary-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
       font-size: 13px;
-      color: #cbd5e1;
-      padding: 5px 0;
     }
 
-    .summary-line.grand-total {
-      margin-top: 8px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(96, 165, 250, 0.2);
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--text);
+    .cart-subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      margin-bottom: 12px;
+      border-top: 1px solid var(--border);
     }
   </style>
 </head>
@@ -101,187 +110,196 @@
   <main class="container">
     <section class="section">
       <div class="section-header">
-        <h1 class="section-title">Delivery Details</h1>
-        <a href="edit-profile.html" class="view-all">Edit Profile</a>
-      </div>
-      <div class="locked-address-box" id="lockedAddressBox"></div>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">Delivery Area &amp; Charge</h2>
-      <div class="option-grid-2" id="deliveryZoneList">
-        <button type="button" class="choice-card-btn" data-zone="Inside Dhaka" data-delivery="80">
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">Inside Dhaka</div>
-            <div class="meta-row">1–2 days</div>
-          </div>
-          <span style="color:var(--accent); font-weight:700;">৳80</span>
-        </button>
-
-        <button type="button" class="choice-card-btn" data-zone="Outside Dhaka" data-delivery="130">
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">Outside Dhaka</div>
-            <div class="meta-row">2–4 days</div>
-          </div>
-          <span style="color:var(--accent); font-weight:700;">৳130</span>
-        </button>
-      </div>
-    </section>
-
-    <section class="section">
-      <h2 class="section-title">Select Payment Method</h2>
-      <div class="payment-option-list" id="paymentOptionList">
-        <button type="button" class="choice-card-btn" data-method="bKash / Nagad" data-extra="0">
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">bKash / Nagad</div>
-            <div class="meta-row">Moves to Pending until Admin confirms payment</div>
-          </div>
-          <span style="color:var(--accent); font-weight:700;">৳0 Extra</span>
-        </button>
-
-        <button type="button" class="choice-card-btn" data-method="Cash on Delivery" data-extra="10">
-          <div>
-            <div style="font-weight:700; font-size:13.5px;">Cash on Delivery</div>
-            <div class="meta-row">Moves directly to To Ship</div>
-          </div>
-          <span style="color:var(--accent); font-weight:700;">+৳10</span>
-        </button>
+        <h1 class="section-title">Your Cart</h1>
+        <a href="index.html" data-nav-back class="view-all">Continue Shopping</a>
       </div>
 
-      <div class="total-summary-box">
-        <div class="summary-line"><span>Items Subtotal</span><span id="summarySubtotal">৳0</span></div>
-        <div class="summary-line"><span>Delivery Charge</span><span id="summaryDeliveryAmount">৳0</span></div>
-        <div class="summary-line"><span>Payment Charge</span><span id="summaryPaymentAmount">৳0</span></div>
-        <div class="summary-line grand-total"><span>Total Payable</span><span id="summaryTotalAmount" style="color:var(--accent);">৳0</span></div>
-        <button type="button" class="btn-primary" id="confirmOrderBtn" style="width:100%; margin-top:14px;">Confirm Order</button>
+      <div id="cartItemsList"></div>
+
+      <div class="cart-summary-box" id="cartCheckoutBar" style="display:none;">
+        <div class="cart-summary-row">
+          <span class="meta-row">Total Items</span>
+          <strong id="cartTotalItemsText">0</strong>
+        </div>
+        <div class="cart-subtotal-row">
+          <span style="font-size:14px; font-weight:700;">Subtotal</span>
+          <strong id="cartSubtotalText" style="font-size:17px; color:var(--accent);">৳0</strong>
+        </div>
+        <a href="order-checkout.html" class="btn-primary" style="display:block; text-align:center; width:100%;">Place Order</a>
       </div>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=48"></script>
+  <script src="js/firebase-init.js?v=48"></script>
+  <script src="js/layout-shell.js?v=48"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      if (!isUserAuthenticated()) {
-        sessionStorage.setItem("anReturnAfterAuth", "order-checkout.html");
-        window.location.replace("login.html");
-        return;
-      }
+    const SVG_REMOVE =
+      '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    const SVG_NO_IMG =
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>';
 
-      const cart = getCart();
+    function resolveCartItemImage(item, cloudMap = {}) {
+      if (item.imageUrl) return item.imageUrl;
+      const keys = [item.docId, item.id, item.name].map((v) => String(v || "")).filter(Boolean);
+      const sessionThumbs = typeof getSessionCartThumbs === "function" ? getSessionCartThumbs() : {};
+      for (const k of keys) {
+        if (sessionThumbs[k]) return sessionThumbs[k];
+      }
+      for (const k of keys) {
+        if (cloudMap[k] && cloudMap[k].image) return cloudMap[k].image;
+      }
+      return "";
+    }
+
+    function resolveCartItemStock(item, cloudMap = {}) {
+      const keys = [item.docId, item.id, item.name].map((v) => String(v || "")).filter(Boolean);
+      for (const k of keys) {
+        if (cloudMap[k] && typeof cloudMap[k].stock === "number") {
+          return Math.max(0, cloudMap[k].stock);
+        }
+      }
+      return Math.max(1, Number(item.maxQty || 99));
+    }
+
+    async function renderCartPage() {
+      const listEl = document.getElementById("cartItemsList");
+      const barEl = document.getElementById("cartCheckoutBar");
+      const itemsCountEl = document.getElementById("cartTotalItemsText");
+      const subEl = document.getElementById("cartSubtotalText");
+      let cart = getCart();
+
+      if (window.updateShellCartBadge) window.updateShellCartBadge();
+
       if (!Array.isArray(cart) || cart.length === 0) {
-        window.location.replace("cart.html");
+        listEl.innerHTML = '<div class="meta-row">Your cart is empty.</div>';
+        barEl.style.display = "none";
         return;
       }
 
-      try {
-        sessionStorage.removeItem("anCompletedOrderSession");
-      } catch {}
-
-      const profileInfo = getProfileDeliveryInfo();
-      const user = getCurrentUserIdentity();
-      document.getElementById("lockedAddressBox").innerHTML =
-        '<div class="checkout-detail-row"><span class="checkout-detail-label">Recipient Name</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.name) + "</span></div>" +
-        '<div class="checkout-detail-row"><span class="checkout-detail-label">Phone Number</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.phone) + "</span></div>" +
-        '<div class="checkout-detail-row"><span class="checkout-detail-label">Delivery Address</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.address) + "</span></div>";
-
-      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
-      let chosenZone = null;
-      let chosenPayment = null;
-
-      function updateTotals() {
-        const d = chosenZone ? chosenZone.charge : 0;
-        const p = chosenPayment ? chosenPayment.extraCharge : 0;
-        document.getElementById("summarySubtotal").textContent = formatPrice(subtotal);
-        document.getElementById("summaryDeliveryAmount").textContent = formatPrice(d);
-        document.getElementById("summaryPaymentAmount").textContent = formatPrice(p);
-        document.getElementById("summaryTotalAmount").textContent = formatPrice(subtotal + d + p);
+      const cloudMap = {};
+      if (typeof fetchCloudProducts === "function") {
+        try {
+          const cloudProducts = await fetchCloudProducts();
+          if (Array.isArray(cloudProducts)) {
+            cloudProducts.forEach((p) => {
+              const cover = (Array.isArray(p.images) && p.images[0]) || p.imageUrl || "";
+              const stock = Math.max(0, Math.floor(Number(p.quantity ?? p.maxQty ?? 99)));
+              const entry = { image: cover, stock };
+              if (p.docId) cloudMap[String(p.docId)] = entry;
+              if (p.id !== undefined) cloudMap[String(p.id)] = entry;
+              if (p.name) cloudMap[String(p.name)] = entry;
+            });
+          }
+        } catch {}
       }
 
-      document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((b) => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          chosenZone = { zone: btn.dataset.zone, charge: Number(btn.dataset.delivery || 0) };
-          updateTotals();
-        });
-      });
+      // Clamp quantities to latest stock if needed
+      let changedForStock = false;
+      cart = cart
+        .map((item) => {
+          const latestStock = resolveCartItemStock(item, cloudMap);
+          if (latestStock <= 0) {
+            changedForStock = true;
+            return null;
+          }
+          const clampedQty = Math.min(Math.max(1, Number(item.qty || 1)), latestStock);
+          if (clampedQty !== Number(item.qty || 1) || Number(item.maxQty || 0) !== latestStock) {
+            changedForStock = true;
+          }
+          return { ...item, qty: clampedQty, maxQty: latestStock };
+        })
+        .filter(Boolean);
 
-      document.querySelectorAll("#paymentOptionList .choice-card-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll("#paymentOptionList .choice-card-btn").forEach((b) => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          chosenPayment = { method: btn.dataset.method, extraCharge: Number(btn.dataset.extra || 0) };
-          updateTotals();
-        });
-      });
-
-      updateTotals();
-
-      document.getElementById("confirmOrderBtn").addEventListener("click", async () => {
-        if (!isUserAuthenticated() || !user.key) {
-          window.location.replace("login.html");
-          return;
-        }
-        if (!profileInfo.hasCompleteDeliveryInfo) {
-          showToast("Complete your Name, Phone, and Address on your profile first.");
-          return;
-        }
-        if (!chosenZone || !chosenPayment) {
-          showToast("Select delivery area and payment method.");
-          return;
-        }
-
-        const totalAmount = subtotal + chosenZone.charge + chosenPayment.extraCharge;
-        const ownerEmail = String(profileInfo.email || user.email || "").trim().toLowerCase();
-        const ownerUid = String(user.uid || ownerEmail || user.key).trim();
-
-        const draftOrder = {
-          orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
-          createdAt: new Date().toLocaleString(),
-          createdAtMs: Date.now(),
-          userId: ownerUid,
-          userEmail: ownerEmail,
-          customerEmail: ownerEmail,
-          deliveryZone: chosenZone.zone,
-          deliveryCharge: chosenZone.charge,
-          deliveryPlace: profileInfo.address,
-          recipientName: profileInfo.name,
-          recipientPhone: profileInfo.phone,
-          paymentMethod: chosenPayment.method,
-          extraCharge: chosenPayment.extraCharge,
-          subtotalAmount: subtotal,
-          totalAmount,
-          items: cart
-        };
-
-        if (typeof window.anSetActiveOrderSession === "function") {
-          window.anSetActiveOrderSession(draftOrder);
-        }
-
-        if (chosenPayment.method === "bKash / Nagad") {
-          sessionStorage.setItem("anPendingWalletOrder", JSON.stringify(draftOrder));
-          window.location.replace("wallet-verify.html");
-          return;
-        }
-
-        const codOrder = {
-          ...draftOrder,
-          stage: "to_ship",
-          status: "Confirmed — To Ship",
-          deliveryStatus: "Ready to Ship"
-        };
-
-        await saveCloudOrder(codOrder);
-        await decrementProductQuantities(cart);
-        sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
-        localStorage.removeItem("anElectronicsCart");
+      if (changedForStock) {
+        saveCart(cart);
         if (window.updateShellCartBadge) window.updateShellCartBadge();
-        window.location.replace("order-confirmed.html");
+      }
+
+      if (cart.length === 0) {
+        listEl.innerHTML = '<div class="meta-row">Your cart is empty.</div>';
+        barEl.style.display = "none";
+        return;
+      }
+
+      listEl.innerHTML = "";
+      let subtotal = 0;
+      let totalItems = 0;
+
+      cart.forEach((item, idx) => {
+        const qty = Math.max(1, Number(item.qty || 1));
+        const maxAllowed = Math.max(1, Number(item.maxQty || 99));
+        const lineTotal = Number(item.price || 0) * qty;
+        subtotal += lineTotal;
+        totalItems += qty;
+
+        const row = document.createElement("div");
+        row.className = "cart-row-card";
+
+        const imgSrc = resolveCartItemImage(item, cloudMap);
+        const photoHtml = imgSrc
+          ? '<img src="' + escapeHtml(imgSrc) + '" alt="' + escapeHtml(item.name) + '" class="cart-photo-thumb" loading="lazy" />'
+          : '<div class="cart-photo-thumb" style="display:flex; align-items:center; justify-content:center; color:var(--muted);">' + SVG_NO_IMG + "</div>";
+
+        row.innerHTML =
+          '<div style="display:flex; align-items:center; gap:10px; min-width:0; flex:1;">' +
+            photoHtml +
+            '<div style="min-width:0;">' +
+              '<div style="font-size:13.5px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(item.name) + "</div>" +
+              '<div class="meta-row" style="font-size:12px;">' + formatPrice(item.price) + " × " + qty + " = " + formatPrice(lineTotal) + "</div>" +
+            "</div>" +
+          "</div>" +
+          '<div class="cart-qty-controls">' +
+            '<button type="button" class="cart-qty-btn" data-act="dec" aria-label="Decrease quantity">−</button>' +
+            '<span style="font-size:13px; font-weight:700; min-width:18px; text-align:center;">' + qty + "</span>" +
+            '<button type="button" class="cart-qty-btn" data-act="inc" aria-label="Increase quantity"' + (qty >= maxAllowed ? " disabled" : "") + ">+</button>" +
+            '<button type="button" class="cart-remove-btn" data-act="rem" aria-label="Remove item">' + SVG_REMOVE + "</button>" +
+          "</div>";
+
+        row.querySelector('[data-act="dec"]').addEventListener("click", () => {
+          const nextCart = getCart().slice();
+          if (qty <= 1) {
+            nextCart.splice(idx, 1);
+          } else {
+            nextCart[idx] = { ...nextCart[idx], qty: qty - 1 };
+          }
+          saveCart(nextCart);
+          renderCartPage();
+        });
+
+        row.querySelector('[data-act="inc"]').addEventListener("click", () => {
+          const nextCart = getCart().slice();
+          if (qty < maxAllowed) {
+            nextCart[idx] = { ...nextCart[idx], qty: qty + 1 };
+            saveCart(nextCart);
+            renderCartPage();
+          } else {
+            showToast("Maximum stock reached.");
+          }
+        });
+
+        row.querySelector('[data-act="rem"]').addEventListener("click", () => {
+          const nextCart = getCart().slice();
+          nextCart.splice(idx, 1);
+          saveCart(nextCart);
+          showToast((item.name || "Item") + " removed from cart");
+          renderCartPage();
+        });
+
+        listEl.appendChild(row);
       });
+
+      itemsCountEl.textContent = String(totalItems);
+      subEl.textContent = formatPrice(subtotal);
+      barEl.style.display = "block";
+    }
+
+    document.addEventListener("DOMContentLoaded", renderCartPage);
+    window.addEventListener("pageshow", renderCartPage);
+    window.addEventListener("storage", (e) => {
+      if (!e.key || e.key === CART_STORAGE_KEY) renderCartPage();
     });
   </script>
 </body>
