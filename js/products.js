@@ -1,14 +1,19 @@
 const ORDERS_STORAGE_PREFIX = "anElectronicsOrders_v2__";
 const NOTIFICATIONS_STORAGE_PREFIX = "anElectronicsNotifications_v2__";
+const CART_STORAGE_PREFIX = "anElectronicsCart_v2__";
+const GUEST_CART_STORAGE_KEY = "anElectronicsCart_v2__guest";
 const LEGACY_SHARED_ORDERS_KEY = "anElectronicsOrders";
 const LEGACY_SHARED_NOTIFICATIONS_KEY = "anElectronicsNotifications";
-const CART_STORAGE_KEY = "anElectronicsCart";
-const CART_THUMBS_SESSION_KEY = "anCartThumbMap_v1";
+const LEGACY_SHARED_CART_KEY = "anElectronicsCart";
+const CART_THUMBS_SESSION_PREFIX = "anCartThumbMap_v2__";
 const CATALOGS_STORAGE_KEY = "anStoreCatalogs";
 const DELETED_EMAILS_STORAGE_KEY = "anDeletedCustomerEmails";
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-window.__anMemoryCart = Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : [];
+window.__anMemoryCartByAccount =
+  window.__anMemoryCartByAccount && typeof window.__anMemoryCartByAccount === "object"
+    ? window.__anMemoryCartByAccount
+    : {};
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -23,9 +28,34 @@ function formatPrice(amount) {
   return "৳" + Number(amount || 0).toLocaleString();
 }
 
+function getActiveCartBucketId() {
+  const identity = getCurrentUserIdentity();
+  return identity && identity.key ? identity.key : "guest";
+}
+
+function getActiveCartStorageKey() {
+  const bucket = getActiveCartBucketId();
+  return bucket === "guest"
+    ? GUEST_CART_STORAGE_KEY
+    : CART_STORAGE_PREFIX + encodeURIComponent(bucket);
+}
+
+function getActiveCartThumbsSessionKey() {
+  const bucket = getActiveCartBucketId();
+  return CART_THUMBS_SESSION_PREFIX + encodeURIComponent(bucket);
+}
+
+function purgeLegacySharedCart() {
+  try {
+    localStorage.removeItem(LEGACY_SHARED_CART_KEY);
+    sessionStorage.removeItem(LEGACY_SHARED_CART_KEY);
+    sessionStorage.removeItem("anCartThumbMap_v1");
+  } catch {}
+}
+
 function getSessionCartThumbs() {
   try {
-    const parsed = JSON.parse(sessionStorage.getItem(CART_THUMBS_SESSION_KEY) || "{}");
+    const parsed = JSON.parse(sessionStorage.getItem(getActiveCartThumbsSessionKey()) || "{}");
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     return {};
@@ -37,7 +67,7 @@ function saveSessionCartThumb(key, dataUrl) {
   try {
     const map = getSessionCartThumbs();
     map[String(key)] = String(dataUrl);
-    sessionStorage.setItem(CART_THUMBS_SESSION_KEY, JSON.stringify(map));
+    sessionStorage.setItem(getActiveCartThumbsSessionKey(), JSON.stringify(map));
   } catch {}
 }
 
@@ -66,55 +96,66 @@ function hydrateCartThumbs(list) {
 }
 
 function getCart() {
+  purgeLegacySharedCart();
+  const bucket = getActiveCartBucketId();
+  const storageKey = getActiveCartStorageKey();
+
   try {
-    const raw = localStorage.getItem(CART_STORAGE_KEY);
+    const raw = localStorage.getItem(storageKey);
     if (raw !== null) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
         const hydrated = hydrateCartThumbs(parsed);
-        window.__anMemoryCart = hydrated;
+        window.__anMemoryCartByAccount[bucket] = hydrated;
         return hydrated;
       }
     }
   } catch {}
 
   try {
-    const sessionRaw = sessionStorage.getItem(CART_STORAGE_KEY);
+    const sessionRaw = sessionStorage.getItem(storageKey);
     if (sessionRaw !== null) {
       const parsed = JSON.parse(sessionRaw);
       if (Array.isArray(parsed)) {
         const hydrated = hydrateCartThumbs(parsed);
-        window.__anMemoryCart = hydrated;
+        window.__anMemoryCartByAccount[bucket] = hydrated;
         return hydrated;
       }
     }
   } catch {}
 
-  return hydrateCartThumbs(Array.isArray(window.__anMemoryCart) ? window.__anMemoryCart : []);
+  const mem = Array.isArray(window.__anMemoryCartByAccount[bucket])
+    ? window.__anMemoryCartByAccount[bucket]
+    : [];
+  return hydrateCartThumbs(mem);
 }
 
 function saveCart(cart) {
+  purgeLegacySharedCart();
+  const bucket = getActiveCartBucketId();
+  const storageKey = getActiveCartStorageKey();
   const rawList = Array.isArray(cart) ? cart : [];
   const hydrated = hydrateCartThumbs(rawList);
   const safeCart = rawList.map((item) => {
     const key = String(item.docId || item.id || item.name || "");
     return {
       ...item,
+      ownerKey: bucket,
       imageUrl: sanitizeCartImage(item.imageUrl, key)
     };
   });
 
-  window.__anMemoryCart = hydrated;
+  window.__anMemoryCartByAccount[bucket] = hydrated;
 
   try {
-    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeCart));
+    localStorage.setItem(storageKey, JSON.stringify(safeCart));
   } catch {
     try {
       const minimalCart = safeCart.map(({ imageUrl, ...rest }) => rest);
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(minimalCart));
+      localStorage.setItem(storageKey, JSON.stringify(minimalCart));
     } catch {
       try {
-        sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(safeCart));
+        sessionStorage.setItem(storageKey, JSON.stringify(safeCart));
       } catch {}
     }
   }
@@ -123,6 +164,16 @@ function saveCart(cart) {
   if (typeof window.updateShellCartBadge === "function") {
     window.updateShellCartBadge();
   }
+  window.dispatchEvent(new CustomEvent("an:cart-updated", { detail: { bucket } }));
+}
+
+function clearGuestCart() {
+  delete window.__anMemoryCartByAccount["guest"];
+  try {
+    localStorage.removeItem(GUEST_CART_STORAGE_KEY);
+    sessionStorage.removeItem(GUEST_CART_STORAGE_KEY);
+    sessionStorage.removeItem(CART_THUMBS_SESSION_PREFIX + "guest");
+  } catch {}
 }
 
 function resolveProductForCart(productOrId) {
@@ -267,7 +318,6 @@ function showToast(message) {
   }, 1900);
 }
 
-
 function getRegisteredUsers() {
   try {
     const users = JSON.parse(localStorage.getItem("anRegisteredUsers") || "[]");
@@ -319,6 +369,7 @@ function purgeLegacySharedAccountCache() {
   try {
     localStorage.removeItem(LEGACY_SHARED_ORDERS_KEY);
     localStorage.removeItem(LEGACY_SHARED_NOTIFICATIONS_KEY);
+    purgeLegacySharedCart();
     sessionStorage.removeItem("anActiveUserOrdersCache");
     sessionStorage.removeItem("anActiveUserNotificationsCache");
   } catch {}
@@ -340,8 +391,8 @@ function clearAccountScopedCache(userKey = "") {
 
 function setActiveSession(nextSession) {
   const prev = getActiveSession();
-  const prevKey = prev ? String(prev.email || prev.uid || prev.userId || "").trim().toLowerCase() : "";
-  const nextKey = nextSession ? String(nextSession.email || nextSession.uid || nextSession.userId || "").trim().toLowerCase() : "";
+  const prevKey = prev && prev.loggedIn === true ? String(prev.email || prev.uid || prev.userId || "").trim().toLowerCase() : "";
+  const nextKey = nextSession && nextSession.loggedIn === true ? String(nextSession.email || nextSession.uid || nextSession.userId || "").trim().toLowerCase() : "";
 
   if (prevKey && nextKey && prevKey !== nextKey) {
     clearAccountScopedCache(prevKey);
@@ -353,7 +404,14 @@ function setActiveSession(nextSession) {
   } else {
     localStorage.removeItem("anStoreSession");
   }
+
+  updateCartBadge(false);
+  if (typeof window.updateShellCartBadge === "function") {
+    window.updateShellCartBadge();
+  }
+  updateNotificationBadge();
   window.dispatchEvent(new CustomEvent("an:session-changed", { detail: { prevKey, nextKey } }));
+  window.dispatchEvent(new CustomEvent("an:cart-updated", { detail: { bucket: nextKey || "guest" } }));
 }
 
 function orderBelongsToUser(order, identity = getCurrentUserIdentity()) {
@@ -808,8 +866,7 @@ function getProfileDeliveryInfo() {
     uid: String((session && (session.uid || session.userId)) || activeEmail || ""),
     hasCompleteDeliveryInfo: Boolean(cleanName && cleanPhone && cleanAddress)
   };
-}
-
+    }
 function replacePage(url) {
   window.location.replace(url);
 }
@@ -819,6 +876,7 @@ function signOutToLogin() {
   const prevKey = prev ? String(prev.email || prev.uid || prev.userId || "").trim().toLowerCase() : "";
 
   purgeLegacySharedAccountCache();
+  clearGuestCart();
   try {
     sessionStorage.clear();
   } catch {}
@@ -829,8 +887,13 @@ function signOutToLogin() {
     localStorage.removeItem("anStoreSession");
   }
 
+  updateCartBadge(false);
+  if (typeof window.updateShellCartBadge === "function") {
+    window.updateShellCartBadge();
+  }
   updateNotificationBadge();
   window.dispatchEvent(new CustomEvent("an:session-changed", { detail: { prevKey, nextKey: "", loggedOut: true } }));
+  window.dispatchEvent(new CustomEvent("an:cart-updated", { detail: { bucket: "guest" } }));
   window.location.replace("login.html");
 }
 
@@ -881,7 +944,7 @@ window.addEventListener("pageshow", () => {
 });
 
 window.addEventListener("storage", (e) => {
-  if (!e.key || e.key === CART_STORAGE_KEY) {
+  if (!e.key || e.key.startsWith(CART_STORAGE_PREFIX) || e.key === GUEST_CART_STORAGE_KEY || e.key === "anStoreSession") {
     updateCartBadge(false);
   }
   if (!e.key || e.key.startsWith("anElectronicsNotifications") || e.key === "anStoreSession") {
