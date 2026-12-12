@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Product Details — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=47" />
   <style>
     .detail-layout {
       display: grid;
@@ -22,17 +22,27 @@
     .detail-thumb {
       height: 240px;
       border-radius: var(--radius);
-      background: linear-gradient(145deg, #f3f4f6, #e5e7eb);
+      background: radial-gradient(circle at 50% 80%, rgba(59, 130, 246, 0.24), rgba(11, 16, 28, 0.96));
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 84px;
+      font-size: 72px;
+      overflow: hidden;
+    }
+
+    .detail-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
 
     .qty-box {
       display: inline-flex;
       align-items: center;
       border: 1px solid var(--border);
+      background: var(--surface-elevated);
       border-radius: 8px;
       overflow: hidden;
       margin: 12px 0;
@@ -40,7 +50,8 @@
 
     .qty-box button {
       border: none;
-      background: #f3f4f6;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--text);
       width: 36px;
       height: 36px;
       font-size: 16px;
@@ -51,82 +62,85 @@
     .qty-box span {
       padding: 0 14px;
       font-weight: 700;
+      color: var(--text);
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="top-bar">
-        <span>⚡ Genuine Electronics & Daily Deals</span>
-        <div class="top-links">
-          <a href="index.html">Home</a>
-          <a href="catalog-results.html">Shop</a>
-        </div>
-      </div>
-
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-
-        <form class="search-box" data-search-form>
-          <input type="search" name="q" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
-          <button type="submit">Search</button>
-        </form>
-
-        <div class="header-actions">
-          <a href="catalog-results.html" class="pill-btn">Catalog</a>
-          <a href="cart.html" class="pill-btn solid">Cart (<span id="cartCount">0</span>)</a>
-        </div>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
     <section class="section">
-      <p style="margin-bottom: 12px;"><a href="catalog-results.html" class="view-all">← Back to Shop</a></p>
-      <div class="detail-layout" id="productDetail"></div>
+      <p style="margin-bottom: 12px;">
+        <a href="catalog-results.html" data-nav-back class="view-all">← Back to Shop</a>
+      </p>
+      <div class="detail-layout" id="productDetail">
+        <div class="meta-row">Loading product...</div>
+      </div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div>
-        <h4>AN ELECTRONICS</h4>
-        <p>Your dedicated marketplace for electronics, power gear, and smart accessories.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="index.html">Home</a>
-        <a href="catalog-results.html">Shop Catalog</a>
-        <a href="cart.html">Shopping Cart</a>
-        <a href="login.html">Sign In</a>
-      </div>
-      <div>
-        <h4>Categories</h4>
-        <a href="catalog-results.html?category=audio">Audio & Buds</a>
-        <a href="catalog-results.html?category=chargers">Chargers & Power</a>
-        <a href="catalog-results.html?category=wearables">Smartwatches</a>
-        <a href="catalog-results.html?category=gaming">Gaming Gear</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="js/products.js?v=41"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/products.js?v=47"></script>
+  <script src="js/firebase-init.js?v=47"></script>
+  <script src="js/layout-shell.js?v=47"></script>
+  <script src="js/search-autocomplete.js?v=47"></script>
   <script>
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", async () => {
       const params = new URLSearchParams(window.location.search);
-      const id = Number(params.get("id"));
-      const catalog = Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [];
-      const product = catalog.find((p) => Number(p.id) === id) || catalog[0];
+      const id = String(params.get("id") || "").trim();
+      const docId = String(params.get("docId") || "").trim();
       const container = document.getElementById("productDetail");
+      if (!container) return;
 
-      if (!product || !container) return;
+      let catalog = [];
+      if (typeof fetchCloudProducts === "function") {
+        catalog = await fetchCloudProducts();
+      }
+      if (!Array.isArray(catalog) || catalog.length === 0) {
+        catalog = Array.isArray(window.ELECTRONICS_PRODUCTS) ? window.ELECTRONICS_PRODUCTS : [];
+      }
+
+      let product =
+        catalog.find(
+          (p) =>
+            (docId && String(p.docId || "") === docId) ||
+            (id && String(p.id || "") === id)
+        ) || null;
+
+      if (!product) {
+        try {
+          const cached = JSON.parse(sessionStorage.getItem("anSelectedProduct") || "null");
+          if (cached && (!id && !docId || String(cached.id || "") === id || String(cached.docId || "") === docId)) {
+            product = cached;
+          }
+        } catch {}
+      }
+
+      if (!product) {
+        product = catalog[0] || null;
+      }
+
+      if (!product) {
+        container.innerHTML = '<div class="meta-row">Product not found.</div>';
+        return;
+      }
+
+      document.title = (product.name || "Product Details") + " — AN ELECTRONICS";
 
       let qty = 1;
+      const availableQty = Math.max(0, Math.floor(Number(product.quantity ?? 99)));
+      const coverSrc = (Array.isArray(product.images) && product.images[0]) || product.imageUrl || "";
 
       const thumb = document.createElement("div");
       thumb.className = "detail-thumb";
-      thumb.textContent = product.icon || "⚡";
+      if (coverSrc) {
+        const img = document.createElement("img");
+        img.src = coverSrc;
+        img.alt = product.name || "Product";
+        thumb.appendChild(img);
+      } else {
+        thumb.textContent = product.icon || "⚡";
+      }
 
       const info = document.createElement("div");
 
@@ -134,7 +148,7 @@
       catTag.className = "flash-badge";
       catTag.style.display = "inline-block";
       catTag.style.marginBottom = "8px";
-      catTag.textContent = product.categoryLabel || "Electronics";
+      catTag.textContent = product.catalogName || product.categoryLabel || "Electronics";
 
       const title = document.createElement("h1");
       title.style.fontSize = "22px";
@@ -144,7 +158,11 @@
       const meta = document.createElement("p");
       meta.className = "meta-row";
       meta.style.marginBottom = "12px";
-      meta.textContent = (product.rating || "★ 4.8") + " • " + (product.sold || "In Stock") + " • Warranty Included";
+      meta.textContent =
+        (product.rating || "★ 4.8") +
+        " • " +
+        (availableQty > 0 ? "In Stock (" + availableQty + ")" : "Out of Stock") +
+        " • Warranty Included";
 
       const priceRow = document.createElement("div");
       priceRow.className = "price-row";
@@ -154,14 +172,15 @@
       nowPrice.className = "price-now";
       nowPrice.style.fontSize = "22px";
       nowPrice.textContent = formatPrice(product.price);
-
-      const oldPrice = document.createElement("span");
-      oldPrice.className = "price-old";
-      oldPrice.style.fontSize = "14px";
-      oldPrice.textContent = formatPrice(product.oldPrice);
-
       priceRow.appendChild(nowPrice);
-      priceRow.appendChild(oldPrice);
+
+      if (Number(product.oldPrice || 0) > Number(product.price || 0)) {
+        const oldPrice = document.createElement("span");
+        oldPrice.className = "price-old";
+        oldPrice.style.fontSize = "14px";
+        oldPrice.textContent = formatPrice(product.oldPrice);
+        priceRow.appendChild(oldPrice);
+      }
 
       const desc = document.createElement("p");
       desc.style.color = "var(--muted)";
@@ -190,8 +209,12 @@
       });
 
       plusBtn.addEventListener("click", () => {
-        qty += 1;
-        qtyVal.textContent = String(qty);
+        if (qty < Math.max(1, availableQty)) {
+          qty += 1;
+          qtyVal.textContent = String(qty);
+        } else {
+          showToast("Maximum available quantity is " + availableQty);
+        }
       });
 
       qtyBox.appendChild(minusBtn);
@@ -206,8 +229,9 @@
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "btn-primary";
-      addBtn.textContent = "Add to Cart";
-      addBtn.addEventListener("click", () => addToCart(product.id, qty));
+      addBtn.textContent = availableQty > 0 ? "Add to Cart" : "Out of Stock";
+      addBtn.disabled = availableQty <= 0;
+      addBtn.addEventListener("click", () => addToCart(product, qty));
 
       const goCartLink = document.createElement("a");
       goCartLink.href = "cart.html";
@@ -227,6 +251,7 @@
       info.appendChild(qtyBox);
       info.appendChild(actionRow);
 
+      container.innerHTML = "";
       container.appendChild(thumb);
       container.appendChild(info);
     });
