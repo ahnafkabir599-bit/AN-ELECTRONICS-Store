@@ -374,7 +374,7 @@
       margin-bottom: 6px;
     }
 
-        .history-heading {
+    .history-heading {
       font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.4px;
@@ -408,7 +408,7 @@
       border: 1px solid var(--border);
     }
 
-    .history-query-btn {
+        .history-query-btn {
       flex: 1;
       border: none;
       background: transparent;
@@ -660,7 +660,17 @@
       const heading = document.getElementById("homeProductsHeading");
       if (!box || !grid) return;
 
-      const catalogs = typeof window.anFetchCatalogs === "function" ? await window.anFetchCatalogs() : [];
+      let catalogs = [];
+      if (typeof window.anFetchCatalogs === "function") {
+        catalogs = await window.anFetchCatalogs();
+      }
+      if (!Array.isArray(catalogs) || catalogs.length === 0) {
+        try {
+          const local = JSON.parse(localStorage.getItem("anStoreCatalogs") || "[]");
+          if (Array.isArray(local)) catalogs = local;
+        } catch {}
+      }
+
       if (!Array.isArray(catalogs) || catalogs.length === 0) {
         box.style.display = "none";
         return;
@@ -670,22 +680,26 @@
       grid.innerHTML = "";
 
       catalogs.forEach((cat) => {
+        const catName = String(cat && cat.name ? cat.name : "").trim();
+        if (!catName) return;
+        const catImg = String((cat && (cat.imageUrl || cat.image)) || "").trim();
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "catalog-card-btn" + (selectedCatalogFilter && selectedCatalogFilter.id === cat.id ? " active" : "");
 
-        const imgHtml = cat.imageUrl
-          ? '<img src="' + escapeHtml(cat.imageUrl) + '" alt="' + escapeHtml(cat.name) + '" loading="lazy" />'
+        const imgHtml = catImg
+          ? '<img src="' + escapeHtml(catImg) + '" alt="' + escapeHtml(catName) + '" loading="lazy" />'
           : "";
 
-        btn.innerHTML = imgHtml + '<span class="catalog-card-label">' + escapeHtml(cat.name) + "</span>";
+        btn.innerHTML = imgHtml + '<span class="catalog-card-label">' + escapeHtml(catName) + "</span>";
         btn.addEventListener("click", () => {
-          selectedCatalogFilter = cat;
+          selectedCatalogFilter = { id: cat.id, name: catName };
           Array.from(grid.children).forEach((el) => el.classList.remove("active"));
           btn.classList.add("active");
           if (banner) banner.classList.add("show");
-          if (label) label.textContent = "Catalog: " + cat.name;
-          if (heading) heading.textContent = cat.name;
+          if (label) label.textContent = "Catalog: " + catName;
+          if (heading) heading.textContent = catName;
           renderHomeGrids(getFilteredStoreProducts(), false);
         });
         grid.appendChild(btn);
@@ -763,10 +777,9 @@
         input.removeAttribute("value");
         input.value = "";
       }
-          }
+    }
 
-
-        function buildProductCard(item, idx = 0) {
+    function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
 
@@ -872,9 +885,10 @@
       card.appendChild(thumb);
       card.appendChild(body);
       return card;
-    }
+                             }
 
-    function renderHomeGrids(productsList, isLoading = false) {
+
+        function renderHomeGrids(productsList, isLoading = false) {
       const trendingGrid = document.getElementById("trendingGrid");
       if (!trendingGrid) return;
 
@@ -1069,3 +1083,4 @@
   </script>
 </body>
 </html>
+    
