@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Checkout — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=49" />
   <style>
     .locked-address-box {
       padding: 15px 16px;
@@ -160,9 +160,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=49"></script>
+  <script src="js/firebase-init.js?v=49"></script>
+  <script src="js/layout-shell.js?v=49"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       if (!isUserAuthenticated()) {
@@ -188,9 +188,10 @@
         '<div class="checkout-detail-row"><span class="checkout-detail-label">Phone Number</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.phone) + "</span></div>" +
         '<div class="checkout-detail-row"><span class="checkout-detail-label">Delivery Address</span><span class="checkout-detail-value">' + escapeHtml(profileInfo.address) + "</span></div>";
 
-      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.qty || 1), 0);
+      const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Math.max(1, Number(item.qty || 1)), 0);
       let chosenZone = null;
       let chosenPayment = null;
+      let isPlacingOrder = false;
 
       function updateTotals() {
         const d = chosenZone ? chosenZone.charge : 0;
@@ -221,7 +222,9 @@
 
       updateTotals();
 
-      document.getElementById("confirmOrderBtn").addEventListener("click", async () => {
+      const confirmBtn = document.getElementById("confirmOrderBtn");
+      confirmBtn?.addEventListener("click", async () => {
+        if (isPlacingOrder) return;
         if (!isUserAuthenticated() || !user.key) {
           window.location.replace("login.html");
           return;
@@ -235,64 +238,78 @@
           return;
         }
 
-        const totalAmount = subtotal + chosenZone.charge + chosenPayment.extraCharge;
-        const ownerEmail = String(profileInfo.email || user.email || "").trim().toLowerCase();
-        const ownerUid = String(user.uid || ownerEmail || user.key).trim();
+        isPlacingOrder = true;
+        const originalText = confirmBtn.textContent;
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Processing...";
 
-        const draftOrder = {
-          orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
-          createdAt: new Date().toLocaleString(),
-          createdAtMs: Date.now(),
-          userId: ownerUid,
-          userEmail: ownerEmail,
-          customerEmail: ownerEmail,
-          deliveryZone: chosenZone.zone,
-          deliveryCharge: chosenZone.charge,
-          deliveryPlace: profileInfo.address,
-          recipientName: profileInfo.name,
-          recipientPhone: profileInfo.phone,
-          paymentMethod: chosenPayment.method,
-          extraCharge: chosenPayment.extraCharge,
-          subtotalAmount: subtotal,
-          totalAmount,
-          items: cart
-        };
+        try {
+          const totalAmount = subtotal + chosenZone.charge + chosenPayment.extraCharge;
+          const ownerEmail = String(profileInfo.email || user.email || "").trim().toLowerCase();
+          const ownerUid = String(user.uid || ownerEmail || user.key).trim();
 
-        if (typeof window.anSetActiveOrderSession === "function") {
-          window.anSetActiveOrderSession(draftOrder);
+          const draftOrder = {
+            orderId: "ANE-" + Math.floor(100000 + Math.random() * 900000),
+            createdAt: new Date().toLocaleString(),
+            createdAtMs: Date.now(),
+            userId: ownerUid,
+            userEmail: ownerEmail,
+            customerEmail: ownerEmail,
+            deliveryZone: chosenZone.zone,
+            deliveryCharge: chosenZone.charge,
+            deliveryPlace: profileInfo.address,
+            recipientName: profileInfo.name,
+            recipientPhone: profileInfo.phone,
+            paymentMethod: chosenPayment.method,
+            extraCharge: chosenPayment.extraCharge,
+            subtotalAmount: subtotal,
+            totalAmount,
+            items: cart
+          };
+
+          if (typeof window.anSetActiveOrderSession === "function") {
+            window.anSetActiveOrderSession(draftOrder);
+          }
+
+          if (chosenPayment.method === "bKash / Nagad") {
+            sessionStorage.setItem("anPendingWalletOrder", JSON.stringify(draftOrder));
+            window.location.replace("wallet-verify.html");
+            return;
+          }
+
+          const codOrder = {
+            ...draftOrder,
+            stage: "to_ship",
+            status: "Confirmed — To Ship",
+            deliveryStatus: "Ready to Ship"
+          };
+
+          if (typeof saveCloudOrder === "function") {
+            await saveCloudOrder(codOrder);
+          }
+          if (typeof createUserOrder === "function") {
+            createUserOrder(codOrder);
+          }
+
+          if (typeof decrementProductQuantities === "function") {
+            await decrementProductQuantities(cart);
+          }
+
+          if (typeof creditReferralOrderBonus === "function") {
+            creditReferralOrderBonus(user.key, codOrder.orderId);
+          }
+
+          sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
+          saveCart([]);
+          if (window.updateShellCartBadge) window.updateShellCartBadge();
+          window.location.replace("order-confirmed.html");
+        } catch (err) {
+          console.error("Checkout confirm order error:", err);
+          showToast("Could not place order. Please try again.");
+          isPlacingOrder = false;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = originalText;
         }
-
-        if (chosenPayment.method === "bKash / Nagad") {
-          sessionStorage.setItem("anPendingWalletOrder", JSON.stringify(draftOrder));
-          window.location.replace("wallet-verify.html");
-          return;
-        }
-
-        const codOrder = {
-          ...draftOrder,
-          stage: "to_ship",
-          status: "Confirmed — To Ship",
-          deliveryStatus: "Ready to Ship"
-        };
-
-        if (typeof saveCloudOrder === "function") {
-          await saveCloudOrder(codOrder);
-        } else if (typeof createUserOrder === "function") {
-          createUserOrder(codOrder);
-        }
-
-        if (typeof decrementProductQuantities === "function") {
-          await decrementProductQuantities(cart);
-        }
-
-        if (typeof creditReferralOrderBonus === "function") {
-          creditReferralOrderBonus(user.key, codOrder.orderId);
-        }
-
-        sessionStorage.setItem("anLatestConfirmedOrder", JSON.stringify(codOrder));
-        saveCart([]);
-        if (window.updateShellCartBadge) window.updateShellCartBadge();
-        window.location.replace("order-confirmed.html");
       });
     });
   </script>
