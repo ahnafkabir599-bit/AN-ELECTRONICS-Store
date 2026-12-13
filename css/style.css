@@ -252,6 +252,11 @@ body.search-results-active .search-results-view {
   display: flex;
 }
 
+body.search-focus-active main.container > section:not(#searchSuggestionsPanel),
+body.search-results-active main.container > section:not(#dedicatedSearchView) {
+  display: none !important;
+}
+
 .ai-dock-pill {
   padding: 1px 5px;
   border-radius: 999px;
