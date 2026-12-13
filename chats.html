@@ -230,7 +230,6 @@
   <script src="js/layout-shell.js?v=41"></script>
   <script>
     const CHAT_HISTORY_PREFIX = "anAiPageChatHistory_v2__";
-    // Optional: set your live AI backend URL (e.g. "/api/ai-chat")
     const LIVE_AI_ENDPOINT = "";
 
     const DEFAULT_WELCOME = {
@@ -345,7 +344,6 @@
           ? ELECTRONICS_PRODUCTS
           : [];
 
-      // 1. Cart check
       if (q.includes("cart") || q.includes("bag")) {
         try {
           const cart = JSON.parse(localStorage.getItem("anElectronicsCart") || "[]");
@@ -360,7 +358,6 @@
         return { text: "Your cart is currently empty. Browse Home to add electronics!", products: [] };
       }
 
-      // 2. Orders check (strictly per logged-in user)
       if (q.includes("order") || q.includes("track") || q.includes("deliver")) {
         const authed = typeof isUserAuthenticated === "function" ? isUserAuthenticated() : false;
         const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
@@ -403,7 +400,6 @@
         };
       }
 
-      // 3. Reviews help
       if (q.includes("review") || q.includes("rate") || q.includes("star")) {
         return {
           text: "Once an order reaches Delivered status, go to Orders -> Write Review. After submitting a review, that product is automatically marked as Reviewed so you won't review it twice.",
@@ -411,7 +407,6 @@
         };
       }
 
-      // 4. Product search / recommendations
       if (catalog.length > 0) {
         const keywords = q
           .split(/\s+/)
