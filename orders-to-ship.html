@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>To Ship — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=45" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     .order-box {
       padding: 13px;
@@ -50,14 +50,35 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=45"></script>
-  <script src="js/firebase-init.js?v=45"></script>
-  <script src="js/layout-shell.js?v=45"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
     let isRenderingToShip = false;
     let pendingToShipRender = false;
     let renderDebounceTimer = null;
     let cachedCloudProducts = null;
+
+    function normUname(val) {
+      return String(val || "").trim().toLowerCase().replace(/^@+/, "");
+    }
+
+    function orderMatchesUsernameAccount(ord, identity) {
+      if (!ord || !identity || !identity.key) return false;
+      if (typeof orderBelongsToUser === "function") {
+        try {
+          if (orderBelongsToUser(ord, identity)) return true;
+        } catch {}
+      }
+      const uKey = normUname(identity.key);
+      const uName = normUname(identity.username || identity.name);
+      const uEmail = String(identity.email || "").trim().toLowerCase();
+      const recOwner = normUname(
+        ord.username || ord.userUsername || ord.userKey || ord.userId || ord.customerEmail || ord.userEmail
+      );
+      const recEmail = String(ord.customerEmail || ord.userEmail || "").trim().toLowerCase();
+      return (uName && recOwner === uName) || (uKey && recOwner === uKey) || (uEmail && recEmail === uEmail);
+    }
 
     async function getCloudProductPhotoMap() {
       if (Array.isArray(cachedCloudProducts)) {
@@ -86,11 +107,15 @@
     }
 
     function resolveOrderItemImage(item, cloudPhotoMap = {}) {
-      if (item && item.imageUrl) return item.imageUrl;
-      const key = String((item && (item.docId || item.id || item.name)) || "");
+      if (!item) return "";
+      if (item.imageUrl) return item.imageUrl;
+      if (Array.isArray(item.images) && item.images[0]) return item.images[0];
+      const keys = [item.docId, item.id, item.name].map((k) => String(k || "").trim()).filter(Boolean);
       const sessionThumbs = typeof getSessionCartThumbs === "function" ? getSessionCartThumbs() : {};
-      if (key && sessionThumbs[key]) return sessionThumbs[key];
-      if (key && cloudPhotoMap[key]) return cloudPhotoMap[key];
+      for (const k of keys) {
+        if (sessionThumbs[k]) return sessionThumbs[k];
+        if (cloudPhotoMap[k]) return cloudPhotoMap[k];
+      }
       return "";
     }
 
@@ -121,10 +146,7 @@
 
         const orders = typeof fetchCustomerOrders === "function" ? await fetchCustomerOrders() : [];
         const toShip = (Array.isArray(orders) ? orders : []).filter(
-          (o) =>
-            o &&
-            o.stage === "to_ship" &&
-            (typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true)
+          (o) => o && o.stage === "to_ship" && orderMatchesUsernameAccount(o, identity)
         );
 
         if (toShip.length === 0) {
@@ -133,7 +155,7 @@
         }
 
         const itemsMissingImage = toShip.some((o) =>
-          (o.items || []).some((it) => !it || !it.imageUrl)
+          (o.items || []).some((it) => !it || (!it.imageUrl && !(Array.isArray(it.images) && it.images[0])))
         );
         const cloudPhotoMap = itemsMissingImage ? await getCloudProductPhotoMap() : {};
 
