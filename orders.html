@@ -506,7 +506,7 @@
         }
       } catch {}
 
-      if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+         if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
         try {
           const snap = await db.collection("reviews").get();
           snap.docs.forEach((doc) => {
@@ -564,6 +564,17 @@
           String(Math.max(0, Math.floor(Number(count) || 0)))
         );
       } catch {}
+    }
+
+    function resolveWishlistCount(identity, remoteWishlist) {
+      const cached = getCachedWishlistCount(identity.key);
+      if (Array.isArray(remoteWishlist)) {
+        const filtered = remoteWishlist.filter((item) => recordBelongsToActiveUser(item, identity));
+        const nextCount = filtered.length > 0 || cached === 0 ? filtered.length : cached;
+        setCachedWishlistCount(identity.key, nextCount);
+        return nextCount;
+      }
+      return cached;
     }
 
     function setStatText(id, value, suffix) {
@@ -678,8 +689,7 @@
 
         let wishlistCount = cachedWishlist;
         if (Array.isArray(remoteWishlist)) {
-          wishlistCount = remoteWishlist.filter((item) => recordBelongsToActiveUser(item, identity)).length;
-          setCachedWishlistCount(identity.key, wishlistCount);
+          wishlistCount = resolveWishlistCount(identity, remoteWishlist);
         }
 
         applyOrderCounts({ ...counts, unreviewedReviews: unreviewedCount, wishlist: wishlistCount });
@@ -715,7 +725,7 @@
         e.key.startsWith("anReviewedOrderItems") ||
         e.key === "anStoreSession"
       ) {
-        scheduleOrdersRefresh(250);
+        scheduleOrdersRefresh(400);
       }
     });
     window.addEventListener("an:session-changed", () => scheduleOrdersRefresh(120));
