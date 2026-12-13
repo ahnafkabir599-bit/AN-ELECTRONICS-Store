@@ -71,6 +71,12 @@
       background: rgba(56, 189, 248, 0.15);
     }
 
+    .choice-card-btn.locked-zone {
+      opacity: 0.9;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
     .total-summary-box {
       margin-top: 16px;
       padding: 15px 16px;
@@ -252,13 +258,14 @@
 
       const subtotal = cart.reduce((sum, item) => sum + Number(item.price || 0) * Math.max(1, Number(item.qty || 1)), 0);
       const autoDetected = detectDeliveryZoneFromAddress(profileInfo.address);
+      const isZoneLocked = Boolean(autoDetected);
       let chosenZone = autoDetected ? { zone: autoDetected.zone, charge: autoDetected.charge } : null;
       let chosenPayment = null;
       let isPlacingOrder = false;
 
       const autoBadge = document.getElementById("autoDetectedZoneBadge");
       if (autoDetected && autoBadge) {
-        autoBadge.textContent = "Auto: " + autoDetected.zone + " (" + autoDetected.eta + ")";
+        autoBadge.textContent = "Auto-locked: " + autoDetected.zone + " (" + autoDetected.eta + ")";
       }
 
       function applyZoneSelection(zoneName, chargeVal) {
@@ -279,6 +286,13 @@
       }
 
       document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((btn) => {
+        if (isZoneLocked) {
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+          btn.classList.add("locked-zone");
+          return;
+        }
+
         btn.addEventListener("click", () => {
           applyZoneSelection(btn.dataset.zone, Number(btn.dataset.delivery || 0));
           if (autoBadge) autoBadge.textContent = "Selected: " + btn.dataset.zone;
@@ -298,6 +312,7 @@
         });
       });
 
+             
       updateTotals();
 
       const confirmBtn = document.getElementById("confirmOrderBtn");
@@ -395,4 +410,4 @@
     });
   </script>
 </body>
-</html>
+</html>                 
