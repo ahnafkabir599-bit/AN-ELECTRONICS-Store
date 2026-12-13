@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sign In — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=42" />
   <style>
     @keyframes pureFadeIn {
       0% { opacity: 0; }
@@ -23,14 +23,14 @@
 
     .auth-card {
       position: relative;
-      overflow: hidden;
+      overflow: visible;
       width: 100%;
       max-width: min(390px, 100%);
-      background: linear-gradient(165deg, rgba(16, 23, 40, 0.96), rgba(9, 14, 24, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.34);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       border-radius: 22px;
       padding: 22px 18px;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 34px rgba(59, 130, 246, 0.24);
+      box-shadow: var(--shadow), var(--shadow-glow);
       animation: pureFadeIn 0.35s var(--ease-silk) both;
     }
 
@@ -45,9 +45,7 @@
       font-size: 20px;
       font-weight: 900;
       letter-spacing: 0.3px;
-      background: linear-gradient(90deg, #ffffff 15%, #93c5fd 60%, #38bdf8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: var(--text);
     }
 
     .auth-notice {
@@ -64,14 +62,14 @@
       display: block;
       background: rgba(56, 189, 248, 0.14);
       border: 1px solid rgba(56, 189, 248, 0.4);
-      color: #bae6fd;
+      color: var(--accent);
     }
 
     .auth-notice.error {
       display: block;
       background: rgba(239, 68, 68, 0.15);
       border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fecaca;
+      color: #fca5a5;
     }
 
     .field {
@@ -82,7 +80,7 @@
       display: block;
       font-size: 12px;
       font-weight: 700;
-      color: #cbd5e1;
+      color: var(--text);
       margin-bottom: 5px;
     }
 
@@ -91,7 +89,7 @@
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(20, 27, 45, 0.92);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 13.5px;
       outline: none;
@@ -116,8 +114,8 @@
       margin-top: 14px;
       padding: 12px;
       border-radius: 12px;
-      background: rgba(20, 27, 45, 0.9);
-      border: 1px solid rgba(96, 165, 250, 0.24);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
     }
 
     .recovery-panel.show {
@@ -127,7 +125,7 @@
     .recovery-title {
       font-size: 12px;
       font-weight: 700;
-      color: #e2e8f0;
+      color: var(--text);
       margin-bottom: 8px;
     }
 
@@ -153,7 +151,7 @@
       flex-wrap: wrap;
       margin-top: 14px;
       padding-top: 12px;
-      border-top: 1px solid rgba(96, 165, 250, 0.14);
+      border-top: 1px solid var(--border);
       font-size: 12.5px;
     }
   </style>
@@ -163,20 +161,20 @@
     <section class="auth-card">
       <div class="auth-top-row">
         <h1 class="auth-title">Sign In</h1>
-        <a href="index.html" class="view-all" style="font-size:12px;">← Home</a>
+        <a href="index.html" class="view-all" style="font-size:12px;">Home</a>
       </div>
 
       <div class="auth-notice" id="authNotice" role="status"></div>
 
       <form id="loginForm" novalidate>
         <div class="field">
-          <label for="loginEmail">Email Address</label>
-          <input type="email" id="loginEmail" placeholder="you@example.com" required />
+          <label for="loginIdentifier">Username or Email Address</label>
+          <input type="text" id="loginIdentifier" placeholder="Enter username or email" autocomplete="username" required />
         </div>
 
         <div class="field">
           <label for="loginPassword">Password</label>
-          <input type="password" id="loginPassword" placeholder="Enter your password" required />
+          <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password" required />
         </div>
 
         <button type="submit" class="btn-primary signin-submit-btn">Sign In</button>
@@ -197,7 +195,8 @@
     </section>
   </main>
 
-  <script src="js/products.js?v=41"></script>
+  <script src="js/store-core.js?v=42"></script>
+  <script src="js/products.js?v=42"></script>
   <script>
     function isAlreadyLoggedInOnAuthPage() {
       if (typeof isUserAuthenticated === "function") {
@@ -241,21 +240,21 @@
       });
 
       const form = document.getElementById("loginForm");
-      const emailInput = document.getElementById("loginEmail");
+      const identifierInput = document.getElementById("loginIdentifier");
       const passwordInput = document.getElementById("loginPassword");
       const notice = document.getElementById("authNotice");
       const recoveryPanel = document.getElementById("recoveryPanel");
 
-      const registeredEmail = sessionStorage.getItem("anRegisteredEmail") || "";
-      if (registeredEmail) {
-        emailInput.value = registeredEmail;
-        sessionStorage.removeItem("anRegisteredEmail");
+      const registeredIdentifier = sessionStorage.getItem("anRegisteredIdentifier") || "";
+      if (registeredIdentifier) {
+        identifierInput.value = registeredIdentifier;
+        sessionStorage.removeItem("anRegisteredIdentifier");
       }
 
       if (sessionStorage.getItem("anRegistrationSuccess") === "true") {
         sessionStorage.removeItem("anRegistrationSuccess");
         notice.className = "auth-notice info";
-        notice.textContent = "Your account has been created. Please sign in with your email and password.";
+        notice.textContent = "Your account has been created. Please sign in with your username or email and password.";
       }
 
       function showLoginError(message) {
@@ -266,76 +265,84 @@
 
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const email = emailInput.value.trim().toLowerCase();
+        const identifier = identifierInput.value.trim().toLowerCase();
         const password = passwordInput.value;
 
-        if (!email || !password) {
-          showLoginError("Please enter both your email address and password.");
+        if (!identifier || !password) {
+          showLoginError("Please enter both your username or email address and password.");
           return;
         }
 
-        const users = getRegisteredUsers();
-        const matchedUser = users.find((u) => (u.email || "").toLowerCase() === email);
+        const matchedUser =
+          typeof window.anFindUserByIdentifier === "function"
+            ? window.anFindUserByIdentifier(identifier)
+            : getRegisteredUsers().find(
+                (u) =>
+                  String(u.username || "").trim().toLowerCase() === identifier ||
+                  String(u.email || "").trim().toLowerCase() === identifier
+              );
 
         if (!matchedUser) {
           showLoginError(
-            "No account was found with that email address. You can create a new account below."
+            "No account was found with that username or email address. You can create a new account below."
           );
           return;
         }
 
         if (matchedUser.password !== password) {
           showLoginError(
-            "Incorrect email or password. Please try again, contact support for your password, or sign up for a new account."
+            "Incorrect credentials. Please check your username/email and password or contact support."
           );
           return;
         }
 
+        const username = String(matchedUser.username || matchedUser.uid || matchedUser.email)
+          .trim()
+          .toLowerCase();
         let detailsAll = {};
         try {
           detailsAll = JSON.parse(localStorage.getItem("anStoreProfileDetails") || "{}");
         } catch {
           detailsAll = {};
         }
-        const profileExtra = detailsAll[email] || {};
+        const profileExtra = detailsAll[username] || detailsAll[matchedUser.email] || {};
         const fullName = matchedUser.name || profileExtra.name || "Customer";
+        const email = String(matchedUser.email || profileExtra.email || "").trim().toLowerCase();
         const phone = matchedUser.phone || profileExtra.phone || "";
-        const address = matchedUser.address || profileExtra.address || "";
-        const uid = String(matchedUser.uid || matchedUser.userId || matchedUser.email).trim();
+        const city = matchedUser.city || profileExtra.city || "";
+        const area = matchedUser.area || profileExtra.area || "";
+        const fullAddress = matchedUser.fullAddress || profileExtra.fullAddress || "";
+        const address =
+          typeof window.anComposeCombinedAddress === "function"
+            ? window.anComposeCombinedAddress(fullAddress, area, city) ||
+              matchedUser.address ||
+              profileExtra.address ||
+              ""
+            : matchedUser.address || profileExtra.address || "";
+
+        const sessionPayload = {
+          uid: username,
+          username,
+          name: fullName,
+          email,
+          phone,
+          city,
+          area,
+          fullAddress,
+          address,
+          loggedIn: true,
+          registered: true
+        };
 
         if (typeof setActiveSession === "function") {
-          setActiveSession({
-            uid,
-            name: fullName,
-            email: matchedUser.email,
-            phone,
-            address,
-            loggedIn: true,
-            registered: true
-          });
+          setActiveSession(sessionPayload);
         } else {
-          localStorage.setItem(
-            "anStoreSession",
-            JSON.stringify({
-              uid,
-              name: fullName,
-              email: matchedUser.email,
-              phone,
-              address,
-              loggedIn: true,
-              registered: true
-            })
-          );
+          localStorage.setItem("anStoreSession", JSON.stringify(sessionPayload));
         }
 
         localStorage.setItem(
           "anStoreProfile",
-          JSON.stringify({
-            name: fullName,
-            email: matchedUser.email,
-            phone,
-            address
-          })
+          JSON.stringify({ uid: username, username, name: fullName, email, phone, city, area, fullAddress, address })
         );
 
         const returnTo = sessionStorage.getItem("anReturnAfterAuth");
@@ -348,7 +355,7 @@
           } else {
             window.location.replace(returnTo);
           }
-        }, 350);
+        }, 300);
       });
     });
   </script>
