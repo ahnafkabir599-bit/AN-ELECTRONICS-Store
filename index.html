@@ -817,6 +817,41 @@
         }
       });
     }
+        document.addEventListener("click", (ev) => {
+      const btn = ev.target.closest(".product-card .add-btn");
+      if (!btn || btn.classList.contains("wishlist-card-btn")) return;
+
+      const card = btn.closest(".product-card");
+      if (!card) return;
+
+      ev.preventDefault();
+      ev.stopPropagation();
+
+      const linkEl = card.querySelector("a[href*='id=']");
+      let prodId = "";
+      if (linkEl) {
+        try {
+          const urlObj = new URL(linkEl.getAttribute("href"), window.location.href);
+          prodId = urlObj.searchParams.get("id") || "";
+        } catch {}
+      }
+
+      const list = Array.isArray(window.activeStoreProducts)
+        ? window.activeStoreProducts
+        : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
+
+      const titleText = (card.querySelector(".product-title")?.textContent || "").trim();
+      const matchedItem =
+        list.find((p) => String(p.id || "") === String(prodId)) ||
+        list.find((p) => String(p.name || "").trim() === titleText);
+
+      if (matchedItem && typeof addToCart === "function") {
+        const added = addToCart(matchedItem, 1);
+        if (added) {
+          triggerCartButtonFeedback(btn, "Add to Cart");
+        }
+      }
+    });
 
     function initNoticeBoardCarousel(notices) {
       const section = document.getElementById("noticeBoardSection");
