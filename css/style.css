@@ -44,36 +44,30 @@
   --shadow-glow: 0 8px 24px rgba(37, 99, 235, 0.12);
 }
 
-/* Store Admin contrast & theme fix */
-.admin-panel,
-.admin-card,
-.admin-box,
-[class*="admin"] {
-  color: var(--text, #f8fafc);
+/* Force readable contrast inside Store Admin */
+[class*="admin"],
+[class*="admin"] * {
+  color: #f8fafc !important;
 }
 
-[class*="admin"] h1,
-[class*="admin"] h2,
-[class*="admin"] h3,
-[class*="admin"] h4,
-[class*="admin"] label,
-[class*="admin"] p,
-[class*="admin"] span {
-  color: inherit;
+[class*="admin"] button,
+[class*="admin"] .btn,
+[class*="admin"] [role="button"] {
+  color: #0f172a !important;
 }
 
 [class*="admin"] input,
 [class*="admin"] select,
 [class*="admin"] textarea {
-  background-color: var(--input-bg, #131c2e) !important;
-  color: var(--text, #f8fafc) !important;
-  border-color: var(--border, rgba(255, 255, 255, 0.16)) !important;
+  background-color: #131c2e !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 [class*="admin"] input::placeholder,
 [class*="admin"] textarea::placeholder {
-  color: var(--muted, #94a3b8) !important;
-  opacity: 1;
+  color: #cbd5e1 !important;
+  opacity: 1 !important;
 }
 
 * {
