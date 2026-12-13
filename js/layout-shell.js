@@ -1,6 +1,5 @@
 (function () {
   const isAdminPage = /(?:^|\/)admin\.html(?:$|\?)/i.test(window.location.pathname);
-
   const AI_CHAT_ENDPOINT = "";
 
   const ACTIVE_ORDER_KEY = "anActiveOrderSession";
@@ -49,7 +48,11 @@
     }
     try {
       const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
-      return Boolean(session && session.loggedIn === true && (session.email || session.uid || session.userId));
+      return Boolean(
+        session &&
+          session.loggedIn === true &&
+          (session.username || session.email || session.uid || session.userId)
+      );
     } catch {
       return false;
     }
@@ -269,12 +272,14 @@
     home: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/></svg>',
     chats: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
     notifications: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>'
+    cart: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>',
+    sun: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>'
   };
 
   const DEFAULT_AI_GREETING = {
     role: "assistant",
-    text: "Hi! I'm the AN ELECTRONICS AI Assistant. Ask me about products, orders, delivery, or reviews."
+    text: "Hi! I am the AN ELECTRONICS AI Assistant. Ask me about products, orders, delivery, or reviews."
   };
 
   let aiMessages = [{ ...DEFAULT_AI_GREETING }];
@@ -293,14 +298,43 @@
       renderAiMessages();
     }
   }
-
-  function escapeText(str) {
+      function escapeText(str) {
     if (typeof window.escapeHtml === "function") return window.escapeHtml(str);
     return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function getActiveThemeName() {
+    if (typeof window.anGetSavedTheme === "function") return window.anGetSavedTheme();
+    try {
+      return localStorage.getItem("anStoreTheme_v1") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  }
+
+  function applyShellTheme(theme) {
+    const next = theme === "light" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("anStoreTheme_v1", next);
+    } catch {}
+    updateDrawerThemeLabel();
+  }
+
+  function updateDrawerThemeLabel() {
+    const btn = document.getElementById("anDrawerThemeToggleBtn");
+    if (!btn) return;
+    const isLight = getActiveThemeName() === "light";
+    btn.innerHTML =
+      '<span style="display:inline-flex; align-items:center; gap:8px;">' +
+        (isLight ? SVG_ICONS.moon : SVG_ICONS.sun) +
+        "<span>Theme: " + (isLight ? "Light (Switch to Dark)" : "Dark (Switch to Light)") + "</span>" +
+      "</span>" +
+      SVG_ICONS.arrowRight;
   }
 
   function injectGlobalShellStyles() {
@@ -339,28 +373,9 @@
         overflow: hidden;
         display: flex;
         align-items: center;
-        background:
-          radial-gradient(ellipse at 50% 15%, rgba(14, 165, 233, 0.26), rgba(2, 6, 15, 0.98) 70%),
-          linear-gradient(180deg, #071124 0%, #030712 100%);
+        background: var(--header-bg, linear-gradient(180deg, #071124 0%, #030712 100%));
         border-bottom: 1px solid rgba(56, 189, 248, 0.45);
-        box-shadow: 0 8px 24px rgba(2, 132, 199, 0.22);
-      }
-
-      .an-fixed-header::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-          linear-gradient(135deg, rgba(56, 189, 248, 0.34) 0%, rgba(226, 232, 240, 0.16) 14%, transparent 28%),
-          linear-gradient(315deg, rgba(56, 189, 248, 0.34) 0%, rgba(226, 232, 240, 0.16) 14%, transparent 28%),
-          repeating-linear-gradient(
-            90deg,
-            rgba(56, 189, 248, 0.06) 0px,
-            rgba(56, 189, 248, 0.06) 1px,
-            transparent 1px,
-            transparent 44px
-          );
+        box-shadow: 0 8px 24px rgba(2, 132, 199, 0.18);
       }
 
       .an-fixed-header::after {
@@ -379,7 +394,6 @@
           rgba(56, 189, 248, 0.35) 80%,
           transparent 100%
         );
-        box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
       }
 
       .an-header-bar {
@@ -400,9 +414,9 @@
         width: 40px;
         height: 40px;
         border-radius: 11px;
-        border: 1px solid rgba(56, 189, 248, 0.38);
-        background: rgba(15, 23, 42, 0.88);
-        color: #e2e8f0;
+        border: 1px solid var(--border-strong, rgba(56, 189, 248, 0.38));
+        background: var(--surface-elevated, rgba(15, 23, 42, 0.88));
+        color: var(--text, #e2e8f0);
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -411,8 +425,8 @@
       }
 
       .an-menu-btn:hover {
-        border-color: #7dd3fc;
-        color: #ffffff;
+        border-color: var(--accent, #7dd3fc);
+        color: var(--accent, #ffffff);
       }
 
       .an-brand-wordmark {
@@ -424,20 +438,20 @@
         text-transform: uppercase;
         line-height: 1.1;
         text-align: center;
-        background: linear-gradient(
-          180deg,
-          #ffffff 0%,
-          #e2e8f0 42%,
-          #7dd3fc 68%,
-          #0284c7 100%
-        );
+        background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 42%, #7dd3fc 68%, #0284c7 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.45));
         text-decoration: none;
         user-select: none;
         display: block;
+      }
+
+      [data-theme="light"] .an-brand-wordmark {
+        background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
       }
 
       .an-fixed-bottom-nav {
@@ -448,13 +462,14 @@
         height: calc(var(--an-bottom-nav-h) + env(safe-area-inset-bottom));
         padding-bottom: env(safe-area-inset-bottom);
         z-index: 1000;
-        background: rgba(9, 14, 26, 0.97);
-        border-top: 1px solid rgba(56, 189, 248, 0.32);
+        background: var(--bottom-nav-bg, rgba(9, 14, 26, 0.97));
+        border-top: 1px solid var(--border-strong, rgba(56, 189, 248, 0.32));
         backdrop-filter: blur(12px);
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
         align-items: center;
-        }
+      }
+
       .an-bottom-link {
         position: relative;
         display: flex;
@@ -463,7 +478,7 @@
         justify-content: center;
         gap: 3px;
         height: 100%;
-        color: #94a3b8;
+        color: var(--muted, #94a3b8);
         text-decoration: none;
         background: transparent;
         border: none;
@@ -474,7 +489,7 @@
 
       .an-bottom-link.active,
       .an-bottom-link:hover {
-        color: #7dd3fc;
+        color: var(--accent, #7dd3fc);
       }
 
       .an-bottom-label-row {
@@ -542,8 +557,8 @@
         left: 0;
         bottom: 0;
         width: min(275px, 80vw);
-        background: linear-gradient(180deg, #0b1222 0%, #060a14 100%);
-        border-right: 1px solid rgba(56, 189, 248, 0.32);
+        background: var(--drawer-bg, linear-gradient(180deg, #0b1222 0%, #060a14 100%));
+        border-right: 1px solid var(--border-strong, rgba(56, 189, 248, 0.32));
         z-index: 9999;
         padding: 18px 14px;
         display: flex;
@@ -563,26 +578,29 @@
         justify-content: space-between;
         padding-bottom: 12px;
         margin-bottom: 6px;
-        border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+        border-bottom: 1px solid var(--border);
       }
 
       .an-drawer-link {
+        width: 100%;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 11px 12px;
         border-radius: 11px;
-        background: rgba(15, 23, 42, 0.85);
-        border: 1px solid rgba(96, 165, 250, 0.2);
-        color: #f8fafc;
+        background: var(--surface-elevated);
+        border: 1px solid var(--border);
+        color: var(--text);
         font-size: 13.5px;
         font-weight: 700;
         text-decoration: none;
+        cursor: pointer;
+        text-align: left;
       }
 
       .an-drawer-link:hover {
-        border-color: #38bdf8;
-        color: #bae6fd;
+        border-color: var(--accent);
+        color: var(--accent);
       }
     `;
     document.head.appendChild(style);
@@ -611,11 +629,11 @@
         const session = JSON.parse(localStorage.getItem("anStoreSession") || "null");
         const key =
           session && session.loggedIn === true
-            ? String(session.email || session.uid || session.userId || "").trim().toLowerCase()
+            ? String(session.username || session.uid || session.email || "").trim().toLowerCase()
             : "";
         const storageKey = key
-          ? "anElectronicsCart_v2__" + encodeURIComponent(key)
-          : "anElectronicsCart_v2__guest";
+          ? "anElectronicsCart_v3__" + encodeURIComponent(key)
+          : "anElectronicsCart_v3__guest";
         const cart = JSON.parse(localStorage.getItem(storageKey) || "[]");
         if (Array.isArray(cart)) {
           total = cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
@@ -698,11 +716,11 @@
     }
 
     if (q.includes("review") || q.includes("rating") || q.includes("star")) {
-      return "Once an order is delivered, open Write Review to rate your product. Items already reviewed are marked Reviewed so duplicates aren't submitted.";
+      return "Once an order is delivered, open Write Review in Orders to rate your product and upload an optional photo.";
     }
 
     if (q.includes("support") || q.includes("human") || q.includes("service") || q.includes("contact")) {
-      return "For direct support or complaints, you can also visit Customer Service or Contact Us from the top-left menu.";
+      return "For direct support, open Customer Service or Contact Us from the top-left menu.";
     }
 
     if (q.includes("product") || q.includes("price") || q.includes("buy") || q.includes("electronics")) {
@@ -717,7 +735,7 @@
           return "Featured items include " + names.join(", ") + ". Tap any product card to view details or add to your cart.";
         }
       }
-      return "Browse available electronics, prices, and flash deals right from the Home catalog.";
+      return "Browse available electronics, prices, and deals right from the Home catalog.";
     }
 
     return "I can help with your account's order status, product reviews, store items, or point you to Customer Service. What would you like to know?";
@@ -820,7 +838,7 @@
         "</form>" +
       "</div>";
 
-        document.body.appendChild(backdrop);
+    document.body.appendChild(backdrop);
 
     document.getElementById("anAiChatCloseBtn")?.addEventListener("click", closeAiChatDrawer);
     backdrop.addEventListener("click", (e) => {
@@ -858,6 +876,7 @@
   }
 
   function mountUnifiedShell() {
+    applyShellTheme(getActiveThemeName());
     enforceRouteGuards();
     injectGlobalShellStyles();
 
@@ -888,7 +907,7 @@
           '<div class="container">' +
             '<div class="an-header-bar">' +
               '<button type="button" class="an-menu-btn" id="anOpenMenuBtn" aria-label="Open Menu">' + SVG_ICONS.menu + "</button>" +
-              '<a href="index.html" class="an-brand-wordmark">AN ELECTRONICS</a>' +
+                      '<a href="index.html" class="an-brand-wordmark">AN ELECTRONICS</a>' +
               '<span aria-hidden="true"></span>' +
             "</div>" +
           "</div>";
@@ -907,18 +926,35 @@
         drawer.className = "an-side-drawer";
         drawer.id = "anSideDrawer";
         drawer.setAttribute("aria-label", "Main Menu");
+
+        const themeBtnHtml = isCurrentHomePage()
+          ? '<button type="button" class="an-drawer-link" id="anDrawerThemeToggleBtn"></button>'
+          : "";
+
         drawer.innerHTML =
           '<div class="an-drawer-header">' +
-            '<strong style="font-size:14px; letter-spacing:1px; color:#7dd3fc;">MENU</strong>' +
+            '<strong style="font-size:14px; letter-spacing:1px; color:var(--accent);">MENU</strong>' +
             '<button type="button" class="an-menu-btn" id="anCloseMenuBtn" style="width:34px; height:34px;" aria-label="Close Menu">' + SVG_ICONS.close + "</button>" +
           "</div>" +
           '<a href="profile.html" class="an-drawer-link"><span>Profile</span>' + SVG_ICONS.arrowRight + "</a>" +
           '<a href="orders.html" class="an-drawer-link"><span>Orders</span>' + SVG_ICONS.arrowRight + "</a>" +
           '<a href="customer-service.html" class="an-drawer-link"><span>Customer Service</span>' + SVG_ICONS.arrowRight + "</a>" +
-          '<a href="contact-us.html" class="an-drawer-link"><span>Contact Us</span>' + SVG_ICONS.arrowRight + "</a>";
+          '<a href="contact-us.html" class="an-drawer-link"><span>Contact Us</span>' + SVG_ICONS.arrowRight + "</a>" +
+          themeBtnHtml;
 
         document.body.appendChild(backdrop);
         document.body.appendChild(drawer);
+        updateDrawerThemeLabel();
+
+        document.getElementById("anDrawerThemeToggleBtn")?.addEventListener("click", () => {
+          const next = getActiveThemeName() === "light" ? "dark" : "light";
+          if (typeof window.anApplyTheme === "function") {
+            window.anApplyTheme(next);
+          } else {
+            applyShellTheme(next);
+          }
+          updateDrawerThemeLabel();
+        });
 
         const openBtn = document.getElementById("anOpenMenuBtn");
         const closeBtn = document.getElementById("anCloseMenuBtn");
@@ -930,6 +966,7 @@
             redirectUnauthenticatedVisitorToRegistration();
             return;
           }
+          updateDrawerThemeLabel();
           drawer.classList.add("open");
           backdrop.classList.add("open");
         };
@@ -998,6 +1035,7 @@
   window.closeAnAiChat = closeAiChatDrawer;
 
   window.addEventListener("popstate", handleHomePopState);
+  window.addEventListener("an:theme-changed", updateDrawerThemeLabel);
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", mountUnifiedShell);
@@ -1006,6 +1044,7 @@
   }
 
   window.addEventListener("pageshow", () => {
+    applyShellTheme(getActiveThemeName());
     enforceRouteGuards();
     trackPageNavigationState();
     armHomeThreeStepExitGuard();
@@ -1015,6 +1054,7 @@
   });
 
   window.addEventListener("storage", () => {
+    applyShellTheme(getActiveThemeName());
     enforceRouteGuards();
     resetAiConversationForSession();
     updateShellCartBadge();
@@ -1030,4 +1070,3 @@
     updateShellNotificationBadge();
   });
 })();
-        
