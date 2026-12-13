@@ -7,11 +7,11 @@
   <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     .confirmed-card {
-      margin-top: 18px;
+      margin-top: 12px;
       padding: 20px 16px;
-      border-radius: 18px;
-      background: linear-gradient(160deg, rgba(16, 23, 40, 0.96), rgba(10, 15, 26, 0.98));
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
       box-shadow: var(--shadow);
     }
 
@@ -24,7 +24,7 @@
 
     .confirmed-sub {
       font-size: 13px;
-      color: #cbd5e1;
+      color: var(--muted);
       line-height: 1.55;
       margin-bottom: 14px;
     }
@@ -42,8 +42,8 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      padding: 6px 0;
-      border-bottom: 1px solid rgba(96, 165, 250, 0.12);
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
     }
 
@@ -70,15 +70,6 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" id="headerHomeReplaceLink" class="brand">AN ELECTRONICS</a>
-        <a href="orders.html" class="view-all">Orders →</a>
-      </div>
-    </div>
-  </header>
-
   <main class="container">
     <section class="confirmed-card" id="orderConfirmedCard">
       <h1 class="confirmed-title" id="orderConfirmHeading">Order Recorded</h1>
@@ -112,7 +103,11 @@
     </section>
   </main>
 
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
     function completeOrderFlowAndReplaceHome() {
       try {
