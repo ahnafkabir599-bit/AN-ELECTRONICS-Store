@@ -67,7 +67,7 @@
 
     @media (min-width: 600px) {
       .admin-tabs {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -259,8 +259,8 @@
     }
 
     .cloud-product-list {
-      margin-top: 20px;
-      padding-top: 16px;
+      margin-top: 16px;
+      padding-top: 14px;
       border-top: 1px solid rgba(96, 165, 250, 0.18);
       display: flex;
       flex-direction: column;
@@ -360,7 +360,7 @@
       padding: 0;
     }
 
-        .order-move-btn:disabled {
+    .order-move-btn:disabled {
       opacity: 0.35;
       cursor: not-allowed;
     }
@@ -397,7 +397,7 @@
       gap: 10px;
     }
 
-    .new-order-alert.show {
+        .new-order-alert.show {
       display: flex;
     }
 
@@ -476,12 +476,33 @@
       margin-top: 4px;
     }
 
-    .customer-list-row-btn {
-      width: 100%;
-      padding: 11px 14px;
+    .chat-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px 6px 12px;
       border-radius: 11px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .chat-user-row:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      background: #172136;
+    }
+
+    .chat-user-row.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+    }
+
+    .chat-user-select-btn {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
       color: var(--text);
       font-size: 12.5px;
       font-weight: 700;
@@ -490,18 +511,31 @@
       justify-content: space-between;
       gap: 10px;
       text-align: left;
+      padding: 5px 2px;
       cursor: pointer;
-      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .customer-list-row-btn:hover {
-      border-color: rgba(56, 189, 248, 0.45);
-      background: #172136;
+    .chat-delete-x-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.18s ease;
     }
 
-    .customer-list-row-btn.active {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.18);
+    .chat-delete-x-btn:hover {
+      background: rgba(239, 68, 68, 0.32);
+      transform: scale(1.04);
     }
 
     .customer-row-meta {
@@ -521,10 +555,10 @@
       font-weight: 800;
     }
 
-    /* Customers Section */
+    /* Customers & Search Sections */
     .customer-search-wrap {
       position: relative;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .customer-search-input {
@@ -644,13 +678,25 @@
       text-align: right;
       word-break: break-word;
     }
+
+    .review-item-card {
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: rgba(11, 17, 32, 0.9);
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
   </style>
 </head>
 <body>
   <main class="container">
     <section class="admin-gate-card" id="adminGateCard">
       <h1 class="section-title" style="margin-bottom:6px;">Admin Login</h1>
-      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, catalogs, notice board, payments, orders, wishlists, requests, chats, contracts, customers, and contacts.</p>
+      <p class="meta-row" style="font-size:12.5px; margin-bottom:12px;">Enter your admin passcode to manage products, catalogs, notice board, payments, orders, reviews, wishlists, requests, chats, contracts, customers, and contacts.</p>
       <form id="adminGateForm">
         <div class="field">
           <label for="adminPassInput">Admin Passcode</label>
@@ -672,6 +718,7 @@
         <button type="button" class="admin-tab-btn" data-view="nBoardView">N Board (<span id="nBoardCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="bnPaymentView">B/N Payment (<span id="bnCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="ordersView">Orders (<span id="orderCountBadge">0</span>)</button>
+        <button type="button" class="admin-tab-btn" data-view="reviewsView">Reviews (<span id="reviewsCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="wishlistView">Wishlist (<span id="wishCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" data-view="rcView">R/C (<span id="rcCountBadge">0</span>)</button>
         <button type="button" class="admin-tab-btn" id="adminChatsTabBtn" data-view="chatsView">
@@ -683,7 +730,7 @@
         <button type="button" class="admin-tab-btn" data-view="contactsView">Contacts (<span id="contactsCountBadge">0</span>)</button>
       </div>
 
-           <!-- 1. PRODUCTS -->
+      <!-- 1. PRODUCTS -->
       <div class="admin-view active" id="productsView">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
           <strong id="productFormHeading" style="font-size:14px;">Add New Product</strong>
@@ -739,8 +786,17 @@
           <button type="submit" class="btn-primary" id="submitProductBtn" style="width:100%;">Publish Product to Store</button>
         </form>
 
-        <div class="cloud-product-list" id="cloudProductManageList">
-          <div class="meta-row">Loading added products...</div>
+        <div class="cloud-product-list" id="cloudProductManageListWrap">
+          <div class="meta-row" style="font-weight:700; color:var(--text);">Published Products</div>
+          <div class="customer-search-wrap" style="margin-bottom:4px;">
+            <span class="customer-search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="search" id="adminProductSearchInput" class="customer-search-input" placeholder="Search published products..." autocomplete="off" />
+          </div>
+          <div id="cloudProductManageList" style="display:flex; flex-direction:column; gap:8px;">
+            <div class="meta-row">Loading added products...</div>
+          </div>
         </div>
       </div>
 
@@ -804,7 +860,7 @@
 
       <!-- 4. B/N PAYMENT -->
       <div class="admin-view" id="bnPaymentView">
-        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Verify bKash / Nagad payment details below. Confirming delivery moves the order from Pending to To Ship.</p>
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Verify bKash / Nagad payment details below. Confirming delivery moves the order from Pending to To Ship and notifies the customer.</p>
         <div id="bnPaymentList"></div>
       </div>
 
@@ -817,36 +873,44 @@
         <div id="adminOrdersList"></div>
       </div>
 
-      <!-- 6. WISHLIST -->
+      <!-- 6. REVIEWS -->
+      <div class="admin-view" id="reviewsView">
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Select a product below to inspect its customer reviews and remove any review if needed.</p>
+        <div id="adminReviewsProductList">
+          <div class="meta-row">Loading products &amp; reviews...</div>
+        </div>
+      </div>
+
+      <!-- 7. WISHLIST -->
       <div class="admin-view" id="wishlistView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Products customers added to Wishlist. Tap any product to open its product page, or click Done to notify the customer.</p>
         <div id="adminWishlistList"></div>
       </div>
 
-      <!-- 7. R/C -->
+      <!-- 8. R/C -->
       <div class="admin-view" id="rcView">
         <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Completing a Refund &amp; Cancel removes the order from Pending, To Ship, and Write Review lists.</p>
         <div id="adminRcList"></div>
       </div>
 
-      <!-- 8. CHATS -->
+      <!-- 9. CHATS -->
       <div class="admin-view" id="chatsView">
         <div class="chat-layout">
           <div class="chat-thread-box" id="adminChatThreadBox">
-            <div class="meta-row">Select a customer conversation below to view and reply.</div>
+            <div class="meta-row">Select a customer username below to view and reply.</div>
           </div>
           <form class="chat-reply-form" id="adminReplyForm">
             <input type="text" id="adminReplyInput" placeholder="Write a message to customer..." required />
             <button type="submit" class="btn-primary">Send</button>
           </form>
           <div style="margin-top:4px;">
-            <div class="meta-row" style="font-weight:700; color:var(--text); margin-bottom:8px;">Customer Accounts</div>
+            <div class="meta-row" style="font-weight:700; color:var(--text); margin-bottom:8px;">Customer Usernames</div>
             <div class="customer-thread-list" id="customerThreadList"></div>
           </div>
         </div>
       </div>
 
-      <!-- 9. B/N CONTRACTS -->
+      <!-- 10. B/N CONTRACTS -->
       <div class="admin-view" id="bnContractsView">
         <p class="meta-row" style="font-size:12px; margin-bottom:12px;">Configure the bKash and Nagad transaction Type and Account Number displayed in payment instructions on the Wallet Verify page.</p>
 
@@ -879,15 +943,15 @@
         </form>
       </div>
 
-      <!-- 10. CUSTOMERS -->
+      <!-- 11. CUSTOMERS -->
       <div class="admin-view" id="customersView">
-        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Search by email or select an account to inspect details and manage password. Removing frees the email for re-registration.</p>
+        <p class="meta-row" style="font-size:12px; margin-bottom:10px;">Search by username/email or select a customer to inspect details and manage password. Confirming Remove permanently removes the account and frees the username.</p>
 
         <div class="customer-search-wrap">
           <span class="customer-search-icon" aria-hidden="true">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </span>
-          <input type="search" id="adminCustomerSearchInput" class="customer-search-input" placeholder="Search customer by email..." autocomplete="off" />
+          <input type="search" id="adminCustomerSearchInput" class="customer-search-input" placeholder="Search customer by username or email..." autocomplete="off" />
         </div>
 
         <div class="customer-email-list" id="adminCustomerEmailList">
@@ -895,7 +959,7 @@
         </div>
       </div>
 
-      <!-- 11. CONTACTS MANAGER -->
+      <!-- 12. CONTACTS MANAGER -->
       <div class="admin-view" id="contactsView">
         <div class="contact-settings-card">
           <strong style="font-size:14px; display:block; margin-bottom:4px;">Primary Gmail Address</strong>
@@ -951,7 +1015,7 @@
     </section>
   </main>
 
-    <!-- Customer Detail Modal -->
+  <!-- Customer Detail Modal -->
   <div class="customer-detail-modal-backdrop" id="customerDetailModalBackdrop" aria-hidden="true">
     <div class="customer-detail-modal" role="dialog" aria-modal="true" aria-label="Customer Account Details">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
@@ -963,11 +1027,25 @@
 
       <form id="adminUpdateCustomerPassForm" style="margin-top:12px; padding-top:12px; border-top:1px solid rgba(96, 165, 250, 0.15);">
         <div class="field">
-          <label for="adminCustomerPassInput">Update Login Password</label>
+          <label for="adminCustomerPassInput">View / Update Login Password</label>
           <input type="text" id="adminCustomerPassInput" placeholder="Enter new password (min. 6 chars)" required />
         </div>
         <button type="submit" class="btn-primary" style="width:100%;">Save Password</button>
       </form>
+    </div>
+  </div>
+
+  <!-- Confirm Remove Account Modal -->
+  <div class="customer-detail-modal-backdrop" id="confirmRemoveCustomerModalBackdrop" aria-hidden="true">
+    <div class="customer-detail-modal" role="dialog" aria-modal="true" aria-label="Confirm Account Removal">
+      <strong style="font-size:15px; color:#fca5a5; display:block; margin-bottom:8px;">Confirm Account Removal</strong>
+      <p class="meta-row" id="confirmRemoveCustomerText" style="font-size:12.5px; line-height:1.5; margin-bottom:14px;">
+        Are you sure you want to permanently remove this account and free the username/email for re-registration?
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="edit-prod-btn" id="cancelRemoveCustomerBtn">Cancel</button>
+        <button type="button" class="delete-prod-btn" id="confirmRemoveCustomerBtn">Confirm</button>
+      </div>
     </div>
   </div>
 
@@ -977,17 +1055,18 @@
   <script src="js/firebase-init.js?v=41"></script>
   <script src="js/layout-shell.js?v=41"></script>
   <script>
-    const ADMIN_PASSCODE = "ahnaf123456#";
+    const ADMIN_PASSCODE = "181416";
     const MAX_PHOTOS = 10;
-    const MAX_DESC_WORDS = 200;
+        const MAX_DESC_WORDS = 200;
     const CONTACTS_LOCAL_KEY = "anStoreContactSettings";
     const CONTRACTS_LOCAL_KEY = "anStoreBnContracts";
     const CATALOGS_LOCAL_KEY = "anStoreCatalogs";
     const DELETED_EMAILS_KEY = "anDeletedCustomerEmails";
     const ADMIN_READ_CHATS_KEY = "anAdminReadChatCounts";
-    const ORDERS_CLEANUP_VERSION_KEY = "anAdminOrdersCleanedV1";
+    const ORDERS_CLEANUP_VERSION_KEY = "anAdminOrdersCleanedV2";
+    const REVIEWS_CLEANUP_VERSION_KEY = "anAdminReviewsCleanedV1";
 
-        const PLATFORM_META = {
+    const PLATFORM_META = {
       whatsapp: {
         name: "WhatsApp",
         inputType: "tel",
@@ -1044,7 +1123,10 @@
 
     let selectedCustomerEmail = "";
     let activeCustomerDetailEmail = "";
+    let pendingRemoveCustomerEmail = "";
     let allChatMessages = [];
+    let allPublishedProducts = [];
+    let selectedReviewProductKey = "";
     let knownOrderIds = new Set();
     let initialOrdersLoaded = false;
     let selectedPhotos = [];
@@ -1169,9 +1251,16 @@
           }
           if (btn.dataset.view === "productsView") {
             populateProductCatalogDropdown();
+            renderFilteredProductsManageList();
           }
           if (btn.dataset.view === "catalogView") {
             renderAdminCatalogList();
+          }
+          if (btn.dataset.view === "reviewsView") {
+            renderAdminReviewsManager();
+          }
+          if (btn.dataset.view === "chatsView") {
+            renderAdminChatThreads();
           }
         });
       });
@@ -1357,7 +1446,8 @@
       }
 
       loadStoreCatalogs();
-        }
+      }
+
         /* ---------- B/N CONTRACTS MANAGER ---------- */
     async function loadBnContracts() {
       try {
@@ -1444,7 +1534,7 @@
       });
     }
 
-    /* ---------- CUSTOMERS MANAGER (EMAIL SEARCH & FULL REMOVAL) ---------- */
+    /* ---------- CUSTOMERS MANAGER (USERNAME/EMAIL LIST, SEARCH & CONFIRM REMOVE) ---------- */
     function getDeletedEmailsSet() {
       try {
         const list = JSON.parse(localStorage.getItem(DELETED_EMAILS_KEY) || "[]");
@@ -1487,9 +1577,11 @@
           const email = String((u && u.email) || "").trim().toLowerCase();
           if (!email || deletedSet.has(email)) return;
           const extra = detailsAll[email] || {};
+          const rawUsername = (u && (u.username || u.name)) || extra.username || extra.name || email.split("@")[0] || "Customer";
           map.set(email, {
             email,
-            name: (u && u.name) || extra.name || "Customer",
+            username: rawUsername,
+            name: (u && u.name) || extra.name || rawUsername,
             phone: (u && u.phone) || extra.phone || "Not added",
             address: (u && u.address) || extra.address || "Not added",
             password: (u && u.password) || ""
@@ -1502,9 +1594,11 @@
         if (!email || deletedSet.has(email)) return;
         const extra = detailsAll[email] || {};
         if (!map.has(email)) {
+          const rawUsername = extra.username || extra.name || email.split("@")[0] || "Customer";
           map.set(email, {
             email,
-            name: extra.name || "Customer",
+            username: rawUsername,
+            name: extra.name || rawUsername,
             phone: extra.phone || "Not added",
             address: extra.address || "Not added",
             password: ""
@@ -1513,6 +1607,34 @@
       });
 
       return Array.from(map.values());
+    }
+
+    function openConfirmRemoveCustomerModal(customer) {
+      if (!customer || !customer.email) return;
+      pendingRemoveCustomerEmail = customer.email;
+      const textEl = document.getElementById("confirmRemoveCustomerText");
+      if (textEl) {
+        textEl.textContent =
+          'Permanently remove account "' +
+          (customer.username || customer.email) +
+          '" (' +
+          customer.email +
+          ')? This frees the username/email for re-registration.';
+      }
+      const backdrop = document.getElementById("confirmRemoveCustomerModalBackdrop");
+      if (backdrop) {
+        backdrop.classList.add("open");
+        backdrop.setAttribute("aria-hidden", "false");
+      }
+    }
+
+    function closeConfirmRemoveCustomerModal() {
+      pendingRemoveCustomerEmail = "";
+      const backdrop = document.getElementById("confirmRemoveCustomerModalBackdrop");
+      if (backdrop) {
+        backdrop.classList.remove("open");
+        backdrop.setAttribute("aria-hidden", "true");
+      }
     }
 
     async function removeCustomerAccountCompletely(email) {
@@ -1572,12 +1694,13 @@
         } catch {}
       }
 
+      closeConfirmRemoveCustomerModal();
       if (activeCustomerDetailEmail === cleanEmail) {
         closeCustomerDetailModal();
       }
 
       renderAdminCustomersList();
-      showToast("Removed account for " + cleanEmail + ". Email is now free to register.");
+      showToast("Account removed and username/email freed for re-registration.");
     }
 
     function openCustomerDetailModal(email) {
@@ -1591,10 +1714,11 @@
       const passInput = document.getElementById("adminCustomerPassInput");
 
       bodyEl.innerHTML =
+        '<div class="customer-detail-kv"><span class="customer-detail-label">Username</span><span class="customer-detail-val">' + escapeHtml(customer.username) + "</span></div>" +
         '<div class="customer-detail-kv"><span class="customer-detail-label">Name</span><span class="customer-detail-val">' + escapeHtml(customer.name) + "</span></div>" +
         '<div class="customer-detail-kv"><span class="customer-detail-label">Phone Number</span><span class="customer-detail-val">' + escapeHtml(customer.phone) + "</span></div>" +
         '<div class="customer-detail-kv"><span class="customer-detail-label">Email</span><span class="customer-detail-val">' + escapeHtml(customer.email) + "</span></div>" +
-        '<div class="customer-detail-kv"><span class="customer-detail-label">Login Password</span><span class="customer-detail-val">' + escapeHtml(customer.password || "(Not set)") + "</span></div>";
+        '<div class="customer-detail-kv"><span class="customer-detail-label">Current Password</span><span class="customer-detail-val">' + escapeHtml(customer.password || "(Not set)") + "</span></div>";
 
       if (passInput) passInput.value = customer.password || "";
 
@@ -1621,7 +1745,12 @@
       if (!listEl) return;
 
       const filtered = query
-        ? allCustomers.filter((c) => c.email.includes(query))
+        ? allCustomers.filter(
+            (c) =>
+              String(c.username || "").toLowerCase().includes(query) ||
+              String(c.email || "").toLowerCase().includes(query) ||
+              String(c.name || "").toLowerCase().includes(query)
+          )
         : allCustomers;
 
       if (allCustomers.length === 0) {
@@ -1643,7 +1772,10 @@
         selectBtn.type = "button";
         selectBtn.className = "customer-email-select-btn";
         selectBtn.innerHTML =
-          '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(cust.email) + "</span>" +
+          '<span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+            escapeHtml(cust.username) +
+            ' <span class="meta-row" style="font-size:11.5px; font-weight:600;">(' + escapeHtml(cust.email) + ")</span>" +
+          "</span>" +
           '<span style="color:var(--accent); flex-shrink:0; display:inline-flex; align-items:center;">' + SVG_CHEVRON_RIGHT + "</span>";
         selectBtn.addEventListener("click", () => openCustomerDetailModal(cust.email));
 
@@ -1653,7 +1785,7 @@
         removeBtn.textContent = "Remove";
         removeBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          removeCustomerAccountCompletely(cust.email);
+          openConfirmRemoveCustomerModal(cust);
         });
 
         row.appendChild(selectBtn);
@@ -1671,6 +1803,17 @@
         if (e.target && e.target.id === "customerDetailModalBackdrop") {
           closeCustomerDetailModal();
         }
+      });
+
+      document.getElementById("cancelRemoveCustomerBtn")?.addEventListener("click", closeConfirmRemoveCustomerModal);
+      document.getElementById("confirmRemoveCustomerModalBackdrop")?.addEventListener("click", (e) => {
+        if (e.target && e.target.id === "confirmRemoveCustomerModalBackdrop") {
+          closeConfirmRemoveCustomerModal();
+        }
+      });
+      document.getElementById("confirmRemoveCustomerBtn")?.addEventListener("click", async () => {
+        if (!pendingRemoveCustomerEmail) return;
+        await removeCustomerAccountCompletely(pendingRemoveCustomerEmail);
       });
 
       document.getElementById("adminUpdateCustomerPassForm")?.addEventListener("submit", (e) => {
@@ -1698,6 +1841,7 @@
         } else {
           users.push({
             email: activeCustomerDetailEmail,
+            username: activeCustomerDetailEmail.split("@")[0] || "Customer",
             name: "Customer",
             phone: "",
             address: "",
@@ -1718,7 +1862,9 @@
 
       window.addEventListener("storage", renderAdminCustomersList);
     }
-        /* ---------- CONTACTS MANAGER ---------- */
+
+
+       /* ---------- CONTACTS MANAGER ---------- */
     function normalizeContactUrl(platform, rawVal) {
       const val = String(rawVal || "").trim();
       if (!val) return "";
@@ -2052,9 +2198,10 @@
       });
 
       refreshNoticeManageList();
-                                               }
+            }
 
-        /* ---------- PRODUCTS MANAGER ---------- */
+
+        /* ---------- PRODUCTS MANAGER + SEARCH BAR ABOVE PUBLISHED PRODUCTS ---------- */
     function renderSelectedPhotosPreview() {
       const box = document.getElementById("photoPreviewBox");
       const grid = document.getElementById("photoThumbsGrid");
@@ -2128,16 +2275,33 @@
       document.getElementById("productFormHeading").scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
-    async function refreshCloudProductManageList() {
+    function renderFilteredProductsManageList() {
       const wrap = document.getElementById("cloudProductManageList");
-      const items = await fetchCloudProducts();
+      const searchInput = document.getElementById("adminProductSearchInput");
+      const query = String((searchInput && searchInput.value) || "").trim().toLowerCase();
 
-      if (items.length === 0) {
+      if (!wrap) return;
+
+      const items = query
+        ? allPublishedProducts.filter((p) => {
+            const nameMatch = String(p.name || "").toLowerCase().includes(query);
+            const catMatch = String(p.catalogName || p.catalog || "").toLowerCase().includes(query);
+            const priceMatch = String(p.price || "").toLowerCase().includes(query);
+            return nameMatch || catMatch || priceMatch;
+          })
+        : allPublishedProducts;
+
+      if (allPublishedProducts.length === 0) {
         wrap.innerHTML = '<div class="meta-row">No custom cloud products added yet.</div>';
         return;
       }
 
-      wrap.innerHTML = '<div class="meta-row" style="font-weight:700; color:var(--text);">Published Products</div>';
+      if (items.length === 0) {
+        wrap.innerHTML = '<div class="meta-row">No published product matches "' + escapeHtml(query) + '".</div>';
+        return;
+      }
+
+      wrap.innerHTML = "";
       items.forEach((prod) => {
         const row = document.createElement("div");
         row.className = "cloud-product-row";
@@ -2187,11 +2351,25 @@
       });
     }
 
+    async function refreshCloudProductManageList() {
+      allPublishedProducts = await fetchCloudProducts();
+      renderFilteredProductsManageList();
+      if (document.getElementById("reviewsView")?.classList.contains("active")) {
+        renderAdminReviewsManager();
+      }
+    }
+
     function initAddProductForm() {
       const form = document.getElementById("addProductForm");
       const fileInput = document.getElementById("prodPhotoFile");
       const descInput = document.getElementById("prodDesc");
       const catSelect = document.getElementById("prodCatalogSelect");
+      const searchInput = document.getElementById("adminProductSearchInput");
+
+      if (searchInput && !searchInput.dataset.bound) {
+        searchInput.dataset.bound = "true";
+        searchInput.addEventListener("input", renderFilteredProductsManageList);
+      }
 
       descInput.addEventListener("input", autoGrowDescriptionBox);
       descInput.addEventListener("keydown", (e) => {
@@ -2279,7 +2457,67 @@
       return items.map((it) => escapeHtml(it.name) + " ×" + Number(it.qty || 1)).join(", ");
     }
 
-    /* ---------- ORDERS & B/N PAYMENTS ---------- */
+    /* ---------- NOTIFICATION HELPER FOR PAYMENT CONFIRMATION ---------- */
+    async function sendPaymentConfirmedNotification(ord) {
+      const targetEmail = String(ord.customerEmail || ord.userEmail || "").trim().toLowerCase();
+      const targetUserId = String(ord.userId || targetEmail || "").trim();
+      const nowMs = Date.now();
+      const orderCode = String(ord.orderId || ord.docId || "Order");
+      const notifRecord = {
+        id: "pay_ok_" + orderCode + "_" + nowMs,
+        type: "payment_confirmed",
+        title: "Payment Complete & Order Confirmed",
+        body:
+          "Your " +
+          (ord.paymentMethod || "bKash / Nagad") +
+          " payment for Order " +
+          orderCode +
+          " (" +
+          formatPrice(ord.totalAmount || 0) +
+          ") is complete and your order is confirmed for shipping.",
+        message:
+          "Your " +
+          (ord.paymentMethod || "bKash / Nagad") +
+          " payment for Order " +
+          orderCode +
+          " is complete and your order is confirmed.",
+        userId: targetUserId,
+        userEmail: targetEmail,
+        recipientId: targetEmail || targetUserId,
+        targetEmail,
+        targetUserId,
+        orderId: orderCode,
+        read: false,
+        timeMs: nowMs,
+        createdAtMs: nowMs,
+        createdAt: new Date(nowMs).toLocaleString()
+      };
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          await db.collection("notifications").add(notifRecord);
+        } catch {}
+      }
+
+      const idKey = targetEmail || targetUserId;
+      if (idKey) {
+        if (typeof getUserNotifications === "function" && typeof saveUserNotifications === "function") {
+          const existing = getUserNotifications(idKey);
+          saveUserNotifications([notifRecord, ...existing], idKey);
+        } else {
+          try {
+            const k = "anUserNotifications_" + encodeURIComponent(idKey.toLowerCase());
+            const cur = JSON.parse(localStorage.getItem(k) || "[]");
+            localStorage.setItem(k, JSON.stringify([notifRecord, ...(Array.isArray(cur) ? cur : [])]));
+          } catch {}
+        }
+      }
+
+      window.dispatchEvent(new Event("an:notifications-updated"));
+          }
+
+
+        /* ---------- ORDERS & B/N PAYMENTS ---------- */
     async function purgeOldTestOrdersOnce() {
       if (localStorage.getItem(ORDERS_CLEANUP_VERSION_KEY) === "true") return;
       if (!firebaseReady || !db) return;
@@ -2289,11 +2527,12 @@
         let count = 0;
         snap.forEach((doc) => {
           const d = doc.data() || {};
-          const isOldTest =
+          const isLegacyOrTest =
             d.isTestOrder === true ||
             /^TEST[-_]/i.test(String(d.orderId || doc.id || "")) ||
-            String(d.customerName || "").toLowerCase().includes("test");
-          if (isOldTest) {
+            String(d.customerName || "").toLowerCase().includes("test") ||
+            d.legacyUnremovable === true;
+          if (isLegacyOrTest) {
             batch.delete(doc.ref);
             count += 1;
           }
@@ -2303,6 +2542,55 @@
         }
         localStorage.setItem(ORDERS_CLEANUP_VERSION_KEY, "true");
       } catch {}
+    }
+
+    function copyOrderCustomerDetails(ord) {
+      const lines = [
+        "Order ID: " + (ord.orderId || ord.docId || ""),
+        "Name: " + (ord.recipientName || ord.customerName || ""),
+        "Phone: " + (ord.recipientPhone || ord.customerPhone || ""),
+        "Address: " + (ord.deliveryPlace || ord.address || "") + (ord.deliveryZone ? " (" + ord.deliveryZone + ")" : ""),
+        "Payment: " + (ord.paymentMethod || "") + (ord.trxId ? " • TrxID: " + ord.trxId : "") + (ord.walletAccount ? " • Account: " + ord.walletAccount : ""),
+        "Total: " + formatPrice(ord.totalAmount || 0)
+      ].join("\n");
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(lines).then(
+          () => showToast("Customer details copied."),
+          () => fallbackCopyText(lines)
+        );
+      } else {
+        fallbackCopyText(lines);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Customer details copied.");
+      } catch {
+        showToast("Could not copy customer details.");
+      }
+    }
+
+    async function cancelAndRemoveOrderFromCustomerView(ord) {
+      const docKey = String(ord.orderId || ord.docId || "");
+      if (!docKey) return;
+      try {
+        if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+          await db.collection("orders").doc(docKey).delete();
+        }
+        showToast("Order " + docKey + " cancelled and removed.");
+      } catch (err) {
+        showToast("Could not cancel order: " + err.message);
+      }
     }
 
     function listenToOrdersAndBnPayments() {
@@ -2330,8 +2618,9 @@
               const isOldTest =
                 o.isTestOrder === true ||
                 /^TEST[-_]/i.test(String(o.orderId || o.docId || "")) ||
-                String(o.customerName || "").toLowerCase().includes("test");
-              return !isOldTest;
+                String(o.customerName || "").toLowerCase().includes("test") ||
+                o.legacyUnremovable === true;
+              return !isOldTest && o.stage !== "cancelled_hidden";
             });
 
           const bnPending = orders.filter(
@@ -2384,7 +2673,8 @@
                   deliveryStatus: "Ready to Ship",
                   updatedAtMs: Date.now()
                 });
-                showToast("Order " + ord.orderId + " confirmed and moved to To Ship.");
+                await sendPaymentConfirmedNotification(ord);
+                showToast("Order " + ord.orderId + " confirmed and customer notified.");
               });
               bnListEl.appendChild(card);
             });
@@ -2422,6 +2712,13 @@
               const btnGroup = document.createElement("div");
               btnGroup.className = "row-action-btns";
 
+              const copyBtn = document.createElement("button");
+              copyBtn.type = "button";
+              copyBtn.className = "edit-prod-btn";
+              copyBtn.textContent = "Copy Customer Details";
+              copyBtn.addEventListener("click", () => copyOrderCustomerDetails(ord));
+              btnGroup.appendChild(copyBtn);
+
               if (ord.stage === "to_ship") {
                 const deliverBtn = document.createElement("button");
                 deliverBtn.type = "button";
@@ -2440,6 +2737,13 @@
                 btnGroup.appendChild(deliverBtn);
               }
 
+              const cancelBtn = document.createElement("button");
+              cancelBtn.type = "button";
+              cancelBtn.className = "delete-prod-btn";
+              cancelBtn.textContent = "Cancel";
+              cancelBtn.addEventListener("click", () => cancelAndRemoveOrderFromCustomerView(ord));
+              btnGroup.appendChild(cancelBtn);
+
               if (isDelivered) {
                 const removeBtn = document.createElement("button");
                 removeBtn.type = "button";
@@ -2452,17 +2756,190 @@
                 btnGroup.appendChild(removeBtn);
               }
 
-              if (btnGroup.children.length > 0) {
-                card.appendChild(btnGroup);
-              }
-
+              card.appendChild(btnGroup);
               ordersListEl.appendChild(card);
             });
           }
         });
+            }
+
+
+        /* ---------- REVIEWS MANAGER (CLEAR OLD REVIEWS, LIST PRODUCTS -> REVIEWS WITH REMOVE) ---------- */
+    function readLocalReviewsStore() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("anProductReviews") || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function writeLocalReviewsStore(storeObj) {
+      try {
+        localStorage.setItem("anProductReviews", JSON.stringify(storeObj || {}));
+      } catch {}
+    }
+
+    async function purgeOldReviewsOnce() {
+      if (localStorage.getItem(REVIEWS_CLEANUP_VERSION_KEY) === "true") return;
+      try {
+        localStorage.removeItem("anProductReviews");
+        localStorage.removeItem("anReviewedProducts");
+      } catch {}
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          const snap = await db.collection("reviews").get();
+          const batch = db.batch();
+          snap.forEach((doc) => batch.delete(doc.ref));
+          if (!snap.empty) await batch.commit();
+        } catch {}
+      }
+      localStorage.setItem(REVIEWS_CLEANUP_VERSION_KEY, "true");
+    }
+
+    function getProductReviewKey(prod) {
+      return String(prod.docId || prod.id || prod.name || "").trim();
+    }
+
+    function getReviewsForProduct(prod) {
+      const store = readLocalReviewsStore();
+      const keysToCheck = [
+        prod.docId,
+        prod.id,
+        String(prod.id || ""),
+        String(prod.name || "").trim().toLowerCase()
+      ].filter(Boolean);
+
+      const results = [];
+      const seen = new Set();
+
+      keysToCheck.forEach((k) => {
+        const list = store[k];
+        if (Array.isArray(list)) {
+          list.forEach((rev, idx) => {
+            const uniqueId = String(rev.id || k + "_" + idx);
+            if (!seen.has(uniqueId)) {
+              seen.add(uniqueId);
+              results.push({ ...rev, _storeKey: k, _index: idx });
+            }
+          });
+        }
+      });
+
+      return results;
+    }
+
+    function removeSingleProductReview(prod, revEntry) {
+      const store = readLocalReviewsStore();
+      const targetKey = revEntry._storeKey || getProductReviewKey(prod);
+      const list = Array.isArray(store[targetKey]) ? store[targetKey].slice() : [];
+      const filtered = list.filter((item, idx) => {
+        if (revEntry.id && item.id) return String(item.id) !== String(revEntry.id);
+        return idx !== revEntry._index;
+      });
+      store[targetKey] = filtered;
+      writeLocalReviewsStore(store);
+      showToast("Review removed.");
+      renderAdminReviewsManager();
+    }
+
+    function renderAdminReviewsManager() {
+      const container = document.getElementById("adminReviewsProductList");
+      const badgeEl = document.getElementById("reviewsCountBadge");
+      if (!container) return;
+
+      const products = Array.isArray(allPublishedProducts) ? allPublishedProducts : [];
+      let totalReviewsCount = 0;
+
+      const productEntries = products.map((p) => {
+        const revs = getReviewsForProduct(p);
+        totalReviewsCount += revs.length;
+        return { product: p, reviews: revs, key: getProductReviewKey(p) };
+      });
+
+      if (badgeEl) badgeEl.textContent = String(totalReviewsCount);
+
+      if (productEntries.length === 0) {
+        container.innerHTML = '<div class="meta-row">No products found.</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      productEntries.forEach(({ product, reviews, key }) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "order-card-item";
+
+        const headerBtn = document.createElement("button");
+        headerBtn.type = "button";
+        headerBtn.className = "customer-email-select-btn";
+        headerBtn.style.width = "100%";
+
+        const firstPhoto = (Array.isArray(product.images) && product.images[0]) || product.imageUrl || "";
+        const thumbHtml = firstPhoto
+          ? '<img src="' + escapeHtml(firstPhoto) + '" alt="' + escapeHtml(product.name) + '" class="cloud-row-thumb" style="width:40px; height:40px;" />'
+          : "";
+
+        headerBtn.innerHTML =
+          '<span style="display:flex; align-items:center; gap:10px; min-width:0;">' +
+            thumbHtml +
+            '<span style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + escapeHtml(product.name) + "</span>" +
+          "</span>" +
+          '<span style="display:inline-flex; align-items:center; gap:8px; flex-shrink:0;">' +
+            '<span class="flash-badge">' + reviews.length + " Review(s)</span>" +
+            '<span style="color:var(--accent); display:inline-flex;">' + SVG_CHEVRON_RIGHT + "</span>" +
+          "</span>";
+
+        const reviewsDrawer = document.createElement("div");
+        const isExpanded = selectedReviewProductKey === key;
+        reviewsDrawer.style.display = isExpanded ? "block" : "none";
+        reviewsDrawer.style.marginTop = "10px";
+        reviewsDrawer.style.paddingTop = "10px";
+        reviewsDrawer.style.borderTop = "1px solid rgba(96, 165, 250, 0.15)";
+
+        if (isExpanded) {
+          if (reviews.length === 0) {
+            reviewsDrawer.innerHTML = '<div class="meta-row" style="font-size:12px;">No reviews for this product yet.</div>';
+          } else {
+            reviews.forEach((rev) => {
+              const revCard = document.createElement("div");
+              revCard.className = "review-item-card";
+
+              const ratingStars = rev.rating ? "★".repeat(Math.max(1, Math.min(5, Number(rev.rating || 5)))) + " " : "";
+              revCard.innerHTML =
+                '<div style="min-width:0; flex:1;">' +
+                  '<div style="font-size:12.5px; font-weight:800; color:#f8fafc;">' +
+                    escapeHtml(rev.reviewerName || rev.customerEmail || "Customer") +
+                    (ratingStars ? ' <span style="color:#fbbf24;">' + ratingStars + "</span>" : "") +
+                  "</div>" +
+                  '<div style="font-size:12.5px; color:#cbd5e1; margin-top:3px; line-height:1.45;">' +
+                    escapeHtml(rev.comment || rev.text || rev.review || "") +
+                  "</div>" +
+                "</div>";
+
+              const rmBtn = document.createElement("button");
+              rmBtn.type = "button";
+              rmBtn.className = "delete-prod-btn";
+              rmBtn.textContent = "Remove";
+              rmBtn.addEventListener("click", () => removeSingleProductReview(product, rev));
+
+              revCard.appendChild(rmBtn);
+              reviewsDrawer.appendChild(revCard);
+            });
+          }
         }
 
-        /* ---------- WISHLIST & TARGETED NOTIFICATION ---------- */
+        headerBtn.addEventListener("click", () => {
+          selectedReviewProductKey = selectedReviewProductKey === key ? "" : key;
+          renderAdminReviewsManager();
+        });
+
+        wrapper.appendChild(headerBtn);
+        wrapper.appendChild(reviewsDrawer);
+        container.appendChild(wrapper);
+      });
+    }
+
+    /* ---------- WISHLIST & TARGETED NOTIFICATION ---------- */
     async function sendWishlistAvailableNotification(wishItem) {
       const targetEmail = String(wishItem.customerEmail || wishItem.userEmail || "").trim().toLowerCase();
       const targetUserId = String(wishItem.userId || targetEmail || "").trim();
@@ -2688,9 +3165,8 @@
             listEl.appendChild(card);
           });
         });
-    }
-
-    /* ---------- CHATS WITH UNREAD PRIORITY & RED DOTS ---------- */
+          }
+    /* ---------- CHATS WITH USERNAME-ONLY LIST & × DELETE ---------- */
     function getReadChatCountsMap() {
       try {
         return JSON.parse(localStorage.getItem(ADMIN_READ_CHATS_KEY) || "{}") || {};
@@ -2734,6 +3210,41 @@
       }
     }
 
+    function extractChatUsername(customerEmail, rawName) {
+      const cleanName = String(rawName || "").trim();
+      if (cleanName && !cleanName.includes("@")) {
+        return cleanName.replace(/^Customer\s*\(([^)]+)\)$/i, "$1");
+      }
+      const emailStr = String(customerEmail || "").trim();
+      if (emailStr.includes("@")) return emailStr.split("@")[0];
+      return cleanName || emailStr || "Customer";
+    }
+
+    async function deleteCustomerChatHistory(cleanEmail) {
+      const target = String(cleanEmail || "").trim().toLowerCase();
+      if (!target) return;
+
+      allChatMessages = allChatMessages.filter(
+        (m) => String(m.customerEmail || "").trim().toLowerCase() !== target
+      );
+
+      if (selectedCustomerEmail === target) {
+        selectedCustomerEmail = "";
+      }
+
+      if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
+        try {
+          const snap = await db.collection("chats").where("customerEmail", "==", target).get();
+          const batch = db.batch();
+          snap.forEach((doc) => batch.delete(doc.ref));
+          if (!snap.empty) await batch.commit();
+        } catch {}
+      }
+
+      renderAdminChatThreads();
+      showToast("Chat history deleted for " + extractChatUsername(target, "") + ".");
+    }
+
     function renderAdminChatThreads() {
       const listEl = document.getElementById("customerThreadList");
       const boxEl = document.getElementById("adminChatThreadBox");
@@ -2745,7 +3256,7 @@
         if (!map.has(cleanEmail)) {
           map.set(cleanEmail, {
             email: cleanEmail,
-            name: m.customerName || cleanEmail,
+            username: extractChatUsername(cleanEmail, m.customerName),
             messages: []
           });
         }
@@ -2787,13 +3298,16 @@
 
       customers.forEach((c) => {
         const unread = getCustomerUnreadCount(c.email, c.messages);
+        const row = document.createElement("div");
+        row.className = "chat-user-row" + (c.email === selectedCustomerEmail ? " active" : "");
+
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "customer-list-row-btn" + (c.email === selectedCustomerEmail ? " active" : "");
+        btn.className = "chat-user-select-btn";
 
         const labelSpan = document.createElement("span");
         labelSpan.style.cssText = "overflow:hidden; text-overflow:ellipsis; white-space:nowrap;";
-        labelSpan.textContent = c.name + " (" + c.email + ")";
+        labelSpan.textContent = c.username;
 
         const metaSpan = document.createElement("span");
         metaSpan.className = "customer-row-meta";
@@ -2811,26 +3325,40 @@
 
         btn.appendChild(labelSpan);
         btn.appendChild(metaSpan);
-
         btn.addEventListener("click", () => {
           selectedCustomerEmail = c.email;
           markCustomerThreadRead(c.email, c.messages);
           renderAdminChatThreads();
         });
-        listEl.appendChild(btn);
+
+        const delXBtn = document.createElement("button");
+        delXBtn.type = "button";
+        delXBtn.className = "chat-delete-x-btn";
+        delXBtn.setAttribute("aria-label", "Delete chat with " + c.username);
+        delXBtn.textContent = "×";
+        delXBtn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await deleteCustomerChatHistory(c.email);
+        });
+
+        row.appendChild(btn);
+        row.appendChild(delXBtn);
+        listEl.appendChild(row);
       });
 
       boxEl.innerHTML = "";
-      activeThread.messages.forEach((msg) => {
-        const bubble = document.createElement("div");
-        bubble.className = "chat-bubble " + (msg.sender === "admin" ? "admin" : "customer");
-        bubble.innerHTML =
-          "<div>" + escapeHtml(msg.message) + "</div>" +
-          '<div class="meta-row" style="font-size:10.5px; margin-top:3px;">' +
-            escapeHtml(msg.sender === "admin" ? "Admin" : activeThread.name) + " • " + escapeHtml(msg.createdAt || "") +
-          "</div>";
-        boxEl.appendChild(bubble);
-      });
+      if (activeThread) {
+        activeThread.messages.forEach((msg) => {
+          const bubble = document.createElement("div");
+          bubble.className = "chat-bubble " + (msg.sender === "admin" ? "admin" : "customer");
+          bubble.innerHTML =
+            "<div>" + escapeHtml(msg.message) + "</div>" +
+            '<div class="meta-row" style="font-size:10.5px; margin-top:3px;">' +
+              escapeHtml(msg.sender === "admin" ? "Admin" : activeThread.username) + " • " + escapeHtml(msg.createdAt || "") +
+            "</div>";
+          boxEl.appendChild(bubble);
+        });
+      }
       boxEl.scrollTop = boxEl.scrollHeight;
     }
 
@@ -2839,7 +3367,7 @@
       db.collection("chats")
         .orderBy("createdAtMs", "asc")
         .onSnapshot((snap) => {
-          allChatMessages = snap.docs.map((d) => d.data());
+          allChatMessages = snap.docs.map((d) => ({ docId: d.id, ...d.data() }));
           renderAdminChatThreads();
         });
 
@@ -2850,7 +3378,7 @@
         if (!text || !selectedCustomerEmail) return;
         await sendCloudChatMessage({
           customerEmail: selectedCustomerEmail,
-          customerName: selectedCustomerEmail,
+          customerName: extractChatUsername(selectedCustomerEmail, ""),
           sender: "admin",
           message: text
         });
@@ -2858,9 +3386,10 @@
       });
     }
 
-    function unlockAdminDashboard() {
+    async function unlockAdminDashboard() {
       document.getElementById("adminGateCard").style.display = "none";
       document.getElementById("adminPanelWrap").style.display = "block";
+      await purgeOldReviewsOnce();
       initAdminTabs();
       initCatalogManager();
       initAddProductForm();
@@ -2872,6 +3401,7 @@
       listenToWishlistsLive();
       listenToReturnCancelRequests();
       listenToChatsLive();
+      renderAdminReviewsManager();
     }
 
     document.addEventListener("DOMContentLoaded", () => {
@@ -2898,3 +3428,5 @@
   </script>
 </body>
 </html>
+
+    
