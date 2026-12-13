@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Shopping Cart — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=49" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     .cart-photo-thumb {
       width: 58px;
@@ -132,9 +132,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=49"></script>
-  <script src="js/firebase-init.js?v=49"></script>
-  <script src="js/layout-shell.js?v=49"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
     let cachedCloudMap = null;
     let renderToken = 0;
@@ -147,11 +147,15 @@
     };
 
     function resolveCartItemImage(item, cloudMap = {}) {
+      if (!item) return "";
       if (item.imageUrl) return item.imageUrl;
-      const key = String(item.docId || item.id || item.name || "");
+      if (Array.isArray(item.images) && item.images[0]) return item.images[0];
+      const keys = [item.docId, item.id, item.name].map((k) => String(k || "").trim()).filter(Boolean);
       const sessionThumbs = typeof getSessionCartThumbs === "function" ? getSessionCartThumbs() : {};
-      if (key && sessionThumbs[key]) return sessionThumbs[key];
-      if (key && cloudMap[key]) return cloudMap[key];
+      for (const k of keys) {
+        if (sessionThumbs[k]) return sessionThumbs[k];
+        if (cloudMap[k]) return cloudMap[k];
+      }
       return "";
     }
 
