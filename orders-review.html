@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Write Review — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=46" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     .review-target-card {
       padding: 13px;
@@ -41,6 +41,7 @@
       display: flex;
       gap: 8px;
       margin: 8px 0 12px;
+      flex-wrap: wrap;
     }
 
     .star-btn {
@@ -58,9 +59,9 @@
     }
 
     .star-btn.active {
-      border-color: #facc15;
-      color: #fde047;
-      background: rgba(250, 204, 21, 0.14);
+      border-color: #f59e0b;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.15);
     }
 
     .review-textarea {
@@ -74,6 +75,29 @@
       font-size: 13px;
       resize: none;
       margin-bottom: 10px;
+    }
+
+    .review-photo-upload-box {
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-elevated);
+      border: 1px dashed var(--border-strong);
+    }
+
+    .review-upload-preview-list {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .review-upload-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
     }
   </style>
 </head>
@@ -94,7 +118,17 @@
           <button type="button" class="star-btn" data-star="4"><span>4</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
           <button type="button" class="star-btn active" data-star="5"><span>5</span><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>
         </div>
+
         <textarea id="reviewCommentInput" class="review-textarea" placeholder="Write your comment about this product..."></textarea>
+
+        <div class="review-photo-upload-box">
+          <label for="reviewPhotoInput" style="display:block; font-size:12px; font-weight:700; color:var(--muted); margin-bottom:6px;">
+            Optional Photos (up to 3)
+          </label>
+          <input type="file" id="reviewPhotoInput" accept="image/*" multiple style="font-size:12px; color:var(--text); max-width:100%;" />
+          <div class="review-upload-preview-list" id="reviewPhotoPreviewList"></div>
+        </div>
+
         <button type="button" class="btn-primary" id="submitReviewBtn" style="width:100%;">Submit Review</button>
       </div>
 
@@ -104,22 +138,44 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=46"></script>
-  <script src="js/firebase-init.js?v=46"></script>
-  <script src="js/layout-shell.js?v=46"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
     const REVIEWED_STORAGE_PREFIX = "anReviewedOrderItems_v2__";
 
     let chosenOrderId = "";
     let chosenProduct = null;
     let chosenStars = 5;
+    let uploadedReviewPhotos = [];
     let reviewedKeys = new Set();
     let currentAccountOrders = [];
     let isRefreshingReview = false;
 
+    function normUname(val) {
+      return String(val || "").trim().toLowerCase().replace(/^@+/, "");
+    }
+
+    function orderMatchesUsernameAccount(ord, identity) {
+      if (!ord || !identity || !identity.key) return false;
+      if (typeof orderBelongsToUser === "function") {
+        try {
+          if (orderBelongsToUser(ord, identity)) return true;
+        } catch {}
+      }
+      const uKey = normUname(identity.key);
+      const uName = normUname(identity.username || identity.name);
+      const uEmail = String(identity.email || "").trim().toLowerCase();
+      const recOwner = normUname(
+        ord.username || ord.userUsername || ord.userKey || ord.userId || ord.customerEmail || ord.userEmail
+      );
+      const recEmail = String(ord.customerEmail || ord.userEmail || "").trim().toLowerCase();
+      return (uName && recOwner === uName) || (uKey && recOwner === uKey) || (uEmail && recEmail === uEmail);
+    }
+
     function getUserReviewedStorageKey() {
       const user = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { key: "" };
-      return user && user.key ? REVIEWED_STORAGE_PREFIX + encodeURIComponent(user.key) : "";
+      return user && user.key ? REVIEWED_STORAGE_PREFIX + encodeURIComponent(normUname(user.key)) : "";
     }
 
     function buildReviewItemKey(orderId, item) {
@@ -156,12 +212,10 @@
       const user = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : { email: "", key: "" };
       if (!user || !user.key) return;
       try {
-        const snap = await db
-          .collection("reviews")
-          .where("customerEmail", "==", user.email || user.key)
-          .get();
+        const snap = await db.collection("reviews").get();
         snap.docs.forEach((doc) => {
           const data = doc.data() || {};
+          if (!orderMatchesUsernameAccount(data, user)) return;
           if (data.orderId) {
             reviewedKeys.add(
               buildReviewItemKey(data.orderId, {
@@ -175,6 +229,69 @@
       } catch (err) {
         console.warn("Could not load existing reviews:", err);
       }
+    }
+
+    function compressImageFile(file, maxSide = 720, quality = 0.75) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = () => resolve("");
+          img.src = String(reader.result || "");
+        };
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderReviewPhotoPreviews() {
+      const box = document.getElementById("reviewPhotoPreviewList");
+      if (!box) return;
+      box.innerHTML = uploadedReviewPhotos
+        .map(
+          (src, i) =>
+            '<img src="' +
+            escapeHtml(src) +
+            '" alt="Selected review photo ' +
+            (i + 1) +
+            '" class="review-upload-thumb" />'
+        )
+        .join("");
+    }
+
+    function resetReviewFormState() {
+      chosenOrderId = "";
+      chosenProduct = null;
+      chosenStars = 5;
+      uploadedReviewPhotos = [];
+      const commentEl = document.getElementById("reviewCommentInput");
+      const photoInput = document.getElementById("reviewPhotoInput");
+      if (commentEl) commentEl.value = "";
+      if (photoInput) photoInput.value = "";
+      renderReviewPhotoPreviews();
+      document.querySelectorAll(".star-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.star || 5) === 5);
+      });
+      document.getElementById("reviewFormPanel")?.classList.remove("show");
     }
 
     function renderDeliveredReviewItems(orders) {
@@ -194,10 +311,7 @@
       }
 
       const delivered = (Array.isArray(orders) ? orders : []).filter(
-        (o) =>
-          o &&
-          o.stage === "delivered" &&
-          (typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true)
+        (o) => o && o.stage === "delivered" && orderMatchesUsernameAccount(o, identity)
       );
 
       const pendingReviewRows = [];
@@ -230,6 +344,7 @@
           '<div class="meta-row" style="font-size:12px; margin-top:4px;">Order: ' + escapeHtml(ord.orderId) + " • " + formatPrice(item.price || 0) + "</div>";
 
         card.addEventListener("click", () => {
+          resetReviewFormState();
           chosenOrderId = ord.orderId;
           chosenProduct = item;
           document.getElementById("reviewProductHeading").textContent =
@@ -249,9 +364,7 @@
       if (isRefreshingReview) return;
       isRefreshingReview = true;
       try {
-        chosenOrderId = "";
-        chosenProduct = null;
-        document.getElementById("reviewFormPanel")?.classList.remove("show");
+        resetReviewFormState();
         loadLocalReviewedKeys();
         await loadCloudReviewedKeys();
         currentAccountOrders = typeof fetchCustomerOrders === "function" ? await fetchCustomerOrders() : [];
@@ -262,8 +375,8 @@
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
-      const panelEl = document.getElementById("reviewFormPanel");
       const commentEl = document.getElementById("reviewCommentInput");
+      const photoInput = document.getElementById("reviewPhotoInput");
       const submitBtn = document.getElementById("submitReviewBtn");
 
       await refreshReviewPage();
@@ -276,34 +389,67 @@
         });
       });
 
+      photoInput?.addEventListener("change", async () => {
+        const files = Array.from(photoInput.files || []).slice(0, 3);
+        const compressed = [];
+        for (const f of files) {
+          const dataUrl = await compressImageFile(f);
+          if (dataUrl) compressed.push(dataUrl);
+        }
+        uploadedReviewPhotos = compressed;
+        renderReviewPhotoPreviews();
+      });
+
       submitBtn.addEventListener("click", async () => {
         if (!chosenProduct) return;
         const text = commentEl.value.trim();
-        if (!text) {
-          showToast("Please write a comment.");
+        if (!text && uploadedReviewPhotos.length === 0) {
+          showToast("Please write a review comment or attach a photo.");
           return;
         }
 
+        const identity = typeof getCurrentUserIdentity === "function" ? getCurrentUserIdentity() : {};
+        const uname = normUname(identity.username || identity.key || "customer");
+
         submitBtn.disabled = true;
         try {
-          await submitProductReview({
-            orderId: chosenOrderId,
-            productDocId: chosenProduct.docId || "",
-            productId: chosenProduct.id || 0,
-            productName: chosenProduct.name,
-            rating: chosenStars,
-            comment: text
-          });
+          if (typeof submitProductReview === "function") {
+            await submitProductReview({
+              orderId: chosenOrderId,
+              productDocId: chosenProduct.docId || "",
+              productId: chosenProduct.id || 0,
+              productName: chosenProduct.name,
+              username: uname,
+              rating: chosenStars,
+              comment: text,
+              images: uploadedReviewPhotos,
+              imageUrl: uploadedReviewPhotos[0] || "",
+              immutable: true
+            });
+          } else if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+            await db.collection("reviews").add({
+              orderId: chosenOrderId,
+              productDocId: chosenProduct.docId || "",
+              productId: chosenProduct.id || 0,
+              productName: chosenProduct.name,
+              username: uname,
+              userKey: normUname(identity.key || uname),
+              customerEmail: String(identity.email || "").trim().toLowerCase(),
+              rating: chosenStars,
+              comment: text,
+              images: uploadedReviewPhotos,
+              imageUrl: uploadedReviewPhotos[0] || "",
+              immutable: true,
+              createdAtMs: Date.now()
+            });
+          }
 
           const completedKey = buildReviewItemKey(chosenOrderId, chosenProduct);
           saveLocalReviewedKey(completedKey);
 
-          commentEl.value = "";
-          chosenOrderId = "";
-          chosenProduct = null;
-          panelEl.classList.remove("show");
+          resetReviewFormState();
           renderDeliveredReviewItems(currentAccountOrders);
-          showToast("Review submitted and removed from pending reviews.");
+          showToast("Immutable review published and removed from pending reviews.");
         } catch (err) {
           showToast("Could not submit review: " + err.message);
         } finally {
