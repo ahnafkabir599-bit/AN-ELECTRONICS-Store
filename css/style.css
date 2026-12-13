@@ -44,30 +44,71 @@
   --shadow-glow: 0 8px 24px rgba(37, 99, 235, 0.12);
 }
 
-/* Force readable contrast inside Store Admin */
-[class*="admin"],
-[class*="admin"] * {
-  color: #f8fafc !important;
-}
-
+/* Admin Dark & Light Theme Contrast Fix */
 [class*="admin"] button,
-[class*="admin"] .btn,
-[class*="admin"] [role="button"] {
-  color: #0f172a !important;
+.admin-tabs button,
+.admin-tab,
+[class*="tab-btn"] {
+  color: var(--text, #f8fafc);
+  opacity: 1;
 }
 
-[class*="admin"] input,
-[class*="admin"] select,
-[class*="admin"] textarea {
-  background-color: #131c2e !important;
-  color: #f8fafc !important;
-  border-color: rgba(255, 255, 255, 0.22) !important;
+/* Light theme selectors (covers data-theme="light", .light-theme, .light) */
+:root[data-theme="light"] [class*="admin"],
+body[data-theme="light"] [class*="admin"],
+body.light-theme [class*="admin"],
+body.light [class*="admin"] {
+  color: #0f172a;
 }
 
-[class*="admin"] input::placeholder,
-[class*="admin"] textarea::placeholder {
-  color: #cbd5e1 !important;
-  opacity: 1 !important;
+:root[data-theme="light"] [class*="admin"] button,
+body[data-theme="light"] [class*="admin"] button,
+body.light-theme [class*="admin"] button,
+body.light [class*="admin"] button,
+:root[data-theme="light"] .admin-tabs button,
+body[data-theme="light"] .admin-tabs button,
+body.light-theme .admin-tabs button,
+body.light .admin-tabs button,
+:root[data-theme="light"] .admin-tab,
+body[data-theme="light"] .admin-tab,
+body.light-theme .admin-tab,
+body.light .admin-tab,
+:root[data-theme="light"] [class*="tab-btn"],
+body[data-theme="light"] [class*="tab-btn"],
+body.light-theme [class*="tab-btn"],
+body.light [class*="tab-btn"] {
+  color: #0f172a;
+  opacity: 1;
+}
+
+:root[data-theme="light"] [class*="admin"] button.active,
+body[data-theme="light"] [class*="admin"] button.active,
+body.light-theme [class*="admin"] button.active,
+body.light [class*="admin"] button.active,
+:root[data-theme="light"] [class*="admin"] button[aria-selected="true"],
+body[data-theme="light"] [class*="admin"] button[aria-selected="true"],
+body.light-theme [class*="admin"] button[aria-selected="true"],
+body.light [class*="admin"] button[aria-selected="true"] {
+  color: #ffffff;
+  background-color: #0284c7;
+  border-color: #0284c7;
+}
+
+:root[data-theme="light"] [class*="admin"] input,
+body[data-theme="light"] [class*="admin"] input,
+body.light-theme [class*="admin"] input,
+body.light [class*="admin"] input,
+:root[data-theme="light"] [class*="admin"] select,
+body[data-theme="light"] [class*="admin"] select,
+body.light-theme [class*="admin"] select,
+body.light [class*="admin"] select,
+:root[data-theme="light"] [class*="admin"] textarea,
+body[data-theme="light"] [class*="admin"] textarea,
+body.light-theme [class*="admin"] textarea,
+body.light [class*="admin"] textarea {
+  color: #0f172a;
+  background-color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
 }
 
 * {
