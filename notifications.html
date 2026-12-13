@@ -102,7 +102,7 @@
             ord.stage === "pending"
               ? "Order " + ord.orderId + " (" + (ord.paymentMethod || "Payment") + ") is waiting for payment review."
               : ord.stage === "to_ship"
-                ? "Order " + ord.orderId + " is confirmed and queued in To Ship."
+                ? "Payment complete & order confirmed: Order " + ord.orderId + " is now in To Ship."
                 : ord.stage === "delivered"
                   ? "Order " + ord.orderId + " has been delivered. You can write a review."
                   : ord.stage === "cancelled_refunded"
