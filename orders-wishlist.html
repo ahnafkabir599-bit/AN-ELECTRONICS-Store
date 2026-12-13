@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Wishlist — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=41" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     .wish-row {
       display: flex;
@@ -24,6 +24,8 @@
       aspect-ratio: 1 / 1;
       border-radius: 9px;
       object-fit: cover;
+      flex-shrink: 0;
+      background: var(--surface);
     }
   </style>
 </head>
@@ -40,10 +42,26 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=41"></script>
-  <script src="js/firebase-init.js?v=41"></script>
-  <script src="js/layout-shell.js?v=41"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
+    function normUname(val) {
+      return String(val || "").trim().toLowerCase().replace(/^@+/, "");
+    }
+
+    function itemBelongsToUsername(item, identity) {
+      if (!item || !identity || !identity.key) return false;
+      const uKey = normUname(identity.key);
+      const uName = normUname(identity.username || identity.name);
+      const uEmail = String(identity.email || "").trim().toLowerCase();
+      const owner = normUname(
+        item.username || item.userKey || item.userId || item.customerEmail || item.userEmail
+      );
+      const ownerEmail = String(item.customerEmail || item.userEmail || "").trim().toLowerCase();
+      return !owner || owner === uKey || (uName && owner === uName) || (uEmail && ownerEmail === uEmail);
+    }
+
     async function loadWishlistPage() {
       const listEl = document.getElementById("customerWishlistList");
       const countEl = document.getElementById("wishTotalCount");
@@ -63,10 +81,9 @@
       }
 
       const rawItems = await fetchUserWishlist();
-      const items = (Array.isArray(rawItems) ? rawItems : []).filter((item) => {
-        const owner = String(item.customerEmail || item.userEmail || item.userId || "").trim().toLowerCase();
-        return !owner || owner === identity.key || (identity.email && owner === identity.email);
-      });
+      const items = (Array.isArray(rawItems) ? rawItems : []).filter((item) =>
+        itemBelongsToUsername(item, identity)
+      );
 
       countEl.textContent = String(items.length);
       if (items.length === 0) {
@@ -79,8 +96,9 @@
         const row = document.createElement("div");
         row.className = "wish-row";
 
-        const imgHtml = item.imageUrl
-          ? '<img src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.name) + '" class="wish-thumb" />'
+        const cover = item.imageUrl || (Array.isArray(item.images) && item.images[0]) || "";
+        const imgHtml = cover
+          ? '<img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(item.name) + '" class="wish-thumb" loading="lazy" />'
           : '<div class="wish-thumb" style="display:flex; align-items:center; justify-content:center; font-size:10px;">1:1</div>';
 
         row.innerHTML =
