@@ -763,6 +763,10 @@
 
     function attachHorizontalAutoScroll(rowEl, speedPxPerSec = 24) {
       if (!rowEl) return;
+      if (rowEl.children.length > 1 && !rowEl.dataset.loopCloned) {
+         rowEl.innerHTML += rowEl.innerHTML;
+         rowEl.dataset.loopCloned = "true";
+      }
       let paused = false;
       let rafId = null;
       let lastTs = null;
@@ -780,13 +784,13 @@
         if (lastTs === null) lastTs = ts;
         const dt = Math.min(0.1, (ts - lastTs) / 1000);
         lastTs = ts;
-
-        if (!paused && !document.hidden && rowEl.scrollWidth > rowEl.clientWidth + 4) {
-          if (rowEl.scrollLeft + rowEl.clientWidth >= rowEl.scrollWidth - 1) {
-            rowEl.scrollLeft = 0;
-          } else {
-            rowEl.scrollLeft += speedPxPerSec * dt;
-          }
+     
+        if (!paused && !document.hidden && rowEl.scrollWidth > rowEl.clientWidth) {
+          const halfWidth = rowEl.scrollWidth / 2;
+          if (halfWidth > 0 && rowEl.scrollLeft >= halfWidth) {
+            rowEl.scrollLeft -= halfWidth;
+        }
+          rowEl.scrollLeft += speedPxPerSec * dt;
         }
         rafId = requestAnimationFrame(tick);
       }
