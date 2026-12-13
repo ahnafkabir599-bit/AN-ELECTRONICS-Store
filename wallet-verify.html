@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>bKash / Nagad Verification — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=49" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     .bn-instruction-card {
       margin-bottom: 14px;
@@ -164,9 +164,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=49"></script>
-  <script src="js/firebase-init.js?v=49"></script>
-  <script src="js/layout-shell.js?v=49"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       if (typeof isUserAuthenticated === "function" && !isUserAuthenticated()) {
@@ -354,8 +354,9 @@
         }
 
         try {
+          const ownerUsername = String(draft.username || user.username || "").trim().toLowerCase().replace(/^@+/, "");
           const ownerEmail = String(draft.userEmail || draft.customerEmail || user.email || "").trim().toLowerCase();
-          const ownerUid = String(draft.userId || user.uid || ownerEmail || user.key || "").trim();
+          const ownerUid = String(draft.userId || user.uid || ownerUsername || ownerEmail || user.key || "").trim();
           const orderId = String(draft.orderId || ("ANE-" + Math.floor(100000 + Math.random() * 900000)));
           const now = Date.now();
 
@@ -363,6 +364,8 @@
             ...draft,
             orderId,
             userId: ownerUid,
+            userKey: String(draft.userKey || user.key || ownerUsername || ownerEmail).trim().toLowerCase(),
+            username: ownerUsername,
             userEmail: ownerEmail,
             customerEmail: ownerEmail,
             paymentMethod: selectedWallet,
