@@ -6,6 +6,55 @@
   <title>Admin Panel — AN ELECTRONICS</title>
   <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
+    /* Header Contrast on Light Background */
+:root[data-theme="light"] .site-header,
+body[data-theme="light"] .site-header,
+body.light-theme .site-header,
+body.light .site-header,
+:root[data-theme="light"] .site-header a,
+body[data-theme="light"] .site-header a,
+body.light-theme .site-header a,
+body.light .site-header a {
+  color: #0f172a !important;
+}
+
+/* Store Admin Active Tab Contrast */
+[class*="admin"] .active,
+[class*="admin"] [aria-selected="true"],
+.admin-tabs .active,
+.admin-tab.active {
+  color: #f8fafc !important;
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
+  border-color: #38bdf8 !important;
+}
+
+/* Light Cards / Rows Inside Admin (Orders, Customers, etc.) */
+:root[data-theme="light"] [class*="admin"] [class*="card"],
+body[data-theme="light"] [class*="admin"] [class*="card"],
+body.light-theme [class*="admin"] [class*="card"],
+body.light [class*="admin"] [class*="card"],
+:root[data-theme="light"] [class*="admin"] [class*="row"],
+body[data-theme="light"] [class*="admin"] [class*="row"],
+body.light-theme [class*="admin"] [class*="row"],
+body.light [class*="admin"] [class*="row"],
+:root[data-theme="light"] [class*="admin"] [class*="item"],
+body[data-theme="light"] [class*="admin"] [class*="item"],
+body.light-theme [class*="admin"] [class*="item"],
+body.light [class*="admin"] [class*="item"] {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] [class*="admin"] [style*="background:#fff"],
+:root[data-theme="light"] [class*="admin"] [style*="background: #fff"],
+:root[data-theme="light"] [class*="admin"] [style*="background:#ffffff"],
+:root[data-theme="light"] [class*="admin"] [style*="background: #ffffff"],
+body.light-theme [class*="admin"] [style*="background:#fff"],
+body.light-theme [class*="admin"] [style*="background: #fff"],
+body.light-theme [class*="admin"] [style*="background:#ffffff"],
+body.light-theme [class*="admin"] [style*="background: #ffffff"] {
+  color: #0f172a !important;
+}
+    
     @keyframes adminPanelReveal {
       0% {
         opacity: 0;
