@@ -3,278 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Search Results — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=48" />
+  <title>Catalog — AN ELECTRONICS</title>
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
-    .filter-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-
-    .filter-pills {
-      display: flex;
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
       gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .filter-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
+    @media (min-width: 640px) {
+      .catalog-grid {
+        grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .cat-prod-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-    }
-
-    .filter-pill.active {
-      background: linear-gradient(135deg, #2563eb, #38bdf8);
-      border-color: transparent;
-      color: #fff;
-    }
-
-    .sort-select {
-      padding: 7px 12px;
       border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-elevated);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      outline: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
 
-    .result-card-photo {
+    .cat-prod-thumb {
+      width: 100%;
+      height: 84px;
+      background: var(--surface-elevated);
+      overflow: hidden;
+    }
+
+    .cat-prod-thumb img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .home-back-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    .cat-prod-body {
+      padding: 6px 7px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .cat-prod-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-prod-price {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .cat-prod-btn {
+      margin-top: auto;
+      width: 100%;
+      padding: 5px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
     }
   </style>
 </head>
-<body class="search-results-mode">
-  <header class="site-header">
-    <div class="container">
-      <div class="main-header">
-        <a href="index.html" class="brand">AN ELECTRONICS</a>
-
-        <form class="search-box" data-search-form id="resultsSearchForm">
-          <input type="search" name="q" id="resultsSearchInput" autocomplete="off" placeholder="Search earbuds, chargers, smartwatches..." aria-label="Search electronics" />
-          <button type="submit">Search</button>
-        </form>
-      </div>
-    </div>
-  </header>
-
+<body>
   <main class="container">
     <section class="section">
       <div class="section-header">
-        <div>
-          <h1 class="section-title" id="resultsHeading">Matching Products</h1>
-          <div class="meta-row" id="resultsSubtext" style="margin-top:2px;"></div>
-        </div>
-        <a href="index.html" data-nav-back class="view-all home-back-link">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-          <span>Home</span>
-        </a>
+        <h1 class="section-title" id="catalogPageTitle">Catalog</h1>
+        <a href="index.html" class="view-all">Home</a>
       </div>
-
-      <div class="filter-toolbar">
-        <div class="filter-pills" id="categoryPills">
-          <button type="button" class="filter-pill active" data-cat="all">All</button>
-          <button type="button" class="filter-pill" data-cat="audio">Audio &amp; Buds</button>
-          <button type="button" class="filter-pill" data-cat="chargers">Chargers &amp; Power</button>
-          <button type="button" class="filter-pill" data-cat="wearables">Smartwatches</button>
-          <button type="button" class="filter-pill" data-cat="gaming">Gaming Gear</button>
-          <button type="button" class="filter-pill" data-cat="accessories">Accessories</button>
-        </div>
-
-        <select id="sortSelect" class="sort-select" aria-label="Sort products">
-          <option value="featured">Sort: Featured</option>
-          <option value="price-low">Price: Low to High</option>
-          <option value="price-high">Price: High to Low</option>
-        </select>
+      <div class="catalog-grid" id="catalogResultsGrid">
+        <div class="meta-row">Loading products...</div>
       </div>
-
-      <div class="product-grid" id="resultsGrid"></div>
     </section>
   </main>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=48"></script>
-  <script src="js/firebase-init.js?v=48"></script>
-  <script src="js/layout-shell.js?v=48"></script>
-  <script src="js/search-autocomplete.js?v=48"></script>
+  <script src="js/store-core.js?v=50"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
-    function safeText(val) {
-      if (typeof escapeHtml === "function") return escapeHtml(val);
-      return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function normalizeCatValue(val) {
-      return String(val || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "");
+    function normKey(v) {
+      return String(v || "").trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
     }
 
     document.addEventListener("DOMContentLoaded", async () => {
       const params = new URLSearchParams(window.location.search);
-      const initialQ = params.get("q") || sessionStorage.getItem("anLastSearchQuery") || "";
-      const initialCat = params.get("category") || "all";
+      const catId = String(params.get("id") || "").trim();
+      const catNameParam = String(params.get("name") || "").trim();
 
-      const searchInput = document.getElementById("resultsSearchInput");
-      const searchForm = document.getElementById("resultsSearchForm");
-      const sortSelect = document.getElementById("sortSelect");
-      const grid = document.getElementById("resultsGrid");
-      const subtext = document.getElementById("resultsSubtext");
-      const pills = Array.from(document.querySelectorAll(".filter-pill"));
+      const titleEl = document.getElementById("catalogPageTitle");
+      const gridEl = document.getElementById("catalogResultsGrid");
 
-      let activeCategory = initialCat;
-      if (searchInput && initialQ) {
-        searchInput.value = initialQ;
-      }
+      let catalogs = [];
+      if (typeof window.anFetchCatalogs === "function") catalogs = await window.anFetchCatalogs();
+      const matchedCat = (Array.isArray(catalogs) ? catalogs : []).find(
+        (c) => (catId && String(c.id || "") === catId) || (catNameParam && normKey(c.name) === normKey(catNameParam))
+      );
 
-      if (searchForm) {
-        searchForm.addEventListener("submit", (e) => {
-          e.preventDefault();
-          const val = (searchInput ? searchInput.value : "").trim();
-          try {
-            sessionStorage.setItem("anLastSearchQuery", val);
-          } catch {}
-          renderFilteredProducts();
-        });
-      }
+      const displayCatName = (matchedCat && matchedCat.name) || catNameParam || "Catalog";
+      titleEl.textContent = displayCatName;
+      document.title = displayCatName + " — AN ELECTRONICS";
 
-      pills.forEach((pill) => {
-        pill.classList.toggle("active", pill.dataset.cat === activeCategory);
-        pill.addEventListener("click", () => {
-          activeCategory = pill.dataset.cat;
-          pills.forEach((p) => p.classList.toggle("active", p === pill));
-          renderFilteredProducts();
-        });
+      const allProducts = await fetchCloudProducts();
+      const targetId = String((matchedCat && matchedCat.id) || catId || "").trim();
+      const targetNorm = normKey(displayCatName);
+
+      const filtered = (Array.isArray(allProducts) ? allProducts : []).filter((p) => {
+        const pCid = String(p.catalogId || "").trim();
+        const pCname = normKey(p.catalogName || p.catalog || p.categoryName || p.category);
+        return (targetId && pCid && pCid === targetId) || (targetNorm && pCname && pCname === targetNorm);
       });
 
-      sortSelect.addEventListener("change", renderFilteredProducts);
-      searchInput.addEventListener("input", () => {
-        try {
-          sessionStorage.setItem("anLastSearchQuery", searchInput.value.trim());
-        } catch {}
-        renderFilteredProducts();
+      gridEl.innerHTML = "";
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '<div class="meta-row">No products in this catalog.</div>';
+        return;
+      }
+
+      filtered.forEach((item) => {
+        const cover = (Array.isArray(item.images) && item.images[0]) || item.imageUrl || "";
+        const qty = Math.max(0, Math.floor(Number(item.quantity ?? 0)));
+        const card = document.createElement("article");
+        card.className = "cat-prod-card";
+        card.innerHTML =
+          '<div class="cat-prod-thumb">' +
+            (cover ? '<img src="' + escapeHtml(cover) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" />' : "") +
+          "</div>" +
+          '<div class="cat-prod-body">' +
+            '<div class="cat-prod-title">' + escapeHtml(item.name || "Product") + "</div>" +
+            '<div class="cat-prod-price">' + formatPrice(item.price) + "</div>" +
+            '<button type="button" class="cat-prod-btn">' + (qty > 0 ? "Add to Cart" : "Details") + "</button>" +
+          "</div>";
+
+        card.querySelector(".cat-prod-thumb").addEventListener("click", () => openProductDetailsPage(item));
+        card.querySelector(".cat-prod-title").addEventListener("click", () => openProductDetailsPage(item));
+        card.querySelector(".cat-prod-btn").addEventListener("click", () => {
+          if (qty > 0 && typeof addToCart === "function") {
+            addToCart(item, 1);
+          } else {
+            openProductDetailsPage(item);
+          }
+        });
+        gridEl.appendChild(card);
       });
-
-      window.runCatalogSearch = function (nextQuery) {
-        if (searchInput && typeof nextQuery === "string") {
-          searchInput.value = nextQuery;
-        }
-        try {
-          sessionStorage.setItem("anLastSearchQuery", (searchInput ? searchInput.value : "").trim());
-        } catch {}
-        renderFilteredProducts();
-      };
-
-      function getCatalogItems() {
-        if (Array.isArray(window.ELECTRONICS_PRODUCTS) && window.ELECTRONICS_PRODUCTS.length > 0) {
-          return window.ELECTRONICS_PRODUCTS;
-        }
-        if (Array.isArray(window.CLOUD_PRODUCTS) && window.CLOUD_PRODUCTS.length > 0) {
-          return window.CLOUD_PRODUCTS;
-        }
-        if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length > 0) {
-          return window.PRODUCTS;
-        }
-        return [];
-      }
-
-      function renderFilteredProducts() {
-        const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
-        const catalog = getCatalogItems();
-        let list = catalog.filter((item) => {
-          const itemCat = normalizeCatValue(item.category || item.catalogName || item.categoryLabel);
-          const catMatch = activeCategory === "all" || itemCat.includes(normalizeCatValue(activeCategory));
-          const textMatch =
-            !q ||
-            String(item.name || "").toLowerCase().includes(q) ||
-            String(item.categoryLabel || item.catalogName || "").toLowerCase().includes(q) ||
-            String(item.desc || "").toLowerCase().includes(q);
-          return catMatch && textMatch;
-        });
-
-        if (sortSelect.value === "price-low") {
-          list = [...list].sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-        } else if (sortSelect.value === "price-high") {
-          list = [...list].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-        }
-
-        subtext.textContent = q
-          ? list.length + ' item(s) matching "' + (searchInput.value || "").trim() + '"'
-          : list.length + " item(s) available";
-
-        grid.innerHTML = "";
-        if (list.length === 0) {
-          grid.innerHTML = '<div class="meta-row" style="padding:12px 4px;">No products match your search or filter.</div>';
-          return;
-        }
-
-        list.forEach((item, idx) => {
-          const card = document.createElement("article");
-          card.className = "product-card";
-          card.style.animationDelay = Math.min(idx * 0.03, 0.24) + "s";
-
-          const detailUrl =
-            "gear-details.html?id=" +
-            encodeURIComponent(item.id) +
-            "&query=" +
-            encodeURIComponent(q || item.name);
-
-          const cover = (Array.isArray(item.images) && item.images[0]) || item.imageUrl || "";
-          const thumbInner = cover
-            ? '<img src="' + safeText(cover) + '" alt="' + safeText(item.name) + '" class="result-card-photo" loading="lazy" decoding="async" />'
-            : '<span style="font-size:11px;font-weight:700;color:var(--muted);">No Image</span>';
-
-          card.innerHTML =
-            '<a href="' + detailUrl + '" class="product-thumb">' +
-              thumbInner +
-              (item.discount ? '<span class="discount-tag">' + safeText(item.discount) + "</span>" : "") +
-            "</a>" +
-            '<div class="product-body">' +
-              '<a href="' + detailUrl + '" class="product-title">' + safeText(item.name) + "</a>" +
-              '<div class="price-row">' +
-                '<span class="price-now">' + formatPrice(item.price) + "</span>" +
-                '<span class="price-old">' + formatPrice(item.oldPrice) + "</span>" +
-              "</div>" +
-              '<div class="meta-row">' + safeText(item.categoryLabel || item.catalogName || "Electronics") + (item.rating ? " • " + safeText(item.rating) : "") + "</div>" +
-              '<button type="button" class="add-btn">Add to Cart</button>' +
-            "</div>";
-
-          card.querySelector(".add-btn").addEventListener("click", () => addToCart(item, 1));
-          grid.appendChild(card);
-        });
-      }
-
-      renderFilteredProducts();
-      if (typeof fetchCloudProducts === "function") {
-        const cloud = await fetchCloudProducts();
-        if (Array.isArray(cloud) && cloud.length > 0) {
-          window.ELECTRONICS_PRODUCTS = cloud;
-          window.CLOUD_PRODUCTS = cloud;
-        }
-        renderFilteredProducts();
-      }
     });
   </script>
 </body>
