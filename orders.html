@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>My Orders — AN ELECTRONICS</title>
-  <link rel="stylesheet" href="css/style.css?v=46" />
+  <link rel="stylesheet" href="css/style.css?v=50" />
   <style>
     @keyframes ordersCardRise {
       0% {
@@ -346,9 +346,9 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-  <script src="js/products.js?v=46"></script>
-  <script src="js/firebase-init.js?v=46"></script>
-  <script src="js/layout-shell.js?v=46"></script>
+  <script src="js/products.js?v=50"></script>
+  <script src="js/firebase-init.js?v=50"></script>
+  <script src="js/layout-shell.js?v=50"></script>
   <script>
     const REVIEWED_STORAGE_PREFIX = "anReviewedOrderItems_v2__";
 
@@ -356,6 +356,32 @@
     let queuedRefreshAfterCurrent = false;
     let refreshOrdersTimer = null;
     let refreshGeneration = 0;
+
+    function normUname(val) {
+      return String(val || "").trim().toLowerCase().replace(/^@+/, "");
+    }
+
+    function recordBelongsToActiveUser(record, identity) {
+      if (!record || !identity || !identity.key) return false;
+      if (typeof orderBelongsToUser === "function") {
+        try {
+          if (orderBelongsToUser(record, identity)) return true;
+        } catch {}
+      }
+      const uKey = normUname(identity.key);
+      const uName = normUname(identity.username || identity.name);
+      const uEmail = String(identity.email || "").trim().toLowerCase();
+
+      const recOwner = normUname(
+        record.username || record.userUsername || record.userKey || record.userId || record.customerEmail || record.userEmail
+      );
+      const recEmail = String(record.customerEmail || record.userEmail || "").trim().toLowerCase();
+
+      if (uName && recOwner && recOwner === uName) return true;
+      if (uKey && recOwner && recOwner === uKey) return true;
+      if (uEmail && recEmail && recEmail === uEmail) return true;
+      return false;
+    }
 
     function buildReviewItemKey(orderId, item) {
       const prodPart = (item && (item.docId || item.id || item.name)) || "";
@@ -366,7 +392,7 @@
       const set = new Set();
       if (!identity || !identity.key) return set;
 
-      const storageKey = REVIEWED_STORAGE_PREFIX + encodeURIComponent(identity.key);
+      const storageKey = REVIEWED_STORAGE_PREFIX + encodeURIComponent(normUname(identity.key));
       try {
         const arr = JSON.parse(localStorage.getItem(storageKey) || "[]");
         if (Array.isArray(arr)) {
@@ -376,12 +402,10 @@
 
       if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
         try {
-          const snap = await db
-            .collection("reviews")
-            .where("customerEmail", "==", identity.email || identity.key)
-            .get();
+          const snap = await db.collection("reviews").get();
           snap.docs.forEach((doc) => {
             const data = doc.data() || {};
+            if (!recordBelongsToActiveUser(data, identity)) return;
             if (data.orderId) {
               set.add(
                 buildReviewItemKey(data.orderId, {
@@ -418,7 +442,7 @@
     function getCachedWishlistCount(userKey) {
       if (!userKey) return 0;
       try {
-        const raw = sessionStorage.getItem("anWishlistCount__" + encodeURIComponent(userKey));
+        const raw = sessionStorage.getItem("anWishlistCount__" + encodeURIComponent(normUname(userKey)));
         const num = Number(raw);
         return Number.isFinite(num) && num >= 0 ? Math.floor(num) : 0;
       } catch {
@@ -430,7 +454,7 @@
       if (!userKey) return;
       try {
         sessionStorage.setItem(
-          "anWishlistCount__" + encodeURIComponent(userKey),
+          "anWishlistCount__" + encodeURIComponent(normUname(userKey)),
           String(Math.max(0, Math.floor(Number(count) || 0)))
         );
       } catch {}
@@ -506,20 +530,23 @@
 
         if (!authed || !identity.key) {
           applyOrderCounts({ total: 0, pending: 0, toShip: 0, delivered: 0, unreviewedReviews: 0, wishlist: 0 });
-          if (subtitleEl) subtitleEl.textContent = "Sign in to view orders for your account";
+            if (subtitleEl) subtitleEl.textContent = "Sign in to view orders for your account";
           if (noticeEl) noticeEl.classList.add("show");
           if (noticeTextEl) noticeTextEl.textContent = "No orders found for your account — sign in to view your orders.";
           if (loginCtaEl) loginCtaEl.style.display = "inline-flex";
           return;
         }
 
+        const displayAcct = identity.username ? "@" + normUname(identity.username) : identity.email || identity.key;
         if (subtitleEl) {
-          subtitleEl.textContent = "Account: " + (identity.email || identity.key);
+          subtitleEl.textContent = "Account: " + displayAcct;
         }
         if (loginCtaEl) loginCtaEl.style.display = "none";
 
         const cachedWishlist = getCachedWishlistCount(identity.key);
-        let rawOrders = typeof getUserOrders === "function" ? getUserOrders(identity.key) : [];
+        let rawOrders = (typeof getUserOrders === "function" ? getUserOrders(identity.key) : []).filter((o) =>
+          recordBelongsToActiveUser(o, identity)
+        );
         let counts = computeStageCounts(rawOrders);
         const reviewedSet = await getReviewedItemSet(identity);
         let unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
@@ -538,19 +565,14 @@
         if (gen !== refreshGeneration) return;
 
         if (Array.isArray(remoteOrders)) {
-          rawOrders = remoteOrders.filter((o) =>
-            typeof orderBelongsToUser === "function" ? orderBelongsToUser(o, identity) : true
-          );
+          rawOrders = remoteOrders.filter((o) => recordBelongsToActiveUser(o, identity));
           counts = computeStageCounts(rawOrders);
           unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
         }
 
         let wishlistCount = cachedWishlist;
         if (Array.isArray(remoteWishlist)) {
-          wishlistCount = remoteWishlist.filter((item) => {
-            const wOwner = String((item && (item.customerEmail || item.userEmail || item.userId)) || "").trim().toLowerCase();
-            return !wOwner || wOwner === identity.key || (identity.email && wOwner === identity.email);
-          }).length;
+          wishlistCount = remoteWishlist.filter((item) => recordBelongsToActiveUser(item, identity)).length;
           setCachedWishlistCount(identity.key, wishlistCount);
         }
 
