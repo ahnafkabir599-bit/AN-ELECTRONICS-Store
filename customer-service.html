@@ -74,7 +74,6 @@
       margin-top: 2px;
     }
 
-    /* Live Admin Support Chat Box (Syncs directly with admin.html Chats tab) */
     .live-support-box {
       margin-top: 14px;
       padding: 16px;
@@ -156,7 +155,6 @@
       flex-shrink: 0;
     }
 
-    /* FAQ & Store Policies */
     .policy-list {
       display: flex;
       flex-direction: column;
@@ -202,7 +200,6 @@
 </head>
 <body>
   <main class="container">
-    <!-- Hero & Self-Service Shortcuts -->
     <section class="cs-hero-card">
       <div class="section-header" style="margin-bottom:4px;">
         <h1 class="section-title">Customer Service</h1>
@@ -253,7 +250,6 @@
       </div>
     </section>
 
-    <!-- Direct Live Chat with Store Admin -->
     <section class="live-support-box" aria-label="Live Admin Support">
       <div class="section-header" style="margin-bottom:4px;">
         <h2 class="section-title" style="font-size:15.5px;">Message Store Admin</h2>
@@ -274,7 +270,6 @@
       </form>
     </section>
 
-    <!-- Store Policies & Help Topics -->
     <section class="section">
       <div class="section-header" style="margin-bottom:10px;">
         <h2 class="section-title" style="font-size:15.5px;">Help &amp; Store Policies</h2>
@@ -366,7 +361,6 @@
         }
       });
 
-      // Live listener synced with Admin Panel -> Chats tab
       if (typeof firebaseReady !== "undefined" && firebaseReady && db) {
         db.collection("chats")
           .where("customerEmail", "==", identity.email)
