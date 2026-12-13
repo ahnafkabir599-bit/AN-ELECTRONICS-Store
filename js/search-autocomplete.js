@@ -12,9 +12,11 @@
     try {
       const existing = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
       const list = Array.isArray(existing) ? existing : [];
-      const next = [clean].concat(
-        list.filter((item) => typeof item === "string" && item.trim().toLowerCase() !== clean.toLowerCase())
-      ).slice(0, 8);
+      const next = [clean]
+        .concat(
+          list.filter((item) => typeof item === "string" && item.trim().toLowerCase() !== clean.toLowerCase())
+        )
+        .slice(0, 8);
       localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
     } catch {}
   }
@@ -38,9 +40,9 @@
         max-height: 240px;
         overflow-y: auto;
         border-radius: 12px;
-        background: var(--surface-elevated, #121a2d);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        box-shadow: 0 12px 28px rgba(2, 6, 23, 0.72);
+        background: var(--surface-elevated);
+        border: 1px solid var(--border-strong);
+        box-shadow: var(--shadow);
         display: none;
         padding: 4px 0;
       }
@@ -55,7 +57,7 @@
         text-align: left;
         background: transparent;
         border: none;
-        color: var(--text, #f8fafc);
+        color: var(--text);
         padding: 10px 14px;
         font-size: 13.5px;
         font-weight: 600;
@@ -69,7 +71,7 @@
       .${ITEM_CLASS}:hover,
       .${ITEM_CLASS}:focus-visible {
         background: rgba(56, 189, 248, 0.16);
-        color: var(--accent, #38bdf8);
+        color: var(--accent);
         outline: none;
       }
     `;
@@ -141,13 +143,6 @@
 
     if (typeof window.openMatchingProductsList === "function") {
       window.openMatchingProductsList(cleanQuery);
-      return;
-    }
-
-    const listAnchor = document.getElementById("matchingProductsSection") || document.getElementById("searchResultsSection");
-    if (listAnchor && typeof window.renderMatchingProductList === "function") {
-      window.renderMatchingProductList(cleanQuery);
-      listAnchor.scrollIntoView({ behavior: "smooth", block: "start" });
       return;
     }
 
@@ -262,3 +257,4 @@
     });
   });
 })();
+    
