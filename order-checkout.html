@@ -71,8 +71,9 @@
       background: rgba(56, 189, 248, 0.15);
     }
 
-    .choice-card-btn.locked-zone {
-      opacity: 0.9;
+    .choice-card-btn.locked-zone,
+    .choice-card-btn:disabled {
+      opacity: 0.85;
       cursor: not-allowed;
       pointer-events: none;
     }
@@ -223,8 +224,9 @@
     }
 
     function detectDeliveryZoneFromAddress(addressText) {
-      const addr = String(addressText || "").trim().toLowerCase();
-      if (!addr) return null;
+      const cleanAddr = String(addressText || "").trim();
+      if (!cleanAddr || cleanAddr.toLowerCase() === "not set") return null;
+      const addr = cleanAddr.toLowerCase();
       /* Match "dhaka" as a word/token, avoiding accidental substring mismatches */
       if (/\bdhaka\b/i.test(addr) || addr.includes("ঢাকা")) {
         return { zone: "Dhaka", charge: 80, eta: "1–3 days" };
@@ -264,13 +266,21 @@
       let isPlacingOrder = false;
 
       const autoBadge = document.getElementById("autoDetectedZoneBadge");
-      if (autoDetected && autoBadge) {
-        autoBadge.textContent = "Auto-locked: " + autoDetected.zone + " (" + autoDetected.eta + ")";
+      const zoneButtons = Array.from(document.querySelectorAll("#deliveryZoneList .choice-card-btn"));
+
+      function lockDeliveryZoneButtons() {
+        zoneButtons.forEach((btn) => {
+          btn.disabled = true;
+          btn.setAttribute("aria-disabled", "true");
+          btn.classList.add("locked-zone");
+          btn.style.pointerEvents = "none";
+          btn.style.opacity = "0.85";
+        });
       }
 
       function applyZoneSelection(zoneName, chargeVal) {
         chosenZone = { zone: zoneName, charge: Number(chargeVal || 0) };
-        document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((b) => {
+        zoneButtons.forEach((b) => {
           b.classList.toggle("selected", b.dataset.zone === zoneName);
         });
         updateTotals();
@@ -285,22 +295,19 @@
         document.getElementById("summaryTotalAmount").textContent = formatPrice(subtotal + d + p);
       }
 
-      document.querySelectorAll("#deliveryZoneList .choice-card-btn").forEach((btn) => {
-        if (isZoneLocked) {
-          btn.disabled = true;
-          btn.setAttribute("aria-disabled", "true");
-          btn.classList.add("locked-zone");
-          return;
-        }
-
-        btn.addEventListener("click", () => {
-          applyZoneSelection(btn.dataset.zone, Number(btn.dataset.delivery || 0));
-          if (autoBadge) autoBadge.textContent = "Selected: " + btn.dataset.zone;
-        });
-      });
-
-      if (chosenZone) {
+      if (isZoneLocked && chosenZone) {
         applyZoneSelection(chosenZone.zone, chosenZone.charge);
+        lockDeliveryZoneButtons();
+        if (autoBadge) {
+          autoBadge.textContent = "Auto-locked: " + autoDetected.zone + " (" + autoDetected.eta + ")";
+        }
+      } else {
+        zoneButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyZoneSelection(btn.dataset.zone, Number(btn.dataset.delivery || 0));
+            if (autoBadge) autoBadge.textContent = "Selected: " + btn.dataset.zone;
+          });
+        });
       }
 
       document.querySelectorAll("#paymentOptionList .choice-card-btn").forEach((btn) => {
@@ -312,7 +319,6 @@
         });
       });
 
-             
       updateTotals();
 
       const confirmBtn = document.getElementById("confirmOrderBtn");
@@ -410,4 +416,4 @@
     });
   </script>
 </body>
-</html>                 
+</html>
