@@ -1207,7 +1207,10 @@
       if (searchInput) searchInput.value = clean;
 
       document.body.classList.remove("search-focus-active");
-
+      
+      const suggestListEl = document.getElementById("suggestList");
+      if (suggestListEl) suggestListEl.innerHTML = "";
+      
       const matchedHeading = document.getElementById("matchedProductsHeading");
       const matchedGrid = document.getElementById("matchedProductsGrid");
       const allGrid = document.getElementById("allSearchProductsGrid");
