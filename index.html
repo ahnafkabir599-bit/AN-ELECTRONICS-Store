@@ -760,12 +760,16 @@
         if (ctrl && typeof ctrl.stop === "function") ctrl.stop();
       }
     }
-
-    function attachHorizontalAutoScroll(rowEl, speedPxPerSec = 24) {
+        function attachHorizontalAutoScroll(rowEl, speedPxPerSec = 24) {
       if (!rowEl) return;
       if (rowEl.children.length > 1 && !rowEl.dataset.loopCloned) {
-         rowEl.innerHTML += rowEl.innerHTML;
-         rowEl.dataset.loopCloned = "true";
+        const originals = Array.from(rowEl.children);
+        const cloneFrag = document.createDocumentFragment();
+        originals.forEach((child) => {
+          cloneFrag.appendChild(child.cloneNode(true));
+        });
+        rowEl.appendChild(cloneFrag);
+        rowEl.dataset.loopCloned = "true";
       }
       let paused = false;
       let rafId = null;
