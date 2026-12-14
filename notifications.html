@@ -137,6 +137,62 @@ body.dark [id*="notification" i] button,
   background: #1e293b !important;
   border: 1px solid #334155 !important;
   }
+
+    /* Notification description text & Mark all read button (Light Mode) */
+.notification-item div,
+[class*="notif-item"] div,
+.notifications-list > div div,
+#notificationsList > div div,
+.notification-item span,
+[class*="notif-item"] span {
+  color: #1e293b !important;
+}
+
+/* Keep title blue & "New" badge styled properly */
+.notification-item strong,
+.notification-item b,
+.notification-item h3,
+.notification-item h4,
+[class*="notif-item"] strong,
+[class*="notif-item"] b {
+  color: #0284c7 !important;
+}
+
+/* Mark all read button */
+button[onclick*="markAll"],
+button[onclick*="MarkAll"],
+.notifications-header button,
+[class*="notif"] header button,
+[id*="notification" i] > div > button {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  border: 1px solid #94a3b8 !important;
+  opacity: 1 !important;
+}
+
+/* Dark Mode Override */
+body.dark-theme .notification-item div,
+body.dark .notification-item div,
+[data-theme="dark"] .notification-item div,
+body.dark-theme [class*="notif-item"] div,
+body.dark [class*="notif-item"] div,
+[data-theme="dark"] [class*="notif-item"] div,
+body.dark-theme .notification-item span,
+body.dark .notification-item span,
+[data-theme="dark"] .notification-item span {
+  color: #e2e8f0 !important;
+}
+
+body.dark-theme button[onclick*="markAll"],
+body.dark button[onclick*="markAll"],
+[data-theme="dark"] button[onclick*="markAll"],
+body.dark-theme .notifications-header button,
+body.dark .notifications-header button,
+[data-theme="dark"] .notifications-header button {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #475569 !important;
+}
     
   </style>
 </head>
