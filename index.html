@@ -940,6 +940,113 @@
       }
     });
 
+    (function initCatalogPairAutoScroll() {
+  const STEP_INTERVAL_MS = 2800; // 2 card dekhonor por koto somoy por porer 2ta card-e jabe
+  const PAUSE_ON_TOUCH_MS = 5000; // User touch/swipe korle koto somoy auto-scroll pause thakbe
+
+  const timers = new WeakMap();
+  const pausedUntil = new WeakMap();
+
+  function isRecentlyUploadedSection(el) {
+    const container = el.closest("section, article, .section, .block, .card, .panel, [class*='section'], [class*='catalog'], [class*='category']") || el.parentElement;
+    const text = (container && container.textContent ? container.textContent : "").toLowerCase();
+    return text.includes("recently uploaded");
+  }
+
+  function findCatalogProductTracks() {
+    const candidates = Array.from(
+      document.querySelectorAll(
+        "[class*='products-track'], [class*='product-track'], [class*='catalog-track'], [class*='products-row'], [class*='product-row'], [class*='items-row'], [class*='scroll-row'], [class*='carousel']"
+      )
+    );
+
+    const allScrollables = candidates.length
+      ? candidates
+      : Array.from(document.querySelectorAll("div")).filter((el) => {
+          const hasCards = el.querySelectorAll("[class*='product-card'], .product-card").length >= 2;
+          return hasCards && el.scrollWidth > el.clientWidth + 10;
+        });
+
+    return allScrollables.filter((track) => {
+      if (isRecentlyUploadedSection(track)) return false;
+      const cards = track.querySelectorAll("[class*='product-card'], .product-card");
+      return cards.length > 2 && track.scrollWidth > track.clientWidth + 12;
+    });
+  }
+
+  function getTwoCardStepDistance(track) {
+    const cards = Array.from(track.querySelectorAll("[class*='product-card'], .product-card"));
+    if (cards.length < 2) return Math.max(120, Math.floor(track.clientWidth * 0.8));
+
+    const firstRect = cards[0].getBoundingClientRect();
+    const thirdCard = cards[2] || cards[1];
+    const thirdRect = thirdCard.getBoundingClientRect();
+
+    // Distance across 2 cards including gap
+    const twoCardWidth = cards[2]
+      ? Math.abs(thirdRect.left - firstRect.left)
+      : Math.abs(cards[1].getBoundingClientRect().left - firstRect.left) * 2;
+
+    return twoCardWidth > 20 ? twoCardWidth : Math.max(140, Math.floor(track.clientWidth * 0.9));
+  }
+
+  function stepTrack(track) {
+    if (!track || !document.body.contains(track)) return;
+    const now = Date.now();
+    if ((pausedUntil.get(track) || 0) > now) return;
+    if (track.scrollWidth <= track.clientWidth + 12) return;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const step = getTwoCardStepDistance(track);
+    const nextLeft = track.scrollLeft + step;
+
+    if (track.scrollLeft >= maxScroll - 8) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else {
+      track.scrollTo({ left: Math.min(maxScroll, nextLeft), behavior: "smooth" });
+    }
+  }
+
+  function attachTrack(track) {
+    if (timers.has(track)) return;
+
+    const pauseFn = () => {
+      pausedUntil.set(track, Date.now() + PAUSE_ON_TOUCH_MS);
+    };
+
+    track.addEventListener("touchstart", pauseFn, { passive: true });
+    track.addEventListener("pointerdown", pauseFn, { passive: true });
+    track.addEventListener("wheel", pauseFn, { passive: true });
+
+    const intervalId = setInterval(() => stepTrack(track), STEP_INTERVAL_MS);
+    timers.set(track, intervalId);
+  }
+
+  function scanAndStart() {
+    const tracks = findCatalogProductTracks();
+    tracks.forEach(attachTrack);
+  }
+
+  window.addEventListener("load", () => {
+    scanAndStart();
+    setTimeout(scanAndStart, 1200);
+    setTimeout(scanAndStart, 3000);
+  });
+
+  const observer = new MutationObserver(() => {
+    scanAndStart();
+  });
+
+  if (document.body) {
+    observer.observe(document.body, { childList: true, subtree: true });
+  } else {
+    document.addEventListener("DOMContentLoaded", () => {
+      observer.observe(document.body, { childList: true, subtree: true });
+      scanAndStart();
+    });
+  }
+})();
+    
     function initNoticeBoardCarousel(notices) {
       const section = document.getElementById("noticeBoardSection");
       const track = document.getElementById("noticeSlidesTrack");
