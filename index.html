@@ -1262,6 +1262,60 @@
             '<span class="catalog-static-title">' + escapeHtml(catName) + "</span>";
         }
 
+              function getStepCardCount() {
+          const w = window.innerWidth || 375;
+          if (w >= 1100) return 4; // Large desktop
+          if (w >= 768) return 3;  // Tablet / small desktop
+          return 2;                  // Mobile
+        }
+
+        function attachTwoCardCatalogAutoScroll(rowEl, pauseMs = 2600, resumeAfterTouchMs = 4500) {
+          if (!rowEl) return;
+
+          let pauseUntil = 0;
+          const pause = () => {
+            pauseUntil = Date.now() + resumeAfterTouchMs;
+          };
+
+          rowEl.addEventListener("touchstart", pause, { passive: true });
+          rowEl.addEventListener("pointerdown", pause, { passive: true });
+          rowEl.addEventListener("wheel", pause, { passive: true });
+
+          setInterval(() => {
+            if (!rowEl.isConnected) return;
+            if (Date.now() < pauseUntil) return;
+
+            const maxScroll = Math.max(0, rowEl.scrollWidth - rowEl.clientWidth);
+            if (maxScroll <= 10) return;
+
+            const cards = Array.from(rowEl.children).filter(
+              (el) => el instanceof HTMLElement && el.offsetWidth > 30
+            );
+            const stepCount = Math.min(getStepCardCount(), Math.max(1, cards.length - 1));
+
+            let stepPx = Math.max(140, Math.round(rowEl.clientWidth * 0.85));
+            if (cards.length > stepCount) {
+              const firstLeft = cards[0].getBoundingClientRect().left;
+              const targetLeft = cards[stepCount].getBoundingClientRect().left;
+              const d = Math.abs(targetLeft - firstLeft);
+              if (d > 25) stepPx = d;
+            } else if (cards.length >= 2) {
+              const singleCardSpan = Math.abs(
+                cards[1].getBoundingClientRect().left - cards[0].getBoundingClientRect().left
+              );
+              if (singleCardSpan > 20) {
+                stepPx = Math.min(maxScroll, singleCardSpan * stepCount);
+              }
+            }
+
+            if (rowEl.scrollLeft >= maxScroll - 8) {
+              rowEl.scrollTo({ left: 0, behavior: "smooth" });
+            } else {
+              rowEl.scrollTo({ left: Math.min(maxScroll, rowEl.scrollLeft + stepPx), behavior: "smooth" });
+            }
+          }, pauseMs);
+        }
+
         /* Horizontal auto-scrolling product row on the right */
         const rightWrap = document.createElement("div");
         rightWrap.className = "catalog-row-scroller-wrap";
@@ -1275,8 +1329,8 @@
           catProducts.forEach((prod, pIdx) => {
             rightRow.appendChild(buildProductCard(prod, pIdx));
           });
-          if (catProducts.length > 1) {
-            attachHorizontalAutoScroll(rightRow, 20 + (cIdx % 2) * 4);
+          if (catProducts.length > 2) {
+            attachTwoCardCatalogAutoScroll(rightRow, 2600 + (cIdx % 2) * 400);
           }
         }
 
@@ -1285,7 +1339,7 @@
         block.appendChild(rightWrap);
         streamEl.appendChild(block);
       });
-    }
+      
 
     function getSearchHistory() {
       try {
