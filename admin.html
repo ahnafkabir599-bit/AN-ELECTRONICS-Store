@@ -6,6 +6,76 @@
   <title>Admin Panel — AN ELECTRONICS</title>
   <link rel="stylesheet" href="css/style.css?v=41" />
   <style>
+    /* Admin Panel Full Theme & Contrast Fix */
+[class*="admin"] h1,
+[class*="admin"] h2,
+[class*="admin"] h3,
+[class*="admin"] .admin-title,
+[class*="admin"] .section-title {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+}
+
+[class*="admin"] label,
+[class*="admin"] .meta-row,
+[class*="admin"] p {
+  color: #e2e8f0;
+  opacity: 1;
+}
+
+[class*="admin"] input,
+[class*="admin"] select,
+[class*="admin"] textarea {
+  color: #f8fafc;
+  background-color: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+[class*="admin"] input::placeholder,
+[class*="admin"] textarea::placeholder {
+  color: #94a3b8;
+  opacity: 1;
+}
+
+/* Light theme override when body/root is in light mode */
+:root[data-theme="light"] [class*="admin"] h1,
+body[data-theme="light"] [class*="admin"] h1,
+body.light-theme [class*="admin"] h1,
+body.light [class*="admin"] h1,
+:root[data-theme="light"] [class*="admin"] h2,
+body[data-theme="light"] [class*="admin"] h2,
+body.light-theme [class*="admin"] h2,
+body.light [class*="admin"] h2,
+:root[data-theme="light"] [class*="admin"] h3,
+body[data-theme="light"] [class*="admin"] h3,
+body.light-theme [class*="admin"] h3,
+body.light [class*="admin"] h3 {
+  color: #f8fafc !important;
+}
+
+:root[data-theme="light"] [class*="admin"] button,
+body[data-theme="light"] [class*="admin"] button,
+body.light-theme [class*="admin"] button,
+body.light [class*="admin"] button {
+  color: #0f172a;
+  opacity: 1;
+}
+
+:root[data-theme="light"] [class*="admin"] button.active,
+body[data-theme="light"] [class*="admin"] button.active,
+body.light-theme [class*="admin"] button.active,
+body.light [class*="admin"] button.active,
+:root[data-theme="light"] [class*="admin"] button[aria-selected="true"],
+body[data-theme="light"] [class*="admin"] button[aria-selected="true"],
+body.light-theme [class*="admin"] button[aria-selected="true"],
+body.light [class*="admin"] button[aria-selected="true"],
+:root[data-theme="light"] [class*="admin"] .btn-primary,
+body[data-theme="light"] [class*="admin"] .btn-primary,
+body.light-theme [class*="admin"] .btn-primary,
+body.light [class*="admin"] .btn-primary {
+  color: #ffffff !important;
+}
+    
     
     @keyframes adminPanelReveal {
       0% {
