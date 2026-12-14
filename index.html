@@ -830,8 +830,24 @@
       }
     }
 
-function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
+
+    function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
   if (!rowEl) return;
+
+  function ensureSeamlessLoop(el) {
+    if (!el || el.dataset.seamlessCloned === "true") return;
+    const originals = Array.from(el.children).filter(
+      (child) => child instanceof HTMLElement && child.offsetWidth > 20
+    );
+    if (originals.length > 1) {
+      const frag = document.createDocumentFragment();
+      originals.forEach((child) => {
+        frag.appendChild(child.cloneNode(true));
+      });
+      el.appendChild(frag);
+      el.dataset.seamlessCloned = "true";
+    }
+  }
 
   function isRecentlyUploadedRow(el) {
     let curr = el;
@@ -850,24 +866,16 @@ function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
     return false;
   }
 
-  // 1) "Recently Uploaded": Ager motoi continuous smooth auto-scroll
+  // 1) "Recently Uploaded": Endless continuous smooth scroll (no jump back to start)
   if (isRecentlyUploadedRow(rowEl)) {
     try {
-      if (rowEl.children.length > 1 && rowEl.dataset.loopCloned !== "true") {
-        const originals = Array.from(rowEl.children);
-        const cloneFrag = document.createDocumentFragment();
-        originals.forEach((child) => {
-          cloneFrag.appendChild(child.cloneNode(true));
-        });
-        rowEl.appendChild(cloneFrag);
-        rowEl.dataset.loopCloned = "true";
-      }
+      ensureSeamlessLoop(rowEl);
 
       let paused = false;
-      let rafId = null;
       let lastTs = null;
       let resumeTimer = null;
-      const pxPerSec = typeof speedOrPause === "number" && speedOrPause > 0 && speedOrPause < 200 ? speedOrPause : 24;
+      const pxPerSec =
+        typeof speedOrPause === "number" && speedOrPause > 0 && speedOrPause < 200 ? speedOrPause : 24;
 
       function pauseTemporarily(ms = 1400) {
         paused = true;
@@ -888,24 +896,23 @@ function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
           const dt = Math.min(0.1, (ts - lastTs) / 1000);
           lastTs = ts;
 
-          if (!paused && !document.hidden) {
+          if (!paused && !document.hidden && rowEl.scrollWidth > rowEl.clientWidth + 2) {
             const halfWidth = rowEl.scrollWidth / 2;
+            rowEl.scrollLeft += pxPerSec * dt;
             if (halfWidth > 0 && rowEl.scrollLeft >= halfWidth) {
               rowEl.scrollLeft -= halfWidth;
-            } else if (rowEl.scrollWidth > rowEl.clientWidth + 2) {
-              rowEl.scrollLeft += pxPerSec * dt;
             }
           }
         } catch (_) {}
-        rafId = requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
       }
 
-      rafId = requestAnimationFrame(tick);
+      requestAnimationFrame(tick);
     } catch (_) {}
     return;
   }
 
-  // 2) Catalog rows: 1-card step + pause auto-scroll
+  // 2) Catalog rows: 1-card step + pause + endless forward loop (no reverse jump to 0)
   const pauseMs = typeof speedOrPause === "number" && speedOrPause >= 800 ? speedOrPause : 2400;
   const resumeAfterTouchMs = 4500;
 
@@ -917,6 +924,8 @@ function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
   rowEl.addEventListener("touchstart", pauseNow, { passive: true });
   rowEl.addEventListener("pointerdown", pauseNow, { passive: true });
   rowEl.addEventListener("wheel", pauseNow, { passive: true });
+
+  ensureSeamlessLoop(rowEl);
 
   function getOneCardStep(el) {
     const cards = Array.from(el.children).filter(
@@ -943,22 +952,33 @@ function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
       if (!rowEl || !rowEl.isConnected) return;
       if (Date.now() < pauseUntil) return;
 
+      if (rowEl.dataset.seamlessCloned !== "true") {
+        ensureSeamlessLoop(rowEl);
+      }
+
       const maxScroll = Math.max(0, rowEl.scrollWidth - rowEl.clientWidth);
       if (maxScroll <= 8) return;
 
       const oneCardWidth = getOneCardStep(rowEl);
+      const halfWidth = rowEl.dataset.seamlessCloned === "true" ? rowEl.scrollWidth / 2 : maxScroll;
 
-      if (rowEl.scrollLeft >= maxScroll - 6) {
-        rowEl.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        rowEl.scrollTo({
-          left: Math.min(maxScroll, rowEl.scrollLeft + oneCardWidth),
-          behavior: "smooth"
-        });
+      // If near/past the cloned loop boundary, silently align back by halfWidth without reverse scroll
+      if (rowEl.dataset.seamlessCloned === "true" && rowEl.scrollLeft >= halfWidth - 4) {
+        const prevBehavior = rowEl.style.scrollBehavior;
+        rowEl.style.scrollBehavior = "auto";
+        rowEl.scrollLeft = Math.max(0, rowEl.scrollLeft - halfWidth);
+        rowEl.style.scrollBehavior = prevBehavior;
       }
+
+      const nextTarget = Math.min(maxScroll, rowEl.scrollLeft + oneCardWidth);
+      rowEl.scrollTo({
+        left: nextTarget,
+        behavior: "smooth"
+      });
     } catch (_) {}
   }, pauseMs);
-        }
+                     }
+
     
     
 
