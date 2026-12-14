@@ -362,7 +362,7 @@
         </div>
       </a>
 
-      <a href="orders-to-ship.html" class="orders-menu-card">
+          <a href="orders-to-ship.html" class="orders-menu-card">
         <div class="card-top-row">
           <span class="card-icon-badge">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1" y="3" width="15" height="13" rx="2"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
@@ -459,9 +459,9 @@
     const REVIEWED_STORAGE_PREFIX = "anReviewedOrderItems_v2__";
 
     let isRefreshingOrders = false;
-    let queuedRefreshAfterCurrent = false;
     let refreshOrdersTimer = null;
     let refreshGeneration = 0;
+    let suppressInternalEventsUntil = 0;
 
     function normUname(val) {
       return String(val || "").trim().toLowerCase().replace(/^@+/, "");
@@ -506,7 +506,7 @@
         }
       } catch {}
 
-         if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
+      if (typeof firebaseReady !== "undefined" && firebaseReady && typeof db !== "undefined" && db) {
         try {
           const snap = await db.collection("reviews").get();
           snap.docs.forEach((doc) => {
@@ -620,7 +620,8 @@
       };
     }
 
-    function scheduleOrdersRefresh(delayMs = 150) {
+    function scheduleOrdersRefresh(delayMs = 200) {
+      if (Date.now() < suppressInternalEventsUntil) return;
       if (refreshOrdersTimer) clearTimeout(refreshOrdersTimer);
       refreshOrdersTimer = setTimeout(() => {
         refreshOrdersTimer = null;
@@ -629,12 +630,8 @@
     }
 
     async function refreshMyOrdersOverview() {
-      if (isRefreshingOrders) {
-        queuedRefreshAfterCurrent = true;
-        return;
-      }
+      if (isRefreshingOrders) return;
       isRefreshingOrders = true;
-      queuedRefreshAfterCurrent = false;
       const gen = ++refreshGeneration;
 
       try {
@@ -661,16 +658,12 @@
         if (loginCtaEl) loginCtaEl.style.display = "none";
 
         const cachedWishlist = getCachedWishlistCount(identity.key);
-        let rawOrders = (typeof getUserOrders === "function" ? getUserOrders(identity.key) : []).filter((o) =>
-          recordBelongsToActiveUser(o, identity)
-        );
-        let counts = computeStageCounts(rawOrders);
-        const reviewedSet = await getReviewedItemSet(identity);
-        let unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
 
-        applyOrderCounts({ ...counts, unreviewedReviews: unreviewedCount, wishlist: cachedWishlist });
+        /* Suppress self-triggered an:orders-updated events caused by fetchCustomerOrders() syncing storage */
+        suppressInternalEventsUntil = Date.now() + 2500;
 
-        const [remoteOrders, remoteWishlist] = await Promise.all([
+        const [reviewedSet, remoteOrders, remoteWishlist] = await Promise.all([
+          getReviewedItemSet(identity),
           typeof fetchCustomerOrders === "function"
             ? fetchCustomerOrders().catch(() => null)
             : Promise.resolve(null),
@@ -679,18 +672,23 @@
             : Promise.resolve(null)
         ]);
 
+        suppressInternalEventsUntil = Date.now() + 600;
         if (gen !== refreshGeneration) return;
 
+        let rawOrders;
         if (Array.isArray(remoteOrders)) {
           rawOrders = remoteOrders.filter((o) => recordBelongsToActiveUser(o, identity));
-          counts = computeStageCounts(rawOrders);
-          unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
+        } else {
+          rawOrders = (typeof getUserOrders === "function" ? getUserOrders(identity.key) : []).filter((o) =>
+            recordBelongsToActiveUser(o, identity)
+          );
         }
 
-        let wishlistCount = cachedWishlist;
-        if (Array.isArray(remoteWishlist)) {
-          wishlistCount = resolveWishlistCount(identity, remoteWishlist);
-        }
+        const counts = computeStageCounts(rawOrders);
+        const unreviewedCount = countUnreviewedDeliveredItems(rawOrders, reviewedSet);
+        const wishlistCount = Array.isArray(remoteWishlist)
+          ? resolveWishlistCount(identity, remoteWishlist)
+          : cachedWishlist;
 
         applyOrderCounts({ ...counts, unreviewedReviews: unreviewedCount, wishlist: wishlistCount });
 
@@ -704,10 +702,6 @@
         }
       } finally {
         isRefreshingOrders = false;
-        if (queuedRefreshAfterCurrent) {
-          queuedRefreshAfterCurrent = false;
-          scheduleOrdersRefresh(250);
-        }
       }
     }
 
@@ -716,20 +710,24 @@
     });
 
     window.addEventListener("pageshow", (e) => {
-      if (e.persisted) scheduleOrdersRefresh(120);
+      if (e.persisted) scheduleOrdersRefresh(150);
     });
     window.addEventListener("storage", (e) => {
+      if (Date.now() < suppressInternalEventsUntil) return;
       if (
-        !e.key ||
-        e.key.startsWith("anElectronicsOrders") ||
-        e.key.startsWith("anReviewedOrderItems") ||
-        e.key === "anStoreSession"
+        e.key &&
+        (e.key.startsWith("anElectronicsOrders") ||
+          e.key.startsWith("anReviewedOrderItems") ||
+          e.key === "anStoreSession")
       ) {
-        scheduleOrdersRefresh(400);
+        scheduleOrdersRefresh(350);
       }
     });
-    window.addEventListener("an:session-changed", () => scheduleOrdersRefresh(120));
-    window.addEventListener("an:orders-updated", () => scheduleOrdersRefresh(250));
+    window.addEventListener("an:session-changed", () => scheduleOrdersRefresh(150));
+    window.addEventListener("an:orders-updated", () => {
+      if (Date.now() < suppressInternalEventsUntil) return;
+      scheduleOrdersRefresh(350);
+    });
   </script>
 </body>
 </html>
