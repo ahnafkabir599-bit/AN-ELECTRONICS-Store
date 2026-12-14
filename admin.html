@@ -76,6 +76,47 @@ body.light [class*="admin"] .btn-primary {
   color: #ffffff !important;
 }
     
+ /* Fix remaining dark headings, selects, inputs, and tab wrapping in Admin Panel */
+body [class*="admin"] h1,
+body [class*="admin"] h2,
+body [class*="admin"] h3,
+body [class*="admin"] h4,
+body .admin-panel h1,
+body .admin-panel h2,
+body .admin-panel h3,
+body .admin-card h1,
+body .admin-card h2,
+body .admin-card h3 {
+  color: #f8fafc !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+body [class*="admin"] input,
+body [class*="admin"] select,
+body [class*="admin"] select option,
+body [class*="admin"] textarea,
+body .admin-panel input,
+body .admin-panel select,
+body .admin-panel textarea {
+  color: #f8fafc !important;
+  background-color: #111827 !important;
+  border-color: rgba(148, 163, 184, 0.45) !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #f8fafc !important;
+}
+
+body [class*="admin"] input::placeholder,
+body [class*="admin"] textarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #94a3b8 !important;
+}
+
+body [class*="admin"] button,
+body .admin-panel button {
+  white-space: nowrap;
+}
     
     @keyframes adminPanelReveal {
       0% {
