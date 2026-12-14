@@ -830,9 +830,82 @@
       }
     }
 
-    function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
+function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
   if (!rowEl) return;
 
+  function isRecentlyUploadedRow(el) {
+    let curr = el;
+    for (let i = 0; i < 6 && curr; i++) {
+      const heading = curr.querySelector("h1, h2, h3, h4, .section-title, .block-title, [class*='title']");
+      const headingText = (heading ? heading.textContent : "").toLowerCase();
+      const blockText = (curr.textContent || "").toLowerCase();
+      if (
+        headingText.includes("recently uploaded") ||
+        (i <= 2 && blockText.includes("recently uploaded") && blockText.length < 300)
+      ) {
+        return true;
+      }
+      curr = curr.parentElement;
+    }
+    return false;
+  }
+
+  // 1) "Recently Uploaded": Ager motoi continuous smooth auto-scroll
+  if (isRecentlyUploadedRow(rowEl)) {
+    try {
+      if (rowEl.children.length > 1 && rowEl.dataset.loopCloned !== "true") {
+        const originals = Array.from(rowEl.children);
+        const cloneFrag = document.createDocumentFragment();
+        originals.forEach((child) => {
+          cloneFrag.appendChild(child.cloneNode(true));
+        });
+        rowEl.appendChild(cloneFrag);
+        rowEl.dataset.loopCloned = "true";
+      }
+
+      let paused = false;
+      let rafId = null;
+      let lastTs = null;
+      let resumeTimer = null;
+      const pxPerSec = typeof speedOrPause === "number" && speedOrPause > 0 && speedOrPause < 200 ? speedOrPause : 24;
+
+      function pauseTemporarily(ms = 1400) {
+        paused = true;
+        if (resumeTimer) clearTimeout(resumeTimer);
+        resumeTimer = setTimeout(() => {
+          paused = false;
+        }, ms);
+      }
+
+      rowEl.addEventListener("touchstart", () => pauseTemporarily(2500), { passive: true });
+      rowEl.addEventListener("pointerdown", () => pauseTemporarily(2500), { passive: true });
+      rowEl.addEventListener("wheel", () => pauseTemporarily(2000), { passive: true });
+
+      function tick(ts) {
+        try {
+          if (!rowEl || !rowEl.isConnected) return;
+          if (lastTs === null) lastTs = ts;
+          const dt = Math.min(0.1, (ts - lastTs) / 1000);
+          lastTs = ts;
+
+          if (!paused && !document.hidden) {
+            const halfWidth = rowEl.scrollWidth / 2;
+            if (halfWidth > 0 && rowEl.scrollLeft >= halfWidth) {
+              rowEl.scrollLeft -= halfWidth;
+            } else if (rowEl.scrollWidth > rowEl.clientWidth + 2) {
+              rowEl.scrollLeft += pxPerSec * dt;
+            }
+          }
+        } catch (_) {}
+        rafId = requestAnimationFrame(tick);
+      }
+
+      rafId = requestAnimationFrame(tick);
+    } catch (_) {}
+    return;
+  }
+
+  // 2) Catalog rows: 1-card step + pause auto-scroll
   const pauseMs = typeof speedOrPause === "number" && speedOrPause >= 800 ? speedOrPause : 2400;
   const resumeAfterTouchMs = 4500;
 
@@ -885,7 +958,8 @@
       }
     } catch (_) {}
   }, pauseMs);
-    }
+        }
+    
     
 
     document.addEventListener("click", (ev) => {
