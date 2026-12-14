@@ -497,7 +497,7 @@
       gap: 6px;
     }
 
-       .history-remove-btn {
+    .history-remove-btn {
       border: 1px solid rgba(248, 113, 113, 0.35);
       background: rgba(239, 68, 68, 0.12);
       color: #fca5a5;
@@ -582,10 +582,12 @@
       font-size: 11.5px;
       color: var(--muted);
     }
+
     #suggestHeaderTitle,
-.suggest-header {
-  display: none !important;
-}
+    .suggest-header {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body>
@@ -760,7 +762,8 @@
         if (ctrl && typeof ctrl.stop === "function") ctrl.stop();
       }
     }
-        function attachHorizontalAutoScroll(rowEl, speedPxPerSec = 24) {
+
+    function attachHorizontalAutoScroll(rowEl, speedPxPerSec = 24) {
       if (!rowEl) return;
       if (rowEl.children.length > 1 && !rowEl.dataset.loopCloned) {
         const originals = Array.from(rowEl.children);
@@ -788,12 +791,12 @@
         if (lastTs === null) lastTs = ts;
         const dt = Math.min(0.1, (ts - lastTs) / 1000);
         lastTs = ts;
-     
+
         if (!paused && !document.hidden && rowEl.scrollWidth > rowEl.clientWidth) {
           const halfWidth = rowEl.scrollWidth / 2;
           if (halfWidth > 0 && rowEl.scrollLeft >= halfWidth) {
             rowEl.scrollLeft -= halfWidth;
-        }
+          }
           rowEl.scrollLeft += speedPxPerSec * dt;
         }
         rafId = requestAnimationFrame(tick);
@@ -817,7 +820,8 @@
         }
       });
     }
-        document.addEventListener("click", (ev) => {
+
+    document.addEventListener("click", (ev) => {
       const btn = ev.target.closest(".product-card .add-btn");
       if (!btn || btn.classList.contains("wishlist-card-btn")) return;
 
@@ -827,28 +831,44 @@
       ev.preventDefault();
       ev.stopPropagation();
 
-      const linkEl = card.querySelector("a[href*='id=']");
-      let prodId = "";
-      if (linkEl) {
-        try {
-          const urlObj = new URL(linkEl.getAttribute("href"), window.location.href);
-          prodId = urlObj.searchParams.get("id") || "";
-        } catch {}
+      let prodId = String(card.dataset.productId || "").trim();
+      let prodDocId = String(card.dataset.productDocId || "").trim();
+
+      if (!prodId && !prodDocId) {
+        const linkEl = card.querySelector("a[href*='id=']");
+        if (linkEl) {
+          try {
+            const urlObj = new URL(linkEl.getAttribute("href"), window.location.href);
+            prodId = String(urlObj.searchParams.get("id") || "").trim();
+          } catch {}
+        }
       }
 
       const list = Array.isArray(window.activeStoreProducts)
         ? window.activeStoreProducts
         : (Array.isArray(window.PRODUCTS) ? window.PRODUCTS : []);
 
-      const titleText = (card.querySelector(".product-title")?.textContent || "").trim();
-      const matchedItem =
-        list.find((p) => String(p.id || "") === String(prodId)) ||
-        list.find((p) => String(p.name || "").trim() === titleText);
+      const titleText = String(card.querySelector(".product-title")?.textContent || "").trim().toLowerCase();
 
-      if (matchedItem && typeof addToCart === "function") {
+      const matchedItem =
+        list.find((p) => prodDocId && String(p.docId || "").trim() === prodDocId) ||
+        list.find((p) => prodId && String(p.id || "").trim() === prodId) ||
+        list.find((p) => prodId && String(p.docId || "").trim() === prodId) ||
+        list.find((p) => titleText && String(p.name || "").trim().toLowerCase() === titleText);
+
+      if (!matchedItem) {
+        if (typeof showToast === "function") {
+          showToast("Product details not ready yet. Please try again.");
+        }
+        return;
+      }
+
+      if (typeof addToCart === "function") {
         const added = addToCart(matchedItem, 1);
         if (added) {
           triggerCartButtonFeedback(btn, "Add to Cart");
+        } else if (typeof showToast === "function") {
+          showToast("Could not add item to cart (check stock or sign-in).");
         }
       }
     });
@@ -911,6 +931,8 @@
         dotsBar.appendChild(dot);
       });
 
+
+    
       prevBtn.style.display = total > 1 ? "inline-flex" : "none";
       nextBtn.style.display = total > 1 ? "inline-flex" : "none";
       dotsBar.style.display = total > 1 ? "flex" : "none";
@@ -992,6 +1014,8 @@
     function buildProductCard(item, idx = 0) {
       const card = document.createElement("article");
       card.className = "product-card";
+      card.dataset.productId = String(item.id || "");
+      card.dataset.productDocId = String(item.docId || "");
 
       const thumb = document.createElement("a");
       thumb.href = "gear-details.html?id=" + encodeURIComponent(item.id || "");
@@ -1012,9 +1036,8 @@
         noImgSpan.style.color = "var(--muted)";
         noImgSpan.textContent = "No Img";
         thumb.appendChild(noImgSpan);
-    }
+      }
 
-    
       thumb.addEventListener("click", (ev) => {
         ev.preventDefault();
         openProductDetailsPage(item);
@@ -1220,9 +1243,9 @@
       );
       current.unshift(clean);
       saveSearchHistory(current);
-    }
+                               }
 
-    function removeSearchHistoryItem(queryToRemove) {
+        function removeSearchHistoryItem(queryToRemove) {
       const target = String(queryToRemove || "").toLowerCase();
       saveSearchHistory(getSearchHistory().filter((item) => item.toLowerCase() !== target));
     }
@@ -1250,10 +1273,10 @@
       if (searchInput) searchInput.value = clean;
 
       document.body.classList.remove("search-focus-active");
-      
+
       const suggestListEl = document.getElementById("suggestList");
       if (suggestListEl) suggestListEl.innerHTML = "";
-      
+
       const matchedHeading = document.getElementById("matchedProductsHeading");
       const matchedGrid = document.getElementById("matchedProductsGrid");
       const allGrid = document.getElementById("allSearchProductsGrid");
@@ -1416,9 +1439,9 @@
             openDedicatedSearchView(query);
           }
         });
-    }
+      }
 
-          if (exitSearchBtn) {
+      if (exitSearchBtn) {
         exitSearchBtn.addEventListener("click", () => {
           closeDedicatedSearchView();
         });
@@ -1495,3 +1518,4 @@
   </script>
 </body>
 </html>
+    
