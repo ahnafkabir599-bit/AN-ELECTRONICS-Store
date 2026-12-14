@@ -830,63 +830,63 @@
       }
     }
 
-    function attachHorizontalAutoScroll(rowEl, speedPxPerSec = 24) {
-      if (!rowEl) return;
-      if (rowEl.children.length > 1 && !rowEl.dataset.loopCloned) {
-        const originals = Array.from(rowEl.children);
-        const cloneFrag = document.createDocumentFragment();
-        originals.forEach((child) => {
-          cloneFrag.appendChild(child.cloneNode(true));
-        });
-        rowEl.appendChild(cloneFrag);
-        rowEl.dataset.loopCloned = "true";
-      }
-      let paused = false;
-      let rafId = null;
-      let lastTs = null;
-      let resumeTimer = null;
+    function attachHorizontalAutoScroll(rowEl, speedOrPause = 2400) {
+  if (!rowEl) return;
 
-      function pauseTemporarily(ms = 1400) {
-        paused = true;
-        if (resumeTimer) clearTimeout(resumeTimer);
-        resumeTimer = setTimeout(() => {
-          paused = false;
-        }, ms);
-      }
+  const pauseMs = typeof speedOrPause === "number" && speedOrPause >= 800 ? speedOrPause : 2400;
+  const resumeAfterTouchMs = 4500;
 
-      function tick(ts) {
-        if (lastTs === null) lastTs = ts;
-        const dt = Math.min(0.1, (ts - lastTs) / 1000);
-        lastTs = ts;
+  let pauseUntil = 0;
+  const pauseNow = () => {
+    pauseUntil = Date.now() + resumeAfterTouchMs;
+  };
 
-        if (!paused && !document.hidden && rowEl.scrollWidth > rowEl.clientWidth) {
-          const halfWidth = rowEl.scrollWidth / 2;
-          if (halfWidth > 0 && rowEl.scrollLeft >= halfWidth) {
-            rowEl.scrollLeft -= halfWidth;
-          }
-          rowEl.scrollLeft += speedPxPerSec * dt;
-        }
-        rafId = requestAnimationFrame(tick);
-      }
+  rowEl.addEventListener("touchstart", pauseNow, { passive: true });
+  rowEl.addEventListener("pointerdown", pauseNow, { passive: true });
+  rowEl.addEventListener("wheel", pauseNow, { passive: true });
 
-      rowEl.addEventListener("pointerenter", () => {
-        paused = true;
-      });
-      rowEl.addEventListener("pointerleave", () => {
-        paused = false;
-      });
-      rowEl.addEventListener("touchstart", () => pauseTemporarily(2000), { passive: true });
-      rowEl.addEventListener("wheel", () => pauseTemporarily(1500), { passive: true });
+  function getOneCardStep(el) {
+    const cards = Array.from(el.children).filter(
+      (child) => child instanceof HTMLElement && child.offsetWidth > 30
+    );
 
-      rafId = requestAnimationFrame(tick);
-
-      autoScrollControllers.push({
-        stop() {
-          if (rafId) cancelAnimationFrame(rafId);
-          if (resumeTimer) clearTimeout(resumeTimer);
-        }
-      });
+    if (cards.length >= 2) {
+      const r0 = cards[0].getBoundingClientRect();
+      const r1 = cards[1].getBoundingClientRect();
+      const diff = Math.abs(r1.left - r0.left);
+      if (diff > 20) return diff;
+      if (r1.width > 20) return r1.width + 10;
     }
+
+    if (cards.length === 1 && cards[0].offsetWidth > 20) {
+      return cards[0].offsetWidth + 10;
+    }
+
+    return Math.max(120, Math.round(el.clientWidth * 0.5));
+  }
+
+  setInterval(() => {
+    try {
+      if (!rowEl || !rowEl.isConnected) return;
+      if (Date.now() < pauseUntil) return;
+
+      const maxScroll = Math.max(0, rowEl.scrollWidth - rowEl.clientWidth);
+      if (maxScroll <= 8) return;
+
+      const oneCardWidth = getOneCardStep(rowEl);
+
+      if (rowEl.scrollLeft >= maxScroll - 6) {
+        rowEl.scrollTo({ left: 0, behavior: "smooth" });
+      } else {
+        rowEl.scrollTo({
+          left: Math.min(maxScroll, rowEl.scrollLeft + oneCardWidth),
+          behavior: "smooth"
+        });
+      }
+    } catch (_) {}
+  }, pauseMs);
+    }
+    
 
     document.addEventListener("click", (ev) => {
       const btn = ev.target.closest(".product-card .add-btn");
