@@ -240,9 +240,14 @@ function resolveProductForCart(productOrId) {
 }
 
 function addToCart(productOrId, qty = 1) {
-  const product = resolveProductForCart(productOrId);
-  if (!product) {
-    showToast("Product not ready yet. Please try again.");
+  const product = typeof resolveProductForCart === "function"
+    ? resolveProductForCart(productOrId)
+    : productOrId;
+
+  if (!product || typeof product !== "object") {
+    if (typeof showToast === "function") {
+      showToast("Product not ready yet. Please try again.");
+    }
     return false;
   }
 
@@ -256,47 +261,69 @@ function addToCart(productOrId, qty = 1) {
     : 99;
 
   if (hasStockField && maxQty <= 0) {
-    showToast("This item is currently out of stock.");
+    if (typeof showToast === "function") {
+      showToast("This item is currently out of stock.");
+    }
     return false;
   }
 
-  const cartKey = String(product.docId || product.id || product.name || "");
+  const prodDocId = String(product.docId || "").trim();
+  const prodId = String(product.id ?? "").trim();
+  const prodName = String(product.name || "Product").trim();
+  const cartKey = prodDocId || prodId || prodName;
+
   const rawCover =
     (Array.isArray(product.images) && product.images[0]) ||
     product.imageUrl ||
     "";
-  const coverSrc = sanitizeCartImage(rawCover, cartKey);
+  const coverSrc =
+    typeof sanitizeCartImage === "function"
+      ? sanitizeCartImage(rawCover, cartKey)
+      : rawCover;
 
-  const cart = getCart().slice();
-  const existingIndex = cart.findIndex(
-    (item) =>
-      (product.docId && item.docId && String(item.docId) === String(product.docId)) ||
-      (item.id !== undefined &&
-        product.id !== undefined &&
-        String(item.id) === String(product.id) &&
-        item.name === product.name)
-  );
+  const cart = typeof getCart === "function" ? getCart().slice() : [];
+
+  const existingIndex = cart.findIndex((item) => {
+    if (!item || typeof item !== "object") return false;
+    const itemDocId = String(item.docId || "").trim();
+    const itemId = String(item.id ?? "").trim();
+    const itemName = String(item.name || "").trim();
+
+    if (prodDocId && itemDocId && prodDocId === itemDocId) return true;
+    if (prodId && itemId && prodId === itemId) return true;
+    if (!prodDocId && !itemDocId && !prodId && !itemId && prodName && itemName) {
+      return prodName.toLowerCase() === itemName.toLowerCase();
+    }
+    return false;
+  });
 
   const existing = existingIndex >= 0 ? cart[existingIndex] : null;
-  const nextQty = (existing ? Number(existing.qty || 1) : 0) + addQty;
+  const currentQty = existing ? Math.max(0, Number(existing.qty || 0)) : 0;
+  const nextQty = currentQty + addQty;
 
   if (hasStockField && nextQty > maxQty) {
-    showToast("Only " + maxQty + " available in stock.");
+    if (typeof showToast === "function") {
+      showToast("Only " + maxQty + " available in stock.");
+    }
     return false;
   }
 
   if (existing) {
     cart[existingIndex] = {
       ...existing,
+      id: existing.id ?? (product.id ?? (prodDocId || Date.now())),
+      docId: existing.docId || prodDocId,
+      name: existing.name || prodName,
+      price: Number(product.price ?? existing.price ?? 0),
       imageUrl: existing.imageUrl || rawCover || coverSrc,
       qty: nextQty,
       maxQty: hasStockField ? maxQty : existing.maxQty || 99
     };
   } else {
     cart.push({
-      id: product.id ?? product.docId ?? Date.now(),
-      docId: product.docId || "",
-      name: product.name || "Product",
+      id: product.id ?? (prodDocId || Date.now()),
+      docId: prodDocId,
+      name: prodName,
       price: Number(product.price || 0),
       imageUrl: rawCover || coverSrc,
       maxQty: hasStockField ? maxQty : 99,
@@ -304,8 +331,12 @@ function addToCart(productOrId, qty = 1) {
     });
   }
 
-  saveCart(cart);
-  showToast((product.name || "Item") + " added to cart");
+  if (typeof saveCart === "function") {
+    saveCart(cart);
+  }
+  if (typeof showToast === "function") {
+    showToast(prodName + " added to cart");
+  }
   return true;
 }
 
