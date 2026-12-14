@@ -97,21 +97,27 @@
       touch-action: pan-y;
     }
 
-    .notice-square-frame {
+     .notice-square-frame {
   width: 100% !important;
   max-width: 100% !important;
   margin: 0 !important;
-  aspect-ratio: 16 / 5 !important;
-  min-height: 68px !important;
-  max-height: 150px !important;
+  aspect-ratio: auto !important;
   height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
 }
 
 .notice-slide {
   width: 100% !important;
-  height: 100% !important;
-  flex-direction: row !important;
-  align-items: center !important;
+  height: auto !important;
+}
+
+.notice-slide img {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block !important;
 }
     
     
