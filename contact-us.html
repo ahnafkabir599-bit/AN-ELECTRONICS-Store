@@ -150,6 +150,124 @@
       justify-content: center;
       flex-shrink: 0;
     }
+    /* =========================================================
+   LIGHT MODE (Default) - Notifications, Contact Us, Cards
+   ========================================================= */
+.card,
+[class*="card"],
+[class*="panel"],
+[class*="box"],
+[class*="section-card"],
+.notification-item,
+[class*="notif-item"],
+.notifications-list > div,
+#notificationsList > div {
+  background-color: var(--surface, #ffffff) !important;
+  color: var(--text, #0f172a) !important;
+  border-color: var(--border-strong, #cbd5e1) !important;
+}
+
+.card h1, .card h2, .card h3, .card h4,
+[class*="card"] h1, [class*="card"] h2, [class*="card"] h3, [class*="card"] h4,
+[class*="panel"] h1, [class*="panel"] h2, [class*="panel"] h3, [class*="panel"] h4 {
+  color: var(--text, #0f172a) !important;
+}
+
+.card p, .card small,
+[class*="card"] p, [class*="card"] small,
+[class*="panel"] p, [class*="panel"] small {
+  color: #475569 !important;
+}
+
+/* Inner sub-cards / items in Light Mode */
+.card .card,
+.card [class*="card"],
+[class*="card"] [class*="card"],
+[class*="card"] > div[style*="background"] {
+  background-color: #f8fafc !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Buttons inside Light Mode */
+[id*="notification" i] button,
+button[class*="mark-read"],
+button[id*="markRead"] {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+  border: 1px solid #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+/* =========================================================
+   DARK MODE - Automatic when Dark class / attr / OS active
+   ========================================================= */
+body.dark-theme .card,
+body.dark .card,
+html.dark .card,
+[data-theme="dark"] .card,
+body.dark-theme [class*="card"],
+body.dark [class*="card"],
+html.dark [class*="card"],
+[data-theme="dark"] [class*="card"],
+body.dark-theme [class*="panel"],
+body.dark [class*="panel"],
+html.dark [class*="panel"],
+[data-theme="dark"] [class*="panel"],
+body.dark-theme .notification-item,
+body.dark .notification-item,
+html.dark .notification-item,
+[data-theme="dark"] .notification-item,
+body.dark-theme [class*="notif-item"],
+body.dark [class*="notif-item"],
+html.dark [class*="notif-item"],
+[data-theme="dark"] [class*="notif-item"] {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #1e293b !important;
+}
+
+body.dark-theme .card h1, body.dark-theme .card h2, body.dark-theme .card h3, body.dark-theme .card h4,
+body.dark .card h1, body.dark .card h2, body.dark .card h3, body.dark .card h4,
+html.dark .card h1, html.dark .card h2, html.dark .card h3, html.dark .card h4,
+[data-theme="dark"] .card h1, [data-theme="dark"] .card h2, [data-theme="dark"] .card h3, [data-theme="dark"] .card h4,
+body.dark-theme [class*="card"] h1, body.dark-theme [class*="card"] h2, body.dark-theme [class*="card"] h3, body.dark-theme [class*="card"] h4,
+body.dark [class*="card"] h1, body.dark [class*="card"] h2, body.dark [class*="card"] h3, body.dark [class*="card"] h4,
+[data-theme="dark"] [class*="card"] h1, [data-theme="dark"] [class*="card"] h2, [data-theme="dark"] [class*="card"] h3, [data-theme="dark"] [class*="card"] h4 {
+  color: #f8fafc !important;
+}
+
+body.dark-theme .card p, body.dark-theme .card small,
+body.dark .card p, body.dark .card small,
+html.dark .card p, html.dark .card small,
+[data-theme="dark"] .card p, [data-theme="dark"] .card small,
+body.dark-theme [class*="card"] p, body.dark-theme [class*="card"] small,
+body.dark [class*="card"] p, body.dark [class*="card"] small,
+[data-theme="dark"] [class*="card"] p, [data-theme="dark"] [class*="card"] small {
+  color: #cbd5e1 !important;
+}
+
+body.dark-theme .card [class*="card"],
+body.dark .card [class*="card"],
+html.dark .card [class*="card"],
+[data-theme="dark"] .card [class*="card"],
+body.dark-theme [class*="card"] [class*="card"],
+body.dark [class*="card"] [class*="card"],
+[data-theme="dark"] [class*="card"] [class*="card"] {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
+}
+
+body.dark-theme [id*="notification" i] button,
+body.dark [id*="notification" i] button,
+html.dark [id*="notification" i] button,
+[data-theme="dark"] [id*="notification" i] button {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+  border: 1px solid #334155 !important;
+}
+    
   </style>
 </head>
 <body>
