@@ -1686,52 +1686,7 @@
       /* Catalog sections below Recently Uploaded */
       await renderCatalogSectionsBelowRecent();
     });
-
-
-    document.addEventListener("DOMContentLoaded", () => {
-  const bottomBar = document.querySelector(".bottom-nav, .bottom-bar, [class*='bottom-nav'], [class*='bottom-bar'], nav.fixed-bottom, footer");
-  const root = bottomBar || document.body;
-
-  const candidates = Array.from(root.querySelectorAll("a, button, div[role='button'], [onclick]"));
-  const chatsBtn = candidates.find((el) => {
-    const t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-    return t.includes("chats ai") || t === "chats";
-  });
-
-  if (chatsBtn) {
-    // Label "Chats AI" -> "Message Store Admin"
-    const walker = document.createTreeWalker(chatsBtn, NodeFilter.SHOW_TEXT);
-    let node;
-    let replaced = false;
-    while ((node = walker.nextNode())) {
-      if (node.nodeValue && /chats\s*ai|chats/i.test(node.nodeValue)) {
-        node.nodeValue = node.nodeValue.replace(/chats\s*ai/i, "Store Admin").replace(/^chats$/i, "Store Admin");
-        replaced = true;
-      }
-    }
-    if (!replaced) {
-      const labelEl = chatsBtn.querySelector("span:last-child, small, p, div:last-child");
-      if (labelEl) labelEl.textContent = "Store Admin";
-    }
-
-    chatsBtn.addEventListener("click", () => {
-      setTimeout(() => {
-        const allEls = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, div, section, card"));
-        const msgAdminHeading = allEls.find(
-          (el) => (el.textContent || "").trim().toLowerCase().startsWith("message store admin") && el.offsetHeight > 0
-        );
-        const targetBox = msgAdminHeading ? (msgAdminHeading.closest("section, .card, [class*='card'], [class*='box']") || msgAdminHeading) : null;
-        if (targetBox) {
-          targetBox.scrollIntoView({ behavior: "smooth", block: "center" });
-          const input = targetBox.querySelector("input, textarea");
-          if (input) setTimeout(() => input.focus(), 350);
-        }
-      }, 180);
-    });
-  }
-});
     
   </script>
 </body>
 </html>
-    
