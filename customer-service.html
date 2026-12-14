@@ -340,6 +340,64 @@
       }
       return { email: guestId, name: "Customer (" + guestId.split("@")[0] + ")" };
     }
+    
+  const allBlocks = Array.from(document.querySelectorAll("div, section"));
+  const adminCard = allBlocks.find((el) => {
+    const txt = (el.textContent || "").toLowerCase();
+    return (
+      txt.includes("message store admin") &&
+      txt.includes("write a message to store support") &&
+      el.querySelector("input, textarea")
+    );
+  });
+
+  if (adminCard && !document.getElementById("swappedChatsAiBox")) {
+    const aiBox = document.createElement("div");
+    aiBox.id = "swappedChatsAiBox";
+    aiBox.style.cssText =
+      "padding:14px;border-radius:14px;background:var(--surface,#fff);border:1px solid var(--border-strong,#e2e8f0);margin-top:12px;";
+    aiBox.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <strong style="font-size:15px;">Chats AI</strong>
+        <span style="font-size:11px;padding:2px 8px;border-radius:999px;background:#2563eb;color:#fff;">AI</span>
+      </div>
+      <p style="margin:0 0 10px;font-size:13px;opacity:0.8;">Ask anything about products, orders, bKash/Nagad, or warranty.</p>
+      <div style="display:flex;gap:8px;">
+        <input id="chatsAiSwapInput" type="text" placeholder="Ask Chats AI..." style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1;" />
+        <button id="chatsAiSwapSend" type="button" style="padding:10px 16px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;">Ask</button>
+      </div>
+      <div id="chatsAiSwapReply" style="margin-top:10px;font-size:13px;line-height:1.45;"></div>
+    `;
+
+    adminCard.replaceWith(aiBox);
+
+    const inputEl = aiBox.querySelector("#chatsAiSwapInput");
+    const sendBtn = aiBox.querySelector("#chatsAiSwapSend");
+    const replyEl = aiBox.querySelector("#chatsAiSwapReply");
+
+    const triggerAsk = () => {
+      const q = (inputEl.value || "").trim();
+      if (!q) return;
+      if (typeof window.openAiChat === "function") {
+        window.openAiChat(q);
+        return;
+      }
+      const aiTrigger = Array.from(document.querySelectorAll("button, a, div")).find((el) =>
+        (el.textContent || "").toLowerCase().includes("ai assistant")
+      );
+      if (aiTrigger) {
+        aiTrigger.click();
+        return;
+      }
+      replyEl.textContent = "Chats AI is ready for: \"" + q + "\"";
+    };
+
+    sendBtn.addEventListener("click", triggerAsk);
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") triggerAsk();
+    });
+  }
+    
 
     document.addEventListener("DOMContentLoaded", () => {
       const threadBox = document.getElementById("supportThreadBox");
